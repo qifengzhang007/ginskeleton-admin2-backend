@@ -1,9 +1,6 @@
 package routers
 
 import (
-	"github.com/gin-contrib/pprof"
-	"github.com/gin-gonic/gin"
-	"go.uber.org/zap"
 	"goskeleton/app/global/consts"
 	"goskeleton/app/global/variable"
 	"goskeleton/app/http/controller/captcha"
@@ -13,6 +10,10 @@ import (
 	validatorFactory "goskeleton/app/http/validator/core/factory"
 	"goskeleton/app/utils/gin_release"
 	"net/http"
+
+	"github.com/gin-contrib/pprof"
+	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 )
 
 // 该路由主要设置 后台管理系统等后端应用路由
@@ -194,6 +195,16 @@ func InitWebRouter() *gin.Engine {
 				provinceCity.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"ProvinceCityDestroy"))
 				// 根据id查询子级数据
 				provinceCity.GET("get_sublist", validatorFactory.Create(consts.ValidatorPrefix+"ProvinceCitySubList"))
+			}
+
+			// 工作流相关的路由
+			wfDesign := backend.Group("wf_design")
+			{
+				wfDesign.GET("get_one", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignGetOne"))
+				wfDesign.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignList"))
+				wfDesign.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignCreate"))
+				wfDesign.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignEdit"))
+				wfDesign.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignDestroy"))
 			}
 
 		}

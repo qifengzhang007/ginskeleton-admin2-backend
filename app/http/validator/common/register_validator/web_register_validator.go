@@ -13,6 +13,7 @@ import (
 	"goskeleton/app/http/validator/web/auth/system_menu"
 	"goskeleton/app/http/validator/web/province_city"
 	"goskeleton/app/http/validator/web/users"
+	"goskeleton/app/http/validator/web/wf_vali"
 )
 
 // 各个业务模块验证器必须进行注册（初始化），程序启动时会自动加载到容器
@@ -160,6 +161,21 @@ func WebRegisterValidator() {
 
 		key = consts.ValidatorPrefix + "ProvinceCitySubList"
 		containers.Set(key, province_city.SubList{})
+	}
+
+	// 工作流设计器相关的全部接口验证器
+	{
+		key = consts.ValidatorPrefix + "WfDesignList"
+		containers.Set(key, wf_vali.List{})
+		key = consts.ValidatorPrefix + "WfDesignCreate"
+		containers.Set(key, wf_vali.Create{})
+		key = consts.ValidatorPrefix + "WfDesignEdit"
+		containers.Set(key, wf_vali.Edit{})
+		key = consts.ValidatorPrefix + "WfDesignDestroy"
+		containers.Set(key, wf_vali.Destroy{})
+		key = consts.ValidatorPrefix + "WfDesignGetOne"
+		containers.Set(key, wf_vali.GetOne{})
+
 	}
 
 }
