@@ -14,8 +14,9 @@ type CreateEditField struct {
 	PageCode    string `form:"page_code" json:"page_code" binding:"required,min=1"`
 	Remark      string `form:"remark" json:"remark"`
 	FkAddUserId int    `form:"fk_add_user_id" json:"fk_add_user_id" binding:"required,min=1"`
-	WfGraph     string `form:"wf_graph" json:"wf_graph" binding:"required,min=1"`
-	WfNodeSet   string `form:"wf_nodeset" json:"wf_nodeset"`
+	// 以下是2个大字段
+	WfGraph   string `form:"wf_graph" json:"wf_graph" binding:"required,min=1"`
+	WfNodeSet string `form:"wf_nodeset" json:"wf_nodeset"`
 }
 
 type Id struct {

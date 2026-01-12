@@ -30,7 +30,7 @@ func (w *WfDesignInfoModel) TableName() string {
 }
 
 func (w *WfDesignInfoModel) GetCount(wfNoOrName, pageNameOrCode, wfVer string) (count int64) {
-	w.Debug().Model(w).Select("id").Where("(wf_no like  ?  OR wf_name like  ?)  AND  (page_name  like   ?  OR  page_code  like  ?)  AND (wf_version like ?)",
+	w.Model(w).Select("id").Where("(wf_no like  ?  OR wf_name like  ?)  AND  (page_name  like   ?  OR  page_code  like  ?)  AND (wf_version like ?)",
 		"%"+wfNoOrName+"%", "%"+wfNoOrName+"%", "%"+pageNameOrCode+"%", "%"+pageNameOrCode+"%", "%"+wfVer+"%").Count(&count)
 	return
 }
@@ -67,7 +67,7 @@ func (w *WfDesignInfoModel) One(id int) (item WfDesignInfoModel) {
 func (w *WfDesignInfoModel) InsertData(ctx *gin.Context) bool {
 	var tmpM WfDesignInfoModel
 	if err := data_bind.ShouldBindFormDataToModel(ctx, &tmpM); err == nil {
-		if res := w.Omit("FkAddUserName").Create(&tmpM); res.Error == nil {
+		if res := w.Omit("FkAddUserName").Debug().Create(&tmpM); res.Error == nil {
 			return true
 		}
 	}
