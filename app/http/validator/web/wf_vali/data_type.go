@@ -12,6 +12,7 @@ type CreateEditField struct {
 	WfVersion   string `form:"wf_version" json:"wf_version" binding:"required,min=1"`
 	PageName    string `form:"page_name" json:"page_name" binding:"required,min=1"`
 	PageCode    string `form:"page_code" json:"page_code" binding:"required,min=1"`
+	Status      int    `form:"status" json:"status"`
 	Remark      string `form:"remark" json:"remark"`
 	FkAddUserId int    `form:"fk_add_user_id" json:"fk_add_user_id" binding:"required,min=1"`
 	// 以下是2个大字段

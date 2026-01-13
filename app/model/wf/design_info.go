@@ -18,6 +18,7 @@ type WfDesignInfoModel struct {
 	WfVersion     string `json:"wf_version"`
 	PageName      string `json:"page_name"`
 	PageCode      string `json:"page_code"`
+	Status        int    `json:"status"`
 	Remark        string `json:"remark"`
 	FkAddUserId   int    `json:"fk_add_user_id"`
 	FkAddUserName string `json:"fk_add_user_name"`
@@ -40,11 +41,11 @@ func (w *WfDesignInfoModel) List(wfNoOrName, pageNameOrCode, wfVer string, limit
 	if counts = w.GetCount(wfNoOrName, pageNameOrCode, wfVer); counts > 0 {
 		sql := `
 			SELECT   
-			a.id,a.wf_no,a.wf_name,a.wf_version,a.page_name,a.page_code,a.remark,a.fk_add_user_id,a.created_at , a.updated_at,b.real_name  as  fk_add_user_name
+			a.id,a.wf_no,a.wf_name,a.wf_version,a.page_name,a.page_code,a.status,a.remark,a.fk_add_user_id,a.created_at , a.updated_at,b.real_name  as  fk_add_user_name
 			FROM  tb_wf_design_info  a left join  tb_users  b ON  a.fk_add_user_id=b.id 
 			WHERE   (a.wf_no  LIKE   ?   OR  a.wf_name  LIKE  ?)  AND  (a.page_name  LIKE  ?  OR  a.page_code  LIKE  ?)  
 			        AND  (a.wf_version like ?)
-			ORDER  BY a.updated_at DESC
+			ORDER  BY a.id DESC
 			LIMIT ? , ?
 	`
 		_ = w.Raw(sql, "%"+wfNoOrName+"%", "%"+wfNoOrName+"%", "%"+pageNameOrCode+"%", "%"+pageNameOrCode+"%", "%"+wfVer+"%", limitStart, limit).Find(&list)

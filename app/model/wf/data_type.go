@@ -20,6 +20,7 @@ type WfDesignInfoList struct {
 	WfVersion     string `json:"wf_version"`
 	PageName      string `json:"page_name"`
 	PageCode      string `json:"page_code"`
+	Status        int    `json:"status"`
 	Remark        string `json:"remark"`
 	FkAddUserId   int    `json:"fk_add_user_id"`
 	FkAddUserName string `json:"fk_add_user_name"`
