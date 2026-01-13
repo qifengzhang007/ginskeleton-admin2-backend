@@ -1,4 +1,4 @@
-package wf_vali
+package wf_design
 
 type SearchField struct {
 	WfNoOrName     string `form:"wf_no_or_name" json:"wf_no_or_name"`

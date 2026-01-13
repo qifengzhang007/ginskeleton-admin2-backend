@@ -1,4 +1,4 @@
-package wf_vali
+package wf_design
 
 import (
 	"goskeleton/app/global/consts"
@@ -9,13 +9,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type Edit struct {
-	CreateEditField
-	Id
+type Destroy struct {
+	Ids
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明
-func (l Edit) CheckParams(context *gin.Context) {
+func (l Destroy) CheckParams(context *gin.Context) {
 	//1.基本的验证规则没有通过
 	if err := context.ShouldBind(&l); err != nil {
 		response.ValidatorError(context, err)
@@ -25,9 +24,9 @@ func (l Edit) CheckParams(context *gin.Context) {
 	//  该函数主要是将本结构体的字段（成员）按照 consts.ValidatorPrefix+ json标签对应的 键 => 值 形式直接传递给下一步（控制器）
 	extraAddBindDataContext := data_transfer.DataAddContext(l, consts.ValidatorPrefix, context)
 	if extraAddBindDataContext == nil {
-		response.ErrorSystem(context, "wf_vali.Edit 表单验证器json化失败", "")
+		response.ErrorSystem(context, "wf_vali.Destroy 表单验证器json化失败", "")
 	} else {
 		// 验证完成，调用控制器,并将验证器成员(字段)递给控制器，保持上下文数据一致性
-		(&wf_ctrl.WfDesignCtrl{}).Edit(extraAddBindDataContext)
+		(&wf_ctrl.WfDesignCtrl{}).Destroy(extraAddBindDataContext)
 	}
 }

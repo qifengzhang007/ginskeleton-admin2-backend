@@ -1,4 +1,4 @@
-package wf_vali
+package wf_design
 
 import (
 	"goskeleton/app/global/consts"

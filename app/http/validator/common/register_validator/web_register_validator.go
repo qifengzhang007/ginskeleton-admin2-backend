@@ -13,7 +13,8 @@ import (
 	"goskeleton/app/http/validator/web/auth/system_menu"
 	"goskeleton/app/http/validator/web/province_city"
 	"goskeleton/app/http/validator/web/users"
-	"goskeleton/app/http/validator/web/wf_vali"
+	"goskeleton/app/http/validator/web/wf_vali/wf_approve"
+	"goskeleton/app/http/validator/web/wf_vali/wf_design"
 )
 
 // 各个业务模块验证器必须进行注册（初始化），程序启动时会自动加载到容器
@@ -166,15 +167,18 @@ func WebRegisterValidator() {
 	// 工作流设计器相关的全部接口验证器
 	{
 		key = consts.ValidatorPrefix + "WfDesignList"
-		containers.Set(key, wf_vali.List{})
+		containers.Set(key, wf_design.List{})
 		key = consts.ValidatorPrefix + "WfDesignCreate"
-		containers.Set(key, wf_vali.Create{})
+		containers.Set(key, wf_design.Create{})
 		key = consts.ValidatorPrefix + "WfDesignEdit"
-		containers.Set(key, wf_vali.Edit{})
+		containers.Set(key, wf_design.Edit{})
 		key = consts.ValidatorPrefix + "WfDesignDestroy"
-		containers.Set(key, wf_vali.Destroy{})
+		containers.Set(key, wf_design.Destroy{})
 		key = consts.ValidatorPrefix + "WfDesignGetOne"
-		containers.Set(key, wf_vali.GetOne{})
+		containers.Set(key, wf_design.GetOne{})
+
+		key = consts.ValidatorPrefix + "WfApproveGetCurStepInfo"
+		containers.Set(key, wf_approve.GetCurStepInfo{})
 
 	}
 

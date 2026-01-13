@@ -206,6 +206,12 @@ func InitWebRouter() *gin.Engine {
 				wfDesign.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignEdit"))
 				wfDesign.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignDestroy"))
 			}
+			// 工作流审批操作
+			wfApprove := backend.Group("wf_approve")
+			{
+				wfApprove.GET("get_cur_step_info", validatorFactory.Create(consts.ValidatorPrefix+"WfApproveGetCurStepInfo"))
+
+			}
 
 		}
 	}
