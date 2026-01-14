@@ -68,7 +68,7 @@ func (w *WfDesignInfoModel) One(id int) (item WfDesignInfoModel) {
 func (w *WfDesignInfoModel) InsertData(ctx *gin.Context) bool {
 	var tmpM WfDesignInfoModel
 	if err := data_bind.ShouldBindFormDataToModel(ctx, &tmpM); err == nil {
-		if res := w.Omit("FkAddUserName").Debug().Create(&tmpM); res.Error == nil {
+		if res := w.Omit("FkAddUserName").Create(&tmpM); res.Error == nil {
 			return true
 		}
 	}

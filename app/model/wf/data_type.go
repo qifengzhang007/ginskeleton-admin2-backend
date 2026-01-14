@@ -19,6 +19,13 @@ type WfStepItem struct {
 	WfDesignInfoModel
 }
 
+// 节点审批人列表
+type NodeJoinUsers struct {
+	Id       int    `json:"id"`
+	UserName string `json:"user_name"`
+	RealName string `json:"real_name"`
+}
+
 // 审批步骤操作  - 相关的表
 //1.审批步骤记录历史表：
 //   CREATE TABLE `tb_wf_approve_step_history` (

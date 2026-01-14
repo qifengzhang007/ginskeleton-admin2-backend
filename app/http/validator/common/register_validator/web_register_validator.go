@@ -179,6 +179,8 @@ func WebRegisterValidator() {
 
 		key = consts.ValidatorPrefix + "WfApproveGetCurStepInfo"
 		containers.Set(key, wf_approve.GetCurStepInfo{})
+		key = consts.ValidatorPrefix + "WfHandlerApproveAction"
+		containers.Set(key, wf_approve.HandlerApproveAction{})
 
 	}
 

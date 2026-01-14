@@ -1,15 +1,16 @@
 package variable
 
 import (
-	"github.com/casbin/casbin/v2"
-	"go.uber.org/zap"
-	"gorm.io/gorm"
 	"goskeleton/app/global/my_errors"
 	"goskeleton/app/utils/snow_flake/snowflake_interf"
 	"goskeleton/app/utils/yml_config/interf"
 	"log"
 	"os"
 	"strings"
+
+	"github.com/casbin/casbin/v2"
+	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 var (
@@ -39,8 +40,9 @@ var (
 	Enforcer *casbin.SyncedEnforcer
 
 	//  用户自行定义其他全局变量 ↓
-	SystemCreateKey = "system_menu_create" // 系统菜单数据编辑界面用户以 raw 格式提交的 json 存储在上下文的键
-	SystemEditKey   = "system_menu_edit"
+	SystemCreateKey         = "system_menu_create" // 系统菜单数据编辑界面用户以 raw 格式提交的 json 存储在上下文的键
+	SystemEditKey           = "system_menu_edit"
+	SystemWfActionParamsKey = "system_wf_approve_action_params"
 )
 
 func init() {

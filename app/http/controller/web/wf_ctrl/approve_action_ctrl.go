@@ -12,15 +12,22 @@ import (
 type WfApproveActionCtrl struct {
 }
 
+// 1.获取当前审批步骤信息
 func (w *WfApproveActionCtrl) GetCurrentStepInfo(ctx *gin.Context) {
 	var approveNo = ctx.GetString(consts.ValidatorPrefix + "approve_no")
 	var formPageCode = ctx.GetString(consts.ValidatorPrefix + "form_page_code")
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 
-	item := wf.CreateWfApproveStepFactory("").GetCurApproveStep(approveNo, formPageCode, userId)
+	item := wf.CreateWfApproveActionFactory("").GetCurApproveStep(approveNo, formPageCode, userId)
 	if item.Id > 0 {
 		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": item})
 	} else {
 		response.Fail(ctx, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
 	}
+}
+
+// 2.审批动作 - 处理
+func (w *WfApproveActionCtrl) HandlerAction(ctx *gin.Context) {
+	wf.CreateWfApproveActionFactory("").WfAction(ctx)
+	response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": nil})
 }

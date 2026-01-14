@@ -209,7 +209,10 @@ func InitWebRouter() *gin.Engine {
 			// 工作流审批操作
 			wfApprove := backend.Group("wf_approve")
 			{
+				// 查询工作流当前步骤信息
 				wfApprove.GET("get_cur_step_info", validatorFactory.Create(consts.ValidatorPrefix+"WfApproveGetCurStepInfo"))
+				// 处理工作流操作动作
+				wfApprove.POST("handler_action", validatorFactory.Create(consts.ValidatorPrefix+"WfHandlerApproveAction"))
 
 			}
 
