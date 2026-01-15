@@ -50,6 +50,9 @@ const (
 	CurdRefreshTokenFailMsg  string = "刷新Token失败"
 	CurdTokenFailCode        int    = -400207
 	CurdTokenFailMsg         string = "token错误"
+	// 工作流常用业务状态码
+	WfApproveActionFailCode int    = -400208
+	WfApproveActionFailMsg  string = "审批操作失败"
 
 	//文件上传
 	FilesUploadFailCode            int    = -400250
