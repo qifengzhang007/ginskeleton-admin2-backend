@@ -14,8 +14,13 @@ type WfDesignInfoList struct {
 	CreatedAt     string `json:"created_at"` // 时间日期直接按照字符串处理即可
 	UpdatedAt     string `json:"updated_at"`
 }
+
 type WfStepItem struct {
-	WfApproveNo string `json:"wf_approve_no"`
+	WfApproveNo       string `json:"wf_approve_no"`
+	WfNodeType        string `json:"wf_node_type"`
+	WfCurNodeId       string `json:"wf_cur_node_id"`
+	WfCurNodeTitle    string `json:"wf_cur_node_title"`
+	ApproveMethodName string `json:"approve_method_name"`
 	WfDesignInfoModel
 }
 

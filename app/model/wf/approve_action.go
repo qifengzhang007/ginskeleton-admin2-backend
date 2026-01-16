@@ -39,16 +39,19 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 	} else {
 		sql = `
 		SELECT  
+		a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,
+		(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
 		b.*,c.real_name  AS   fk_add_user_name
 		FROM   tb_wf_approve_step_current  a , tb_wf_approve_step_current_rela_full_graph b  , tb_users  c
 		WHERE 
-		FIND_IN_SET(?,a.approve_final_users)
+		FIND_IN_SET( c.id ,a.approve_final_users)  
 		AND a.wf_approve_no=b.wf_approve_no
-		AND   b.fk_add_user_id=c.id
-		a.wf_approve_no='' 
+		AND   ?=c.id
+		AND a.wf_approve_no=? 
+		ORDER BY a.id  DESC 
 		LIMIT  1
 		`
-		w.Raw(sql, curUserId).First(&item)
+		w.Debug().Raw(sql, curUserId, approveNo).First(&item)
 	}
 	return
 }
@@ -134,7 +137,6 @@ func (w *WfApproveActionModel) getUsersBySqlExpr(sqlExpr string) (userList []Nod
 	if strings.HasPrefix(sqlExpr, "SELECT") || strings.HasPrefix(sqlExpr, "select") {
 		w.Debug().Raw(sqlExpr).Find(&userList)
 	}
-
 	return
 }
 
@@ -246,7 +248,7 @@ values (?,?,?,?,?,?,?,?,?,?,?,?)
 }
 
 // 保存当前步骤审批人
-func (w *WfApproveActionModel) insertCurrentApproveUser(fkApproveStepCurrentId int64, finalNodeJoinUserIds string) (err error) {
+func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int64, finalNodeJoinUserIds string) (err error) {
 	tmpApproveUserList := []NodeJoinUsers{}
 
 	sql := "select a.id,a.user_name,a.real_name  from  tb_users  a where   FIND_IN_SET(a.id,?)  order  by  a.wf_priority  DESC"
@@ -259,7 +261,7 @@ func (w *WfApproveActionModel) insertCurrentApproveUser(fkApproveStepCurrentId i
 	VALUES (?,?)
 	`
 	for _, item := range tmpApproveUserList {
-		err = w.Exec(sql, fkApproveStepCurrentId, item.Id).Error
+		err = w.Exec(sql, currentApproveStepId, item.Id).Error
 		if err != nil {
 			return
 		}
@@ -269,13 +271,13 @@ func (w *WfApproveActionModel) insertCurrentApproveUser(fkApproveStepCurrentId i
 }
 
 // 将已经审批的步骤记录到历史表中
-func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, fkApproveStepCurrentId int64) (err error) {
+func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, currentApproveUser int64) (err error) {
 	sql := `
 INSERT INTO tb_wf_approve_step_history (wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_action,approve_ideas)
 values (?,?,?,?,?,?,?,?)
 `
-	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeType, ApproveActionParams.NextNodeApproveParams.WfNodeId,
-		ApproveActionParams.NextNodeApproveParams.WfNodeTitle, 1, fkApproveStepCurrentId,
+	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
+		ApproveActionParams.ApproveAction.WfNodeTitle, 1, currentApproveUser,
 		ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas).Error
 	if err != nil {
 		return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
@@ -285,29 +287,35 @@ values (?,?,?,?,?,?,?,?)
 }
 
 // 记录当前最新的流程图数据
-func (w *WfApproveActionModel) insertCurrentWfGraphData(fkApproveStepCurrentId int64, ApproveActionParams data_type.ApproveActionParams) (err error) {
+func (w *WfApproveActionModel) insertCurrentWfGraphData(currentApproveStepId int64, ApproveActionParams data_type.ApproveActionParams) (err error) {
 	sql := `
-			select  id  from  tb_wf_approve_step_current_rela_full_graph  where  wf_approve_no=?
+			select  id  from  tb_wf_approve_step_current_rela_full_graph  where  wf_approve_no=?  AND  fk_wf_approve_step_current_id=?
 		`
 	var lastId int64
-	err = w.Raw(sql, ApproveActionParams.ApproveAction.WfApproveNo).First(&lastId).Error
+	err = w.Raw(sql, ApproveActionParams.ApproveAction.WfApproveNo, currentApproveStepId).First(&lastId).Error
 	if err != nil {
 		return errors.New("查询当前最新的流程图数据出错，请联系管理员排查日志")
 	} else {
 		if lastId == 0 {
 			sql = `
-				INSERT INTO tb_wf_approve_step_current_rela_full_graph (fk_wf_approve_step_current_id,wf_approve_no,wf_graph)
-				values (?,?,?)
+				INSERT INTO tb_wf_approve_step_current_rela_full_graph (fk_wf_approve_step_current_id,wf_approve_no,wf_graph,wf_node_set,wf_no,wf_name,wf_version,page_code)
+				values (?,?,?,?,?,?,?,?)
 				`
-			err = w.Exec(sql, fkApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.CurrentWfGraphData.WfGraph).Error
+			err = w.Exec(sql, currentApproveStepId, ApproveActionParams.ApproveAction.WfApproveNo,
+				ApproveActionParams.CurrentWfGraphData.WfGraph, ApproveActionParams.CurrentWfGraphData.WfNodeSet,
+				ApproveActionParams.ApproveAction.WfNo, ApproveActionParams.ApproveAction.WfName, ApproveActionParams.ApproveAction.WfVersion,
+				ApproveActionParams.ApproveAction.PageCode).Error
 			if err != nil {
 				return errors.New("保存当前最新的流程图数据出错，请联系管理员排查日志")
 			}
 		} else {
+			// 多人串申、并审的时候存在多次修改操作
 			sql = `
-				UPDATE tb_wf_approve_step_current_rela_full_graph  SET wf_graph=?  WHERE wf_approve_no=?  and  fk_wf_approve_step_current_id=?
+				UPDATE tb_wf_approve_step_current_rela_full_graph  
+				SET wf_graph=?  
+				WHERE wf_approve_no=?  and  fk_wf_approve_step_current_id=?
 			`
-			err = w.Exec(sql, ApproveActionParams.CurrentWfGraphData.WfGraph, ApproveActionParams.ApproveAction.WfApproveNo, fkApproveStepCurrentId).Error
+			err = w.Exec(sql, ApproveActionParams.CurrentWfGraphData.WfGraph, ApproveActionParams.ApproveAction.WfApproveNo, currentApproveStepId).Error
 			if err != nil {
 				return errors.New("更新当前最新的流程图数据出错，请联系管理员排查日志")
 			}

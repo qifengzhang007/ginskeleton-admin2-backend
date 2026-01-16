@@ -4,8 +4,11 @@ package data_type
 type ApproveActionParams struct {
 	// 审批动作参数
 	ApproveAction struct {
+		WfNo         string `binding:"required"  json:"wf_no"` // 工作流设计时指定的编码
+		WfName       string `binding:"required"  json:"wf_name"`
+		WfVersion    string `binding:"required"  json:"wf_version"`
 		PageCode     string `binding:"required" json:"page_code"`
-		WfApproveNo  string `json:"wf_approve_no"`
+		WfApproveNo  string `json:"wf_approve_no"` // 业务表单生成的审批流程编号
 		WfNodeId     string `binding:"required" json:"wf_node_id"`
 		WfNodeType   string `binding:"required" json:"wf_node_type"`
 		WfNodeTitle  string `binding:"required" json:"wf_node_title"`
@@ -48,7 +51,8 @@ type ApproveActionParams struct {
 		} `json:"exclude_users"`
 	} `json:"next_node_approve_params"`
 	CurrentWfGraphData struct {
-		WfApproveNo string `json:"wf_approve_no"`
-		WfGraph     string `binding:"required"  json:"wf_graph"`
+		//WfApproveNo string `json:"wf_approve_no"`
+		WfGraph   string `binding:"required"  json:"wf_graph"`
+		WfNodeSet string `binding:"required"  json:"wf_node_set"`
 	} `json:"current_wf_graph_data"`
 }
