@@ -21,7 +21,36 @@ type WfStepItem struct {
 	WfCurNodeId       string `json:"wf_cur_node_id"`
 	WfCurNodeTitle    string `json:"wf_cur_node_title"`
 	ApproveMethodName string `json:"approve_method_name"`
+	ApproveIdeas      string `json:"approve_ideas"`
 	WfDesignInfoModel
+}
+
+// 审批动作操作参数  - 记录节点、连线状态操作参数
+type ApproveActionParams struct {
+	WfApproveNo string `json:"wf_approve_no"`
+	NodeType    string `json:"node_type"`
+	EleId       string `json:"ele_id"`
+	Status      string `json:"status"`
+	Remark      string `json:"remark"`
+}
+
+type historyApproveStep struct {
+	WfNodeType        string `json:"wf_node_type"`
+	NodeTitle         string `json:"node_title"`
+	WfNodeId          string `json:"wf_node_id"`
+	FkApproveUserId   int    `json:"fk_approve_user_id"`
+	RealName          string `json:"real_name"`
+	ApproveIdeas      string `json:"approve_ideas"`
+	ApproveAction     string `json:"approve_action"`
+	ApproveActionName string `json:"approve_action_name"`
+	CreatedAt         string `json:"created_at"`
+}
+
+// 查询当前审批步骤信息
+type WfCurApproveStepInfo struct {
+	WfStepItem               WfStepItem            `json:"wf_step_item"`
+	ApproveActionParams      []ApproveActionParams `json:"approve_action_params"`
+	HistoryApproveStepDetail []historyApproveStep  `json:"history_approve_step_detail"`
 }
 
 // 节点审批人列表

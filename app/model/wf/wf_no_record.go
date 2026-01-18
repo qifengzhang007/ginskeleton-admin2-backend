@@ -25,7 +25,7 @@ func (w *WfNoRecordModel) GetWfNo(wfCode string) string {
 	var item = w.GetOne(wfCode)
 	if item != nil && item.Id > 0 {
 		w.UpdateData(item.Id, item.CurNo)
-		return "wf-" + w.WfCode + "-" + fmt.Sprintf("%06d", item.CurNo+1)
+		return "wf-" + wfCode + "-" + fmt.Sprintf("%06d", item.CurNo+1)
 	} else {
 		w.InsertData(wfCode, 1, "")
 	}

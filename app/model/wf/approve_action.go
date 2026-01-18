@@ -25,7 +25,9 @@ func (w *WfApproveActionModel) TableName() string {
 
 // 1.根据审批流程id查询当前审批信息
 // @approveNo 为空时，表示开始审批节点 - 需要返回表单绑定的流程设计表数据
-func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string, curUserId int64) (item WfStepItem) {
+func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string, curUserId int64) (wfCurApproveStep WfCurApproveStepInfo) {
+	var item WfStepItem
+	//var tmpWfApproveActionParams []ApproveActionParams
 	sql := ""
 	if approveNo == "" {
 		sql = `
@@ -36,23 +38,43 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		ORDER   BY a.wf_version  DESC, a.updated_at  DESC  LIMIT  1
 		`
 		w.Raw(sql, approveNo, formPageCode).First(&item)
+		wfCurApproveStep.ApproveActionParams = []ApproveActionParams{}
 	} else {
 		sql = `
 		SELECT  
-		a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,
+		a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,a.approve_ideas,
 		(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
 		b.*,c.real_name  AS   fk_add_user_name
 		FROM   tb_wf_approve_step_current  a , tb_wf_approve_step_current_rela_full_graph b  , tb_users  c
 		WHERE 
 		FIND_IN_SET( c.id ,a.approve_final_users)  
-		AND a.wf_approve_no=b.wf_approve_no
-		AND   ?=c.id
+		AND a.id=b.fk_wf_approve_step_current_id  
 		AND a.wf_approve_no=? 
 		ORDER BY a.id  DESC 
 		LIMIT  1
 		`
-		w.Debug().Raw(sql, curUserId, approveNo).First(&item)
+		w.Raw(sql, approveNo).First(&item)
+		// 查询审批动作操作参数
+		sql = `
+		SELECT  approve_no,	node_type,ele_id,status  FROM  tb_wf_approve_node_line_status_params  WHERE  approve_no=?
+		`
+		w.Raw(sql, approveNo).Find(&wfCurApproveStep.ApproveActionParams)
+		// 查询历史审批步骤明细
+		sql = `
+		SELECT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name,
+		       a.approve_ideas,a.approve_action,
+		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存' 
+		       when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter' then  '加签(后置)'  else '未知' end) AS   approve_action_name,
+		    a.created_at
+		FROM  tb_wf_approve_step_history a ,  tb_users  b  
+		WHERE   
+		a.fk_approve_user_id=b.id
+		AND a.wf_approve_no=? 
+		ORDER  BY  a.id   ASC 
+		`
+		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}
+	wfCurApproveStep.WfStepItem = item
 	return
 }
 
@@ -69,13 +91,12 @@ func (w *WfApproveActionModel) WfActionBefore(approveNo string) {
 func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err error) {
 	ApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
 	if isOk {
-
-		variable.ZapLog.Sugar().Infof("审批动作参数：%#+v", ApproveActionParams)
 		var wfApproveNo string // 工作流编号，启发人提交的流程没有编号，需要后台生成
 		if ApproveActionParams.ApproveAction.WfApproveNo == "" {
 			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(ApproveActionParams.ApproveAction.PageCode)
 			ApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
 		}
+		variable.ZapLog.Sugar().Infof("审批动作参数：%+v", ApproveActionParams)
 		//针对不同的操作类型，执行不同的逻辑
 		switch ApproveActionParams.ApproveAction.WfAction {
 		// 提交操作
@@ -98,6 +119,10 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				if err = w.insertCurrentApproveUser(currentlastId, finalJoinApproveUserIds); err != nil {
 					return err
 				}
+			}
+			// 记录审批流程节点、连线的操作状态参数
+			if err = w.insertNodeLineStatusParams(ApproveActionParams); err != nil {
+				return err
 			}
 			//记录历史步骤信息
 			if err = w.insertApproveStepHistory(ApproveActionParams, userId); err != nil {
@@ -127,7 +152,7 @@ func (w *WfApproveActionModel) getUsersByPostIds(postIds string) (userList []Nod
 	SELECT DISTINCT a.id,a.user_name,a.real_name FROM  tb_users a  LEFT JOIN  tb_auth_post_members b ON a.id=b.fr_user_id
 	WHERE  FIND_IN_SET(b.id,?)
 	`
-	w.Debug().Raw(sql, postIds).Find(&userList)
+	w.Raw(sql, postIds).Find(&userList)
 	return
 }
 
@@ -135,7 +160,7 @@ func (w *WfApproveActionModel) getUsersByPostIds(postIds string) (userList []Nod
 func (w *WfApproveActionModel) getUsersBySqlExpr(sqlExpr string) (userList []NodeJoinUsers) {
 	// 必须是 select 开头
 	if strings.HasPrefix(sqlExpr, "SELECT") || strings.HasPrefix(sqlExpr, "select") {
-		w.Debug().Raw(sqlExpr).Find(&userList)
+		w.Raw(sqlExpr).Find(&userList)
 	}
 	return
 }
@@ -175,24 +200,35 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 			RealName: item.RealName,
 		})
 	}
-	variable.ZapLog.Sugar().Infof("最终的用户(非排除前)：%#+v", nextNodeJoinUserList)
 	// 最后删除配置项中的排除用户
-	for _, item := range nextNodeJoinUserList {
-		for _, excludeUser := range ApproveActionParams.NextNodeApproveParams.ExcludeUsers {
-			if excludeUser.Id != item.Id {
+	if len(ApproveActionParams.NextNodeApproveParams.ExcludeUsers) == 0 {
+		// 如果排除用户列表为空，直接添加所有用户
+		for _, item := range nextNodeJoinUserList {
+			finalJoinApproveUserIds += strconv.Itoa(item.Id) + ","
+		}
+	} else {
+		// 如果排除用户列表不为空，进行排除逻辑
+		for _, item := range nextNodeJoinUserList {
+			shouldExclude := false
+			for _, excludeUser := range ApproveActionParams.NextNodeApproveParams.ExcludeUsers {
+				if excludeUser.Id == item.Id {
+					shouldExclude = true
+					break
+				}
+			}
+			if !shouldExclude {
 				finalJoinApproveUserIds += strconv.Itoa(item.Id) + ","
 			}
 		}
 	}
 	finalJoinApproveUserIds = strings.TrimRight(finalJoinApproveUserIds, ",")
-	// 最终的用户
 	return finalJoinApproveUserIds
 }
 
 // 执行后台sql表达式
 func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams) (err error) {
 	for _, item := range ApproveActionParams.SqlExpr {
-		if err = w.Raw(item.SqlCodeReplaced).Error; err != nil {
+		if err = w.Exec(item.SqlCodeReplaced).Error; err != nil {
 			return errors.New("后台执行sql表达式出错，请联系管理员排查日志")
 		}
 	}
@@ -322,5 +358,41 @@ func (w *WfApproveActionModel) insertCurrentWfGraphData(currentApproveStepId int
 		}
 	}
 
+	return nil
+}
+
+// 记录审批流程节点、连线的操作参数
+func (w *WfApproveActionModel) insertNodeLineStatusParams(ApproveActionParams data_type.ApproveActionParams) (err error) {
+	sqlInsert := `
+	INSERT INTO tb_wf_approve_node_line_status_params (approve_no,node_type,ele_id,status)
+	SELECT  ? , ? , ? , ?  FROM   DUAL    WHERE not  exists(
+		SELECT 1  FROM tb_wf_approve_node_line_status_params b WHERE  b.approve_no=?  AND  b.node_type=?  AND  b.ele_id=?
+	      )
+	`
+	sqlInsertUpdate := `
+			UPDATE tb_wf_approve_node_line_status_params  
+			SET status=?  
+			WHERE approve_no=?  and  node_type=?  and  ele_id=?
+			`
+	for _, item := range ApproveActionParams.NodeLineChangeParams {
+		// 数据插入操作
+		err = w.Exec(sqlInsert, ApproveActionParams.ApproveAction.WfApproveNo, item.NodeType, item.EleId, item.Status,
+			ApproveActionParams.ApproveAction.WfApproveNo, item.NodeType, item.EleId).Error
+		if err != nil {
+			return errors.New("保存审批流程节点、连线的操作状态参数出错，请联系管理员排查日志")
+		} else {
+			// 更新操作
+			sqlInsertUpdate = `
+			UPDATE tb_wf_approve_node_line_status_params  
+			SET status=?  
+			WHERE approve_no=?  and  node_type=?  and  ele_id=?
+			`
+			err = w.Exec(sqlInsertUpdate, item.Status,
+				ApproveActionParams.ApproveAction.WfApproveNo, item.NodeType, item.EleId).Error
+			if err != nil {
+				return errors.New("更新审批流程节点、连线的操作状态参数出错，请联系管理员排查日志")
+			}
+		}
+	}
 	return nil
 }

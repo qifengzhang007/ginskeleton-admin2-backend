@@ -18,9 +18,9 @@ func (w *WfApproveActionCtrl) GetCurrentStepInfo(ctx *gin.Context) {
 	var formPageCode = ctx.GetString(consts.ValidatorPrefix + "form_page_code")
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 
-	item := wf.CreateWfApproveActionFactory("").GetCurApproveStep(approveNo, formPageCode, userId)
-	if item.Id > 0 {
-		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": item})
+	data := wf.CreateWfApproveActionFactory("").GetCurApproveStep(approveNo, formPageCode, userId)
+	if data.WfStepItem.Id > 0 {
+		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": data})
 	} else {
 		response.Fail(ctx, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
 	}

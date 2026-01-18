@@ -51,8 +51,13 @@ type ApproveActionParams struct {
 		} `json:"exclude_users"`
 	} `json:"next_node_approve_params"`
 	CurrentWfGraphData struct {
-		//WfApproveNo string `json:"wf_approve_no"`
 		WfGraph   string `binding:"required"  json:"wf_graph"`
 		WfNodeSet string `binding:"required"  json:"wf_node_set"`
 	} `json:"current_wf_graph_data"`
+
+	NodeLineChangeParams []struct {
+		NodeType string `json:"nodeType"`
+		EleId    string `json:"eleId"`
+		Status   string `json:"status"`
+	} `json:"node_line_change_params"`
 }
