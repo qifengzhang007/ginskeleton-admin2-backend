@@ -96,16 +96,15 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(ApproveActionParams.ApproveAction.PageCode)
 			ApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
 		}
-		variable.ZapLog.Sugar().Infof("审批动作参数：%+v", ApproveActionParams)
+		//variable.ZapLog.Sugar().Infof("审批动作参数：%+v", ApproveActionParams)
 		//针对不同的操作类型，执行不同的逻辑
 		switch ApproveActionParams.ApproveAction.WfAction {
 		// 提交操作
-		case "wfNext":
-
+		case "wfNext", "wfBack":
 			//将最终共用户记录在当前步骤审批表
 			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(ApproveActionParams)
 			if finalJoinApproveUserIds == "" {
-				return errors.New("下一个节点: " + ApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
+				return errors.New("下(前)一个节点: " + ApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
 			}
 			// 执行后台sql表达式
 			if err = w.execSqlExpr(ApproveActionParams); err != nil {
@@ -133,40 +132,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				return err
 			}
 
-			// 退回操作
-		case "wfBack":
-			//将最终共用户记录在当前步骤审批表
-			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(ApproveActionParams)
-			if finalJoinApproveUserIds == "" {
-				return errors.New("前一个节点: " + ApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
-			}
-			// 执行后台sql表达式
-			if err = w.execSqlExpr(ApproveActionParams); err != nil {
-				return err
-			}
-			// 记录当前步骤信息
-			var currentlastId int64 = 0
-			if err, currentlastId = w.insertCurrentApproveStep(ApproveActionParams, finalJoinApproveUserIds); err != nil {
-				return err
-			} else {
-				if err = w.insertCurrentApproveUser(currentlastId, finalJoinApproveUserIds); err != nil {
-					return err
-				}
-			}
-			// 记录审批流程节点、连线的操作状态参数
-			if err = w.insertNodeLineStatusParams(ApproveActionParams); err != nil {
-				return err
-			}
-			//记录历史步骤信息
-			if err = w.insertApproveStepHistory(ApproveActionParams, userId); err != nil {
-				return err
-			}
-			//  记录当前流程的图数据 CurrentWfGraphData
-			if err = w.insertCurrentWfGraphData(currentlastId, ApproveActionParams); err != nil {
-				return err
-			}
-
-			// 保存操作
+		// 保存操作
 		case "wfSave":
 
 		default:
@@ -195,8 +161,25 @@ func (w *WfApproveActionModel) getUsersBySqlExpr(sqlExpr string) (userList []Nod
 	return
 }
 
+// 根据审批节点信息 - 查找历史审批人
+func (w *WfApproveActionModel) getUsersByHisStep(ApproveActionParams data_type.ApproveActionParams) (hisApproveUserId string) {
+	sql := `
+	SELECT  CONCAT(fk_approve_user_id,'')  AS his_approve_user_id   
+	FROM  tb_wf_approve_step_history  
+	 WHERE   wf_approve_no=?  AND   wf_node_type=?  AND   wf_node_id=?
+	`
+	w.Raw(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeType, ApproveActionParams.NextNodeApproveParams.WfNodeId).First(&hisApproveUserId)
+	return
+}
+
 // 查找下一个节点的审批人ids
 func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams data_type.ApproveActionParams) (finalJoinApproveUserIds string) {
+	// 首先判断是否为开始节点,如果是退回操作，那么开始节点的审批人就是发起人
+	if ApproveActionParams.ApproveAction.WfAction == "wfBack" {
+		if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-start" {
+			return w.getUsersByHisStep(ApproveActionParams)
+		}
+	}
 	var nextNodeJoinUserList []NodeJoinUsers
 	// 首先处理下一个节点参与人 - 必须保证下一个节点参与人不能为空
 	if len(ApproveActionParams.NextNodeApproveParams.ApproveSetUserList) > 0 {
