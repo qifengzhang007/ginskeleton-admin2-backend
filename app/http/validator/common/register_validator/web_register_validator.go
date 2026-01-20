@@ -181,6 +181,8 @@ func WebRegisterValidator() {
 		containers.Set(key, wf_approve.GetCurStepInfo{})
 		key = consts.ValidatorPrefix + "WfHandlerApproveAction"
 		containers.Set(key, wf_approve.HandlerApproveAction{})
+		key = consts.ValidatorPrefix + "WfSaveCurrentStep"
+		containers.Set(key, wf_approve.WfSaveCurrentStep{})
 
 	}
 

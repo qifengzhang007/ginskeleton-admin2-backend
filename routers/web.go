@@ -213,7 +213,7 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.GET("get_cur_step_info", validatorFactory.Create(consts.ValidatorPrefix+"WfApproveGetCurStepInfo"))
 				// 处理工作流操作动作
 				wfApprove.POST("handler_action", validatorFactory.Create(consts.ValidatorPrefix+"WfHandlerApproveAction"))
-
+				wfApprove.POST("save_current_step", validatorFactory.Create(consts.ValidatorPrefix+"WfSaveCurrentStep"))
 			}
 
 		}

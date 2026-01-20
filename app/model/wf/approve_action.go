@@ -77,6 +77,16 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 	wfCurApproveStep.WfStepItem = item
 	return
 }
+func (w *WfApproveActionModel) WfSaveCurrentStep(approveNo, wfCurNodeId, approveIdeas string) (err error) {
+	// 1.更新当前审批步骤信息
+	sql := `
+	UPDATE  tb_wf_approve_step_current  SET  approve_ideas=?,updated_at=NOW()  WHERE  wf_approve_no=? AND  wf_cur_node_id=?
+	`
+	if err = w.Debug().Exec(sql, approveIdeas, approveNo, wfCurNodeId).Error; err != nil {
+		return err
+	}
+	return nil
+}
 
 // 2.审批流程 - 前执行相关的表达式(条件判断、sql执行等)
 func (w *WfApproveActionModel) WfActionBefore(approveNo string) {

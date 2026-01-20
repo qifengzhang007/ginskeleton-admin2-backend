@@ -34,5 +34,17 @@ func (w *WfApproveActionCtrl) HandlerAction(ctx *gin.Context) {
 	} else {
 		response.Success(ctx, consts.CurdStatusOkMsg, nil)
 	}
+}
 
+// 保存当前审批步骤信息
+func (w *WfApproveActionCtrl) SaveCurStep(ctx *gin.Context) {
+	var approveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
+	var wfCurNodeId = ctx.GetString(consts.ValidatorPrefix + "wf_node_id")
+	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "wf_approve_ideas")
+
+	if err := wf.CreateWfApproveActionFactory("").WfSaveCurrentStep(approveNo, wfCurNodeId, approveIdeas); err != nil {
+		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
+	} else {
+		response.Success(ctx, consts.CurdStatusOkMsg, nil)
+	}
 }

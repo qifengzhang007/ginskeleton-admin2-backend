@@ -61,3 +61,10 @@ type ApproveActionParams struct {
 		Status   string `json:"status"`
 	} `json:"node_line_change_params"`
 }
+
+// 保存工作流
+type WfSaveCurrentStep struct {
+	WfApproveNo  string `binding:"required"  form:"wf_approve_no" json:"wf_approve_no"`
+	ApproveIdeas string `binding:"required"  form:"wf_approve_ideas" json:"wf_approve_ideas"`
+	WfCurNodeId  string `binding:"required"  form:"wf_node_id" json:"wf_node_id"`
+}
