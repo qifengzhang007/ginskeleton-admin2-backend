@@ -102,10 +102,10 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 }
 
 // 根据当前审批节点id查询审批人
-// @curStepId  表示当前审批表的id，int 类型
+// @wfApproveStepCurrentId  表示当前审批表的id，int 类型
 func (w *WfApproveActionModel) getApproveUserRealNameByCurStepId(wfApproveStepCurrentId int64) (realNames string) {
 	sql := `
-	SELECT   GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC) AS real_names FROM   tb_wf_approve_step_current_join_users  a , tb_users  b  
+	SELECT   GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR '、 ') AS real_names FROM   tb_wf_approve_step_current_join_users  a , tb_users  b  
 	WHERE
 	a.fk_join_users_id=b.id
 	AND  a.fk_wf_approve_step_current_id=?
