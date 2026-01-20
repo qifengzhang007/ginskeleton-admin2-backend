@@ -16,12 +16,15 @@ type WfDesignInfoList struct {
 }
 
 type WfStepItem struct {
-	WfApproveNo       string `json:"wf_approve_no"`
-	WfNodeType        string `json:"wf_node_type"`
-	WfCurNodeId       string `json:"wf_cur_node_id"`
-	WfCurNodeTitle    string `json:"wf_cur_node_title"`
-	ApproveMethodName string `json:"approve_method_name"`
-	ApproveIdeas      string `json:"approve_ideas"`
+	WfApproveStepCurrentId int64  `json:"wf_approve_step_current_id"` // 当前审批表的id
+	WfApproveNo            string `json:"wf_approve_no"`
+	WfNodeType             string `json:"wf_node_type"`
+	WfCurNodeId            string `json:"wf_cur_node_id"`
+	WfCurNodeTitle         string `json:"wf_cur_node_title"`
+	ApproveMethod          int    `json:"approve_method"`
+	ApproveMethodName      string `json:"approve_method_name"`
+	ApproveIdeas           string `json:"approve_ideas"`
+	FkAddUserIds           string `json:"fk_add_user_ids"`
 	WfDesignInfoModel
 }
 
@@ -41,6 +44,7 @@ type historyApproveStep struct {
 	FkApproveUserId   int    `json:"fk_approve_user_id"`
 	RealName          string `json:"real_name"`
 	ApproveIdeas      string `json:"approve_ideas"`
+	ApproveMethodName string `json:"approve_method_name"`
 	ApproveAction     string `json:"approve_action"`
 	ApproveActionName string `json:"approve_action_name"`
 	CreatedAt         string `json:"created_at"`
