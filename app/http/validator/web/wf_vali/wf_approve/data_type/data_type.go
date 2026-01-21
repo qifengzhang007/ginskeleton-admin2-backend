@@ -4,18 +4,19 @@ package data_type
 type ApproveActionParams struct {
 	// 审批动作参数
 	ApproveAction struct {
-		WfNo          string `binding:"required"  json:"wf_no"` // 工作流设计时指定的编码
-		WfName        string `binding:"required"  json:"wf_name"`
-		WfVersion     string `binding:"required"  json:"wf_version"`
-		PageCode      string `binding:"required" json:"page_code"`
-		WfApproveNo   string `json:"wf_approve_no"` // 业务表单生成的审批流程编号
-		WfNodeId      string `binding:"required" json:"wf_node_id"`
-		WfNodeType    string `binding:"required" json:"wf_node_type"`
-		WfNodeTitle   string `binding:"required" json:"wf_node_title"`
-		IsView        int    `json:"is_view"`
-		ApproveMethod int    `binding:"required" json:"approve_method"`
-		WfAction      string `binding:"required" json:"wf_action"`
-		ApproveIdeas  string `binding:"required" json:"approve_ideas"`
+		WfNo                   string `binding:"required"  json:"wf_no"` // 工作流设计时指定的编码
+		WfName                 string `binding:"required"  json:"wf_name"`
+		WfVersion              string `binding:"required"  json:"wf_version"`
+		PageCode               string `binding:"required" json:"page_code"`
+		WfApproveNo            string `json:"wf_approve_no"` // 业务表单生成的审批流程编号
+		WfNodeId               string `binding:"required" json:"wf_node_id"`
+		WfApproveStepCurrentId int    `json:"wf_approve_step_current_id"`
+		WfNodeType             string `binding:"required" json:"wf_node_type"`
+		WfNodeTitle            string `binding:"required" json:"wf_node_title"`
+		IsView                 int    `json:"is_view"`
+		ApproveMethod          int    `binding:"required" json:"approve_method"`
+		WfAction               string `binding:"required" json:"wf_action"`
+		ApproveIdeas           string `binding:"required" json:"approve_ideas"`
 	} `json:"approve_action"`
 	// 后台需要执行的sql表达式
 	SqlExpr []struct {

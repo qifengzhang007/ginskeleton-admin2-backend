@@ -152,6 +152,10 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		switch tmpApproveActionParams.ApproveAction.WfAction {
 		// 提交操作
 		case "wfNext", "wfBack":
+			// 如果是退回操作 + 当前节点时开始节点，不允许退回
+			if tmpApproveActionParams.ApproveAction.WfAction == "wfBack" && tmpApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
+				return errors.New("开始节点 - 无法继续退回")
+			}
 			//将最终共用户记录在当前步骤审批表
 			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(tmpApproveActionParams)
 			if finalJoinApproveUserIds == "" {
@@ -162,7 +166,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				return err
 			}
 			// 记录当前步骤信息
-			var currentLastId int64 = 0 // 当前步骤表的Id
+			var currentLastId int64 = 0 // 当前步骤表插入数据后最新id
 			if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, finalJoinApproveUserIds); err != nil {
 				return err
 			} else {
@@ -174,7 +178,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertNodeLineStatusParams(tmpApproveActionParams); err != nil {
 				return err
 			}
-			//记录历史步骤信息
+			//记录历史步骤信息（包含下一步是 结束节点时自动记录结束节点的信息）
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, userId, currentLastId); err != nil {
 				return err
 			}
@@ -299,32 +303,32 @@ func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.Approve
 // 将审批的当前步骤记录
 func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data_type.ApproveActionParams, finalJoinApproveUserIds string) (err error, lastId int64) {
 	sql := `
-INSERT INTO tb_wf_approve_step_current (wf_approve_no,wf_node_type,wf_cur_node_id,wf_cur_node_title,fk_wf_design_info_id,approve_method,approve_set_user_list,approve_set_post_list,
+INSERT INTO tb_wf_approve_step_current (fid,wf_approve_no,wf_node_type,wf_cur_node_id,wf_cur_node_title,fk_wf_design_info_id,approve_method,approve_set_user_list,approve_set_post_list,
                                         approve_find_user_by_sql_expr,approve_find_user_by_sql_expr_replaced,exclude_users,approve_final_users)
-values (?,?,?,?,?,?,?,?,?,?,?,?)
+values (?,?,?,?,?,?,?,?,?,?,?,?,?)
 `
 	var tmpApproveSetUserList = ""
-	// 处理下一个节点参与人 - 必须保证下一个节点参与人不能为空
+	// 处理下一个节点参与人(即当前步骤的审批人) - 必须保证下一个节点参与人不能为空
 	for _, item := range ApproveActionParams.NextNodeApproveParams.ApproveSetUserList {
 		tmpApproveSetUserList += strconv.Itoa(item.Id) + ","
 	}
 	tmpApproveSetUserList = strings.TrimRight(tmpApproveSetUserList, ",")
 
 	var tmpApproveSetPostList = ""
-	// 处理下一个节点参与人 - 必须保证下一个节点参与人不能为空
+	// 处理下一个节点参与人(即当前步骤的审批人) - 必须保证下一个节点参与人不能为空
 	for _, item := range ApproveActionParams.NextNodeApproveParams.ApproveSetPostList {
 		tmpApproveSetPostList += strconv.Itoa(item.Id) + ","
 	}
 	tmpApproveSetPostList = strings.TrimRight(tmpApproveSetPostList, ",")
 
 	var tmpExcludeUsers = ""
-	// 处理下一个节点参与人 - 必须保证下一个节点参与人不能为空
+	// 处理下一个节点参与人(即当前步骤的审批人) - 必须保证下一个节点参与人不能为空
 	for _, item := range ApproveActionParams.NextNodeApproveParams.ExcludeUsers {
 		tmpExcludeUsers += strconv.Itoa(item.Id) + ","
 	}
 	tmpExcludeUsers = strings.TrimRight(tmpExcludeUsers, ",")
 
-	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeType, ApproveActionParams.NextNodeApproveParams.WfNodeId,
+	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeType, ApproveActionParams.NextNodeApproveParams.WfNodeId,
 		ApproveActionParams.NextNodeApproveParams.WfNodeTitle, ApproveActionParams.NextNodeApproveParams.FkWfDesignInfoId,
 		ApproveActionParams.NextNodeApproveParams.ApproveMethod,
 		tmpApproveSetUserList, tmpApproveSetPostList,
