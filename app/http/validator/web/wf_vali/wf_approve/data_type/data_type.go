@@ -13,7 +13,7 @@ type ApproveActionParams struct {
 		WfNodeType    string `binding:"required" json:"wf_node_type"`
 		WfNodeTitle   string `binding:"required" json:"wf_node_title"`
 		IsView        int    `json:"is_view"`
-		ApproveMethod string `binding:"required" json:"approve_method"`
+		ApproveMethod int    `binding:"required" json:"approve_method"`
 		WfAction      string `binding:"required" json:"wf_action"`
 		ApproveIdeas  string `binding:"required" json:"approve_ideas"`
 	} `json:"approve_action"`

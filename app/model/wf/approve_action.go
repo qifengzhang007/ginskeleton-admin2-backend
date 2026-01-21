@@ -25,11 +25,12 @@ func (w *WfApproveActionModel) TableName() string {
 
 // 1.根据审批流程id查询当前审批信息
 // @approveNo 为空时，表示开始审批节点 - 需要返回表单绑定的流程设计表数据
-func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string, curUserId int64) (wfCurApproveStep WfCurApproveStepInfo) {
+func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string) (wfCurApproveStep WfCurApproveStepInfo) {
 	var item WfStepItem
 	//var tmpWfApproveActionParams []ApproveActionParams
 	sql := ""
 	if approveNo == "" {
+		// 首先获取当前步骤信息
 		sql = `
 		SELECT  a.*,b.real_name  AS   fk_add_user_name,? as  wf_approve_no
 		FROM   tb_wf_design_info a  LEFT  JOIN  tb_users  b ON  a.fk_add_user_id=b.id
@@ -44,6 +45,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		item.ApproveMethod = 1
 		wfCurApproveStep.ApproveActionParams = []ApproveActionParams{}
 	} else {
+		// 首先获取当前步骤信息
 		sql = `
 		SELECT  
 		a.id as  wf_approve_step_current_id,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,a.approve_ideas,
@@ -54,7 +56,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		a.status=1
 		AND  FIND_IN_SET( c.id ,a.approve_final_users)  
 		AND a.wf_approve_no=b.wf_approve_no  
-		AND a.wf_approve_no=? 
+		AND a.wf_approve_no=?
 		ORDER BY a.id  DESC 
 		LIMIT  1
 		`
@@ -71,7 +73,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		SELECT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name,
 		       (case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
 		       a.approve_ideas,a.approve_action,
-		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存' 
+		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   when 'wfFinish' then  '审批结束'  
 		       when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter' then  '加签(后置)'  else '未知' end) AS   approve_action_name,
 		    a.created_at
 		FROM  tb_wf_approve_step_history a ,  tb_users  b  
@@ -83,19 +85,20 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}
 	// 给历史步骤添加当前审批节点信息
-
-	wfCurApproveStep.HistoryApproveStepDetail = append(wfCurApproveStep.HistoryApproveStepDetail, historyApproveStep{
-		WfNodeType:        item.WfNodeType,
-		NodeTitle:         item.WfCurNodeTitle,
-		WfNodeId:          item.WfCurNodeId,
-		FkApproveUserId:   item.FkAddUserId,
-		RealName:          item.FkAddUserName,
-		ApproveIdeas:      item.ApproveIdeas,
-		ApproveMethodName: item.ApproveMethodName,
-		ApproveAction:     "-", //  当前步骤的标记
-		ApproveActionName: "",
-		CreatedAt:         "-",
-	})
+	if item.WfNodeType != "custom-stop" {
+		wfCurApproveStep.HistoryApproveStepDetail = append(wfCurApproveStep.HistoryApproveStepDetail, historyApproveStep{
+			WfNodeType:        item.WfNodeType,
+			NodeTitle:         item.WfCurNodeTitle,
+			WfNodeId:          item.WfCurNodeId,
+			FkApproveUserId:   item.FkAddUserId,
+			RealName:          item.FkAddUserName,
+			ApproveIdeas:      item.ApproveIdeas,
+			ApproveMethodName: item.ApproveMethodName,
+			ApproveAction:     "-", //  当前步骤的标记
+			ApproveActionName: "",
+			CreatedAt:         "-",
+		})
+	}
 
 	wfCurApproveStep.WfStepItem = item
 	return
@@ -120,7 +123,7 @@ func (w *WfApproveActionModel) WfSaveCurrentStep(approveNo, wfCurNodeId, approve
 	sql := `
 	UPDATE  tb_wf_approve_step_current  SET  approve_ideas=?,updated_at=NOW()  WHERE  wf_approve_no=? AND  wf_cur_node_id=?
 	`
-	if err = w.Debug().Exec(sql, approveIdeas, approveNo, wfCurNodeId).Error; err != nil {
+	if err = w.Exec(sql, approveIdeas, approveNo, wfCurNodeId).Error; err != nil {
 		return err
 	}
 	return nil
@@ -137,51 +140,48 @@ func (w *WfApproveActionModel) WfActionBefore(approveNo string) {
 
 // 2.审批流程(提交、退回、保存等操作)
 func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err error) {
-	ApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
+	tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
 	if isOk {
-		var wfApproveNo string // 工作流编号，启发人提交的流程没有编号，需要后台生成
-		if ApproveActionParams.ApproveAction.WfApproveNo == "" {
-			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(ApproveActionParams.ApproveAction.PageCode)
-			ApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
+		var wfApproveNo string // 工作流编号，发起人首次提交的流程没有编号，需要后台生成
+		if tmpApproveActionParams.ApproveAction.WfApproveNo == "" {
+			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(tmpApproveActionParams.ApproveAction.PageCode)
+			tmpApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
 		}
-		//variable.ZapLog.Sugar().Infof("审批动作参数：%+v", ApproveActionParams)
+		variable.ZapLog.Sugar().Infof("审批动作参数：%+v", tmpApproveActionParams)
 		//针对不同的操作类型，执行不同的逻辑
-		switch ApproveActionParams.ApproveAction.WfAction {
+		switch tmpApproveActionParams.ApproveAction.WfAction {
 		// 提交操作
 		case "wfNext", "wfBack":
 			//将最终共用户记录在当前步骤审批表
-			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(ApproveActionParams)
+			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(tmpApproveActionParams)
 			if finalJoinApproveUserIds == "" {
-				return errors.New("下(前)一个节点: " + ApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
+				return errors.New("下(前)一个节点: " + tmpApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
 			}
 			// 执行后台sql表达式
-			if err = w.execSqlExpr(ApproveActionParams); err != nil {
+			if err = w.execSqlExpr(tmpApproveActionParams); err != nil {
 				return err
 			}
 			// 记录当前步骤信息
-			var currentlastId int64 = 0
-			if err, currentlastId = w.insertCurrentApproveStep(ApproveActionParams, finalJoinApproveUserIds); err != nil {
+			var currentLastId int64 = 0 // 当前步骤表的Id
+			if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, finalJoinApproveUserIds); err != nil {
 				return err
 			} else {
-				if err = w.insertCurrentApproveUser(currentlastId, finalJoinApproveUserIds); err != nil {
+				if err = w.insertCurrentApproveUser(currentLastId, finalJoinApproveUserIds); err != nil {
 					return err
 				}
 			}
 			// 记录审批流程节点、连线的操作状态参数
-			if err = w.insertNodeLineStatusParams(ApproveActionParams); err != nil {
+			if err = w.insertNodeLineStatusParams(tmpApproveActionParams); err != nil {
 				return err
 			}
 			//记录历史步骤信息
-			if err = w.insertApproveStepHistory(ApproveActionParams, userId); err != nil {
+			if err = w.insertApproveStepHistory(tmpApproveActionParams, userId, currentLastId); err != nil {
 				return err
 			}
 			//  记录当前流程的图数据 CurrentWfGraphData
-			if err = w.insertCurrentWfGraphData(ApproveActionParams); err != nil {
+			if err = w.insertCurrentWfGraphData(tmpApproveActionParams); err != nil {
 				return err
 			}
-
-		// 保存操作
-		case "wfSave":
 
 		default:
 
@@ -368,16 +368,32 @@ func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int
 }
 
 // 将已经审批的步骤记录到历史表中
-func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, currentApproveUser int64) (err error) {
+// @ApproveActionParams 审批操作参数
+// @currentApproveUser  当前审批人
+// @wfApproveStepCurrentId 当前审批步骤表的Id
+func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, currentApproveUser, wfApproveStepCurrentId int64) (err error) {
 	sql := `
-INSERT INTO tb_wf_approve_step_history (wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
-values (?,?,?,?,?,?,?,?,?)
-`
+	INSERT INTO tb_wf_approve_step_history (wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
+	values (?,?,?,?,?,?,?,?,?)
+	`
 	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
 		ApproveActionParams.ApproveAction.WfNodeTitle, 1, currentApproveUser,
 		ApproveActionParams.ApproveAction.ApproveMethod, ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas).Error
 	if err != nil {
 		return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
+	}
+	// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
+	if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
+		sql = `
+		INSERT INTO tb_wf_approve_step_history (wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
+		select  a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,substring_index(a.approve_final_users,',',1),1,'wfFinish','审批结束' 
+		from   tb_wf_approve_step_current  a 
+		where  a.id=?
+	`
+		err = w.Exec(sql, wfApproveStepCurrentId).Error
+		if err != nil {
+			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
+		}
 	}
 
 	return nil
