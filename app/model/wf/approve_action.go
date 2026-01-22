@@ -152,7 +152,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(tmpApproveActionParams.ApproveAction.PageCode)
 			tmpApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
 		}
-		variable.ZapLog.Sugar().Infof("审批动作参数：%+v", tmpApproveActionParams)
+		//variable.ZapLog.Sugar().Infof("审批动作参数：%+v", tmpApproveActionParams)
 		//针对不同的操作类型，执行不同的逻辑
 		switch tmpApproveActionParams.ApproveAction.WfAction {
 		// 提交操作
@@ -390,10 +390,10 @@ func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int
 // @wfApproveStepCurrentId 当前审批步骤表的Id
 func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, currentApproveUser, wfApproveStepCurrentId int64) (err error) {
 	sql := `
-	INSERT INTO tb_wf_approve_step_history (wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
-	values (?,?,?,?,?,?,?,?,?)
+	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
+	values (?,?,?,?,?,?,?,?,?,?)
 	`
-	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
+	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
 		ApproveActionParams.ApproveAction.WfNodeTitle, 1, currentApproveUser,
 		ApproveActionParams.ApproveAction.ApproveMethod, ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas).Error
 	if err != nil {
@@ -402,12 +402,12 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 	// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
 	if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
 		sql = `
-		INSERT INTO tb_wf_approve_step_history (wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
-		select  a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,substring_index(a.approve_final_users,',',1),1,'wfFinish','审批结束' 
+		INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
+		select ?, a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,substring_index(a.approve_final_users,',',1),1,'wfFinish','审批结束' 
 		from   tb_wf_approve_step_current  a 
 		where  a.id=?
 	`
-		err = w.Exec(sql, wfApproveStepCurrentId).Error
+		err = w.Exec(sql, wfApproveStepCurrentId, wfApproveStepCurrentId).Error
 		if err != nil {
 			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
 		}
