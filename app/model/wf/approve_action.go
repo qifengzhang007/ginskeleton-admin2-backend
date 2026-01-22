@@ -195,17 +195,17 @@ func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo stri
 	// 删除当前记录表对应的的状态
 	var tmpId int64 // 节点对应的最新一条Id
 	sql = " SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=?  and  approve_no=?  order  by  id  desc  LIMIT 1"
-	w.Raw(sql, preStepNodeId, approveNo).First(&tmpId)
+	w.Debug().Raw(sql, preStepNodeId, approveNo).First(&tmpId)
 	sql = `
 	delete from tb_wf_approve_node_line_status_params   WHERE id >?  and  approve_no=? 
 	`
-	if err = w.Exec(sql, tmpId, approveNo).Error; err != nil {
+	if err = w.Debug().Exec(sql, tmpId, approveNo).Error; err != nil {
 		return errors.New("撤回操作失败-请联系管理员排查日志")
 	}
 	sql = `
 	update tb_wf_approve_node_line_status_params set status='passing' WHERE id=?
 	`
-	if err = w.Exec(sql, tmpId).Error; err != nil {
+	if err = w.Debug().Exec(sql, tmpId).Error; err != nil {
 		return errors.New("撤回操作失败-请联系管理员排查日志")
 	}
 	return nil
@@ -259,6 +259,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertNodeLineStatusParams(tmpApproveActionParams); err != nil {
 				return err
 			}
+
 			// 5.记录历史步骤信息（包含下一步是 结束节点时自动记录结束节点的信息）
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, userId, currentLastId); err != nil {
 				return err
@@ -423,7 +424,12 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 		// 获取最后插入的id
 		sql = "select   last_insert_id() as lastId"
 		_ = w.Raw(sql).First(&tmpLastId)
-		ApproveActionParams.ApproveAction.WfApproveStepCurrentId = tmpLastId
+		// 只有首次提交才需要给 WfApproveStepCurrentId 赋值，后续出现的撤回退回等操作，无需赋值
+		if tmpLastId > 0 && ApproveActionParams.ApproveAction.WfApproveStepCurrentId == 0 {
+			ApproveActionParams.ApproveAction.WfApproveStepCurrentId = tmpLastId
+		}
+		// 补插一条历史记录到 history 表
+		w.insertApproveStepHistory(ApproveActionParams, int64(ApproveActionParams.ApproveAction.WfCommitUserId), int64(tmpLastId))
 	}
 
 	// 下一步信息就是未来的当前步骤信息
@@ -480,29 +486,31 @@ func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int
 // @currentApproveUser  当前审批人
 // @wfApproveStepCurrentId 当前审批步骤表的Id
 func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, currentApproveUser, wfApproveStepCurrentId int64) (err error) {
-	sql := `
+	if ApproveActionParams.ApproveAction.WfApproveStepCurrentId > 0 {
+		sql := `
 	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
 	select  ?,?,?,?,?,?,?,?,?,?  from  dual  where   not exists( 
 	select 1 from tb_wf_approve_step_history a where  a.fk_wf_approve_step_current_id=?  and wf_approve_no=?)
 	`
-	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
-		ApproveActionParams.ApproveAction.WfNodeTitle, 1, currentApproveUser,
-		ApproveActionParams.ApproveAction.ApproveMethod, ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas,
-		ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo).Error
-	if err != nil {
-		return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
-	}
-	// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
-	if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
-		sql = `
+		err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
+			ApproveActionParams.ApproveAction.WfNodeTitle, 1, currentApproveUser,
+			ApproveActionParams.ApproveAction.ApproveMethod, ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas,
+			ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo).Error
+		if err != nil {
+			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
+		}
+		// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
+		if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
+			sql = `
 		INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
 		select ?, a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,substring_index(a.approve_final_users,',',1),1,'wfFinish','审批结束' 
 		from   tb_wf_approve_step_current  a 
 		where  a.id=?
 	`
-		err = w.Exec(sql, wfApproveStepCurrentId, wfApproveStepCurrentId).Error
-		if err != nil {
-			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
+			err = w.Exec(sql, wfApproveStepCurrentId, wfApproveStepCurrentId).Error
+			if err != nil {
+				return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
+			}
 		}
 	}
 
