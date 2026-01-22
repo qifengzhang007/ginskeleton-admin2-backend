@@ -4,7 +4,8 @@ package data_type
 type ApproveActionParams struct {
 	// 审批动作参数
 	ApproveAction struct {
-		WfNo                   string `binding:"required"  json:"wf_no"` // 工作流设计时指定的编码
+		WfCommitUserId         int    `binding:"required"  json:"wf_commit_user_id"` // 提交用户
+		WfNo                   string `binding:"required"  json:"wf_no"`             // 工作流设计时指定的编码
 		WfName                 string `binding:"required"  json:"wf_name"`
 		WfVersion              string `binding:"required"  json:"wf_version"`
 		PageCode               string `binding:"required" json:"page_code"`
@@ -69,4 +70,11 @@ type WfSaveCurrentStep struct {
 	WfApproveNo  string `binding:"required"  form:"wf_approve_no" json:"wf_approve_no"`
 	ApproveIdeas string `binding:"required"  form:"wf_approve_ideas" json:"wf_approve_ideas"`
 	WfCurNodeId  string `binding:"required"  form:"wf_node_id" json:"wf_node_id"`
+}
+
+// 撤回一步
+type WfRecallOneStep struct {
+	WfApproveStepCurrentId int    `binding:"required" form:"wf_approve_step_current_id" json:"wf_approve_step_current_id"`
+	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
+	NodeType               string `binding:"required" form:"node_type" json:"node_type"`
 }

@@ -214,6 +214,7 @@ func InitWebRouter() *gin.Engine {
 				// 处理工作流操作动作
 				wfApprove.POST("handler_action", validatorFactory.Create(consts.ValidatorPrefix+"WfHandlerApproveAction"))
 				wfApprove.POST("save_current_step", validatorFactory.Create(consts.ValidatorPrefix+"WfSaveCurrentStep"))
+				wfApprove.POST("recall_one_step", validatorFactory.Create(consts.ValidatorPrefix+"WfRecallOneStep"))
 			}
 
 		}

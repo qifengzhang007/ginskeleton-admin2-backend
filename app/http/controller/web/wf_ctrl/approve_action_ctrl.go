@@ -47,3 +47,25 @@ func (w *WfApproveActionCtrl) SaveCurStep(ctx *gin.Context) {
 		response.Success(ctx, consts.CurdStatusOkMsg, nil)
 	}
 }
+
+// 撤回流程
+func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
+	var currentApproveStepId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
+	var approveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
+	var nodeType = ctx.GetString(consts.ValidatorPrefix + "node_type")
+
+	if nodeType == "custom-stop" {
+		response.Fail(ctx, consts.WfApproveActionFailCode, "结束节点 - 无法撤回", "")
+		return
+	}
+	if nodeType == "custom-start" {
+		response.Fail(ctx, consts.WfApproveActionFailCode, "开始节点 - 无法撤回", "")
+		return
+	}
+
+	if err := wf.CreateWfApproveActionFactory("").WfRecall(int(currentApproveStepId), approveNo); err != nil {
+		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
+	} else {
+		response.Success(ctx, consts.CurdStatusOkMsg, nil)
+	}
+}

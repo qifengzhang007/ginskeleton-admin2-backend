@@ -34,7 +34,7 @@ func (w *WfNoRecordModel) GetWfNo(wfCode string) string {
 
 func (w *WfNoRecordModel) GetOne(wfCode string) *WfNoRecordModel {
 	var tmmModel = WfNoRecordModel{}
-	if w.Debug().Where("wf_code=?", wfCode).First(&tmmModel).Error == nil {
+	if w.Where("wf_code=?", wfCode).First(&tmmModel).Error == nil {
 		return &tmmModel
 	}
 	return nil
