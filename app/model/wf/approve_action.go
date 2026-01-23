@@ -298,11 +298,8 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, finalJoinApproveUserIds, userId); err != nil {
 				return err
 			} else {
+				// 下一个节点参与审批人记录在当前步骤审批表中
 				if err = w.insertCurrentApproveUser(currentLastId, finalJoinApproveUserIds); err != nil {
-					return err
-				}
-				// 将正在执行的当前步骤审批信息状态更新为失效（0=已审批 1=进行中）
-				if err = w.updateCurrentApproveStepStatus(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId, 0, int(userId)); err != nil {
 					return err
 				}
 			}
@@ -315,8 +312,12 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, userId, currentLastId); err != nil {
 				return err
 			}
-			//  记录当前流程的图数据 CurrentWfGraphData
+			//  6.记录当前流程的图数据 CurrentWfGraphData
 			if err = w.insertCurrentWfGraphData(tmpApproveActionParams); err != nil {
+				return err
+			}
+			// 7.将正在执行的当前步骤审批信息状态更新为失效（0=已审批 1=进行中）
+			if err = w.updateCurrentApproveStepStatus(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId, 0, int(userId)); err != nil {
 				return err
 			}
 
@@ -594,7 +595,7 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 		if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
 			// 多人并审、串申 - 如果所有参与人没有审批完成，就不能将结束节点也记录到历史表中
 			if (ApproveActionParams.ApproveAction.ApproveMethod == 3 || ApproveActionParams.ApproveAction.ApproveMethod == 4) &&
-				w.checkAllJoinUserApproved(int(wfApproveStepCurrentId)) == false {
+				w.checkAllJoinUserApproved(int(ApproveActionParams.ApproveAction.WfApproveStepCurrentId)) == false {
 				return nil
 			}
 			sql = `
@@ -636,16 +637,6 @@ func (w *WfApproveActionModel) insertCurrentWfGraphData(ApproveActionParams data
 			if err != nil {
 				return errors.New("保存当前最新的流程图数据出错，请联系管理员排查日志")
 			}
-		} else {
-			//sql = `
-			//	UPDATE tb_wf_approve_step_current_rela_full_graph
-			//	SET wf_graph=?
-			//	WHERE wf_approve_no=?
-			//`
-			//err = w.Exec(sql, ApproveActionParams.CurrentWfGraphData.WfGraph, ApproveActionParams.ApproveAction.WfApproveNo).Error
-			//if err != nil {
-			//	return errors.New("更新当前最新的流程图数据出错，请联系管理员排查日志")
-			//}
 		}
 	}
 
