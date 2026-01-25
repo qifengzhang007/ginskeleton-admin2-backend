@@ -27,7 +27,6 @@ func (w *WfApproveActionModel) TableName() string {
 // @approveNo 为空时，表示开始审批节点 - 需要返回表单绑定的流程设计表数据
 func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string) (wfCurApproveStep WfCurApproveStepInfo) {
 	var item WfStepItem
-	//var tmpWfApproveActionParams []ApproveActionParams
 	sql := ""
 	if approveNo == "" {
 		// 首先获取当前步骤信息
@@ -498,10 +497,11 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 	var tmpLastId int
 	if ApproveActionParams.ApproveAction.WfAction == "wfNext" && ApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
 		sql = `
-		insert   into   tb_wf_approve_step_current (wf_approve_no,wf_node_type,wf_cur_node_id,wf_cur_node_title,status,approve_final_users,remark) 
-		select  ?,?,?,?,?,?,?  from   dual  where   not  exists (select 1  from  tb_wf_approve_step_current a where  a.wf_approve_no=? and  a.wf_cur_node_id=?)
+		insert   into   tb_wf_approve_step_current (wf_approve_no,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,status,approve_final_users,remark) 
+		select  ?,?,?,?,?,?,?,?  from   dual  where   not  exists (select 1  from  tb_wf_approve_step_current a where  a.wf_approve_no=? and  a.wf_cur_node_id=?)
 		`
-		err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
+		err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.FormIdUuid,
+			ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
 			ApproveActionParams.ApproveAction.WfNodeTitle, 0, strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId), "程序自动插入开始节点",
 			ApproveActionParams.ApproveAction.WfApproveNo,
 			ApproveActionParams.ApproveAction.WfNodeId).Error
@@ -522,11 +522,13 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 
 	// 下一步信息就是未来的当前步骤信息
 	sql = `
-		INSERT INTO tb_wf_approve_step_current (fid,wf_approve_no,wf_node_type,wf_cur_node_id,wf_cur_node_title,fk_wf_design_info_id,approve_method,approve_set_user_list,approve_set_post_list,
+		INSERT INTO tb_wf_approve_step_current (fid,wf_approve_no,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,fk_wf_design_info_id,approve_method,approve_set_user_list,approve_set_post_list,
 												approve_find_user_by_sql_expr,approve_find_user_by_sql_expr_replaced,exclude_users,approve_final_users)
-		values (?,?,?,?,?,?,?,?,?,?,?,?,?)
+		values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
 		`
-	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeType, ApproveActionParams.NextNodeApproveParams.WfNodeId,
+	err = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo,
+		ApproveActionParams.ApproveAction.FormIdUuid,
+		ApproveActionParams.NextNodeApproveParams.WfNodeType, ApproveActionParams.NextNodeApproveParams.WfNodeId,
 		ApproveActionParams.NextNodeApproveParams.WfNodeTitle, ApproveActionParams.NextNodeApproveParams.FkWfDesignInfoId,
 		ApproveActionParams.NextNodeApproveParams.ApproveMethod,
 		tmpApproveSetUserList, tmpApproveSetPostList,
