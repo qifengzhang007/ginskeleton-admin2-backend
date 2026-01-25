@@ -49,7 +49,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		SELECT  
 		a.id as  wf_approve_step_current_id,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,a.approve_ideas,
 		a.approve_method,(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
-		b.*,a.approve_final_users as  fk_add_user_ids,c.id as  fk_add_user_id,c.real_name  AS   fk_add_user_name
+		b.*,a.approve_final_users ,c.id as  fk_add_user_id,c.real_name  AS   fk_add_user_name
 		FROM   tb_wf_approve_step_current  a , tb_wf_approve_step_current_rela_full_graph b  , tb_users  c , tb_wf_approve_step_current_join_users d
 		WHERE 
 		a.status=1
@@ -455,7 +455,14 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 		}
 	}
 	finalJoinApproveUserIds = strings.TrimRight(finalJoinApproveUserIds, ",")
-	return finalJoinApproveUserIds
+	return w.sortAndDeduplicateUserIds(finalJoinApproveUserIds)
+}
+
+// 将审批节点参与人的userid进行排序 + 去重
+func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds string) (joinApproveUserIds string) {
+	sql := `SELECT GROUP_CONCAT(id  ORDER BY  wf_priority  DESC  SEPARATOR ',')  AS  join_users_ids FROM tb_users  where   find_in_set(id,?)`
+	_ = w.Raw(sql, finalJoinApproveUserIds).First(&joinApproveUserIds)
+	return
 }
 
 // 执行后台sql表达式

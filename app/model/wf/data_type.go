@@ -24,7 +24,7 @@ type WfStepItem struct {
 	ApproveMethod          int    `json:"approve_method"`
 	ApproveMethodName      string `json:"approve_method_name"`
 	ApproveIdeas           string `json:"approve_ideas"`
-	FkAddUserIds           string `json:"fk_add_user_ids"`
+	ApproveFinalUsers      string `json:"approve_final_users"`
 	WfDesignInfoModel
 }
 
