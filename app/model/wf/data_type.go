@@ -47,6 +47,7 @@ type historyApproveStep struct {
 	ApproveMethodName string `json:"approve_method_name"`
 	ApproveAction     string `json:"approve_action"`
 	ApproveActionName string `json:"approve_action_name"`
+	StartDatetime     string `json:"start_datetime"`
 	CreatedAt         string `json:"created_at"`
 }
 

@@ -29,7 +29,7 @@ func (w *WfNoRecordModel) GetWfNo(wfCode string) string {
 	} else {
 		w.InsertData(wfCode, 1, "")
 	}
-	return "wf-" + wfCode + "-" + fmt.Sprintf("%06d", 1)
+	return "wf-" + wfCode + "-" + fmt.Sprintf("%07d", 1)
 }
 
 func (w *WfNoRecordModel) GetOne(wfCode string) *WfNoRecordModel {
