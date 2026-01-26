@@ -35,6 +35,7 @@ type ApproveActionParams struct {
 		WfNodeType         string `binding:"required" json:"wf_node_type"`
 		WfNodeId           string `binding:"required" json:"wf_node_id"`
 		WfNodeTitle        string `binding:"required" json:"wf_node_title"`
+		MentionUserIds     string `json:"mention_user_ids"`
 		FkWfDesignInfoId   int    `json:"fk_wf_design_info_id"`
 		ApproveMethod      int    `binding:"required" json:"approve_method"`
 		ApproveSetUserList []struct {
