@@ -47,12 +47,14 @@ func (w *WfApproveActionCtrl) SaveCurStep(ctx *gin.Context) {
 	}
 }
 
-// 撤回流程
+// 撤回流程 、 退回发起人
 func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 	var backTo = ctx.GetFloat64(consts.ValidatorPrefix + "back_to")
 	var currentApproveStepId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
 	var approveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
 	var nodeType = ctx.GetString(consts.ValidatorPrefix + "node_type")
+	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "approve_ideas")
+	var mentionUserIds = ctx.GetString(consts.ValidatorPrefix + "mention_user_ids")
 
 	if nodeType == "custom-stop" {
 		response.Fail(ctx, consts.WfApproveActionFailCode, "结束节点 - 不允许操作", "")
@@ -63,13 +65,15 @@ func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 		return
 	}
 	if int(backTo) == 0 {
-		// 退回到开始节点 - 待补充
-		if err := wf.CreateWfApproveActionFactory("").WfBackToStart(int(currentApproveStepId), approveNo); err != nil {
+		// 退回到开始节点
+		userId, _ := cur_userinfo.GetCurrentUserId(ctx)
+		if err := wf.CreateWfApproveActionFactory("").WfBackToStart(int(currentApproveStepId), int(userId), approveNo, approveIdeas, mentionUserIds); err != nil {
 			response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 			return
 		}
-		return
+
 	} else if int(backTo) == 1 {
+		// 撤回一步
 		if err := wf.CreateWfApproveActionFactory("").WfRecall(int(currentApproveStepId), approveNo); err != nil {
 			response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 			return

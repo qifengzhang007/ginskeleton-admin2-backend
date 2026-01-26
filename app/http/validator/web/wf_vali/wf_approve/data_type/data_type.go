@@ -76,8 +76,10 @@ type WfSaveCurrentStep struct {
 
 // 撤回一步
 type WfRecall struct {
-	BackTo                 int    `binding:"required" form:"back_to" json:"back_to"` // 退回到 0 = 开始节点 ，1 = 撤回一步
+	BackTo                 *int   `binding:"required,oneof=0 1" form:"back_to" json:"back_to"` // 退回到 0 = 开始节点 ，1 = 撤回一步
 	WfApproveStepCurrentId int    `binding:"required" form:"wf_approve_step_current_id" json:"wf_approve_step_current_id"`
 	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
 	NodeType               string `binding:"required" form:"node_type" json:"node_type"`
+	ApproveIdeas           string `binding:"required_if=BackTo 0" form:"approve_ideas" json:"approve_ideas"`
+	MentionUserIds         string `form:"mention_user_ids" json:"mention_user_ids"`
 }

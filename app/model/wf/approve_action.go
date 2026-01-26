@@ -73,8 +73,9 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		SELECT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name,
 		       (case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
 		       a.approve_ideas,a.approve_action,
-		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   when 'wfFinish' then  '审批结束'  
-		       when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter' then  '加签(后置)'  else '未知' end) AS   approve_action_name,
+		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   
+		           when 'wfFinish'     then  '审批结束'    when 'wfBackToStart' then  '退回发起人'  
+		           when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '加签(后置)'  else '未知' end) AS   approve_action_name,
 		    a.start_datetime,a.created_at
 		FROM  tb_wf_approve_step_history a ,  tb_users  b  
 		WHERE   
@@ -85,7 +86,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}
 	// 给历史步骤添加当前审批节点信息
-	if item.WfNodeType != "custom-stop" && item.WfNodeType != "custom-start" {
+	if item.WfNodeType != "custom-stop" {
 		wfCurApproveStep.HistoryApproveStepDetail = append(wfCurApproveStep.HistoryApproveStepDetail, historyApproveStep{
 			WfNodeType:        item.WfNodeType,
 			NodeTitle:         item.WfCurNodeTitle,
@@ -160,9 +161,68 @@ func (w *WfApproveActionModel) updateCurrentApproveStepStatus(currentApproveStep
 }
 
 // 退回到开始节点
-func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId int, approveNo string) (err error) {
+func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId int, approveNo, approveIdeas, mentionUserIds string) (err error) {
 
-	return
+	var startNodeId int64 //查询流程编号对应开始节点相关的表id
+	sql := `
+	SELECT   id  FROM  tb_wf_approve_step_current  a  WHERE   a.wf_approve_no=?  AND   fid=0  
+	`
+	w.Raw(sql, approveNo).First(&startNodeId)
+	if startNodeId <= 0 {
+		return errors.New("查询开始节点失败 - 请联系管理员排查日志")
+	}
+	// 开始节点更新状态为 激活
+	sql = `
+	UPDATE  tb_wf_approve_step_current a SET   a.STATUS=1 ,mention_user_ids=? WHERE  a.id=?  AND   a.fid=0
+	`
+	if err = w.Exec(sql, mentionUserIds, startNodeId).Error; err != nil {
+		return errors.New(approveNo + " - 更新开始节点状态为激活出错")
+	}
+	// 非开始节点更新状态为 失效
+	sql = `
+	UPDATE  tb_wf_approve_step_current  SET   STATUS=0  WHERE  wf_approve_no=? AND   fid!=0 
+	`
+	if err = w.Exec(sql, approveNo).Error; err != nil {
+		return errors.New(approveNo + " - 更新非开始节点状态为失效出错")
+	}
+	// 将开始节点的审批人(发起人)插入审批表
+	sql = `
+	INSERT   INTO  tb_wf_approve_step_current_join_users(fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,STATUS)
+	SELECT  a.id,a.approve_final_users, 1,0  FROM  tb_wf_approve_step_current  a  WHERE   a.id=?  AND  NOT  EXISTS(
+	SELECT 1  FROM  tb_wf_approve_step_current_join_users  b WHERE  b.fk_wf_approve_step_current_id=a.id AND  b.fk_join_users_id=a.approve_final_users
+	)
+	`
+	if err = w.Exec(sql, startNodeId).Error; err != nil {
+		return errors.New(approveNo + " - 流程退回发起人，开始节点审批人写入出错")
+	}
+
+	// 修改前端节点状态  开始节点为 passing
+	sql = `
+	UPDATE  tb_wf_approve_node_line_status_params  SET  STATUS='passing'   WHERE    approve_no=?  AND  node_type='custom-start'
+	`
+	if err = w.Exec(sql, approveNo).Error; err != nil {
+		return errors.New(approveNo + " - 流程退回发起人，前端节点状态修改出错")
+	}
+	// 修改前端节点状态 - 非开始节点为 back
+	sql = `
+	UPDATE  tb_wf_approve_node_line_status_params  SET  STATUS='back'   WHERE    approve_no=?  AND  node_type!='custom-start'
+	`
+	if err = w.Exec(sql, approveNo).Error; err != nil {
+		return errors.New(approveNo + " - 流程退回发起人，前端节点状态修改出错")
+	}
+
+	// 最后历史记录表写入记录
+	sql = `
+	INSERT  INTO  tb_wf_approve_step_history(fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,approve_method,wf_cur_node_title,
+	is_view,fk_approve_user_id,approve_action,approve_ideas,start_datetime)
+	SELECT  a.id,a.wf_approve_no,a.wf_node_type, a.wf_cur_node_id,a.approve_method, a.wf_cur_node_title,1,?, 'wfBackToStart',?,a.created_at
+	FROM  tb_wf_approve_step_current  a  WHERE   a.id=?
+	`
+	if err = w.Exec(sql, approveUserId, approveIdeas, currentApproveStepId).Error; err != nil {
+		return errors.New(approveNo + " - 流程退回发起人，历史记录写入出错")
+	}
+
+	return nil
 }
 
 // 撤回流程
