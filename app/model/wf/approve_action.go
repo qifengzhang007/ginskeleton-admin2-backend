@@ -159,6 +159,12 @@ func (w *WfApproveActionModel) updateCurrentApproveStepStatus(currentApproveStep
 	return nil
 }
 
+// 退回到开始节点
+func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId int, approveNo string) (err error) {
+
+	return
+}
+
 // 撤回流程
 func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo string) (err error) {
 
