@@ -75,7 +75,8 @@ type WfSaveCurrentStep struct {
 }
 
 // 撤回一步
-type WfRecallOneStep struct {
+type WfRecall struct {
+	BackTo                 int    `binding:"required" form:"back_to" json:"back_to"` // 退回到 0 = 开始节点 ，1 = 撤回一步
 	WfApproveStepCurrentId int    `binding:"required" form:"wf_approve_step_current_id" json:"wf_approve_step_current_id"`
 	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
 	NodeType               string `binding:"required" form:"node_type" json:"node_type"`
