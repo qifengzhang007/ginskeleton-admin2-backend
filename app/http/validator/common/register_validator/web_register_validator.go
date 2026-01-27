@@ -185,6 +185,8 @@ func WebRegisterValidator() {
 		containers.Set(key, wf_approve.WfSaveCurrentStep{})
 		key = consts.ValidatorPrefix + "WfRecall"
 		containers.Set(key, wf_approve.WfRecall{})
+		key = consts.ValidatorPrefix + "AdditionApproveUsers"
+		containers.Set(key, wf_approve.AdditionApproveUsers{})
 
 	}
 

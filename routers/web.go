@@ -213,8 +213,12 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.GET("get_cur_step_info", validatorFactory.Create(consts.ValidatorPrefix+"WfApproveGetCurStepInfo"))
 				// 处理工作流操作动作
 				wfApprove.POST("handler_action", validatorFactory.Create(consts.ValidatorPrefix+"WfHandlerApproveAction"))
+				// 保存当前步骤审批信息
 				wfApprove.POST("save_current_step", validatorFactory.Create(consts.ValidatorPrefix+"WfSaveCurrentStep"))
-				wfApprove.POST("recall_backtostart", validatorFactory.Create(consts.ValidatorPrefix+"WfRecall")) // 撤回 + 退回到开始节点
+				// 撤回 + 退回到开始节点
+				wfApprove.POST("recall_backtostart", validatorFactory.Create(consts.ValidatorPrefix+"WfRecall"))
+				// 提交时支持 加签（前置）
+				wfApprove.POST("cur_step_add_approve_user", validatorFactory.Create(consts.ValidatorPrefix+"AdditionApproveUsers"))
 			}
 
 		}

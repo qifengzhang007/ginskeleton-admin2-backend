@@ -81,3 +81,17 @@ func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 	}
 	response.Success(ctx, consts.CurdStatusOkMsg, nil)
 }
+
+// 提交时支持加签(前置)
+func (w WfApproveActionCtrl) AdditionApproveUsers(ctx *gin.Context) {
+	var wfApproveStepCurrentId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
+	//var wfApproveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
+	var additionUserIds = ctx.GetString(consts.ValidatorPrefix + "addition_user_ids")
+	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "wf_approve_ideas")
+	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
+	if err := wf.CreateWfApproveActionFactory("").AdditionApproveUsers(int64(wfApproveStepCurrentId), userId, additionUserIds, approveIdeas); err != nil {
+		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
+		return
+	}
+	response.Success(ctx, consts.CurdStatusOkMsg, nil)
+}
