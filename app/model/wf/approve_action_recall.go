@@ -80,7 +80,7 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 	}
 	// 开始节点更新状态为 激活
 	sql = `
-	UPDATE  tb_wf_approve_step_current a SET   a.STATUS=1 ,mention_user_ids=? WHERE  a.id=?  AND   a.fid=0
+	UPDATE  tb_wf_approve_step_current a SET   a.STATUS=1 ,mention_user_ids=?,updated_at=now() WHERE  a.id=?  AND   a.fid=0
 	`
 	if err = w.Exec(sql, mentionUserIds, startNodeId).Error; err != nil {
 		return errors.New(approveNo + " - 更新开始节点状态为激活出错")

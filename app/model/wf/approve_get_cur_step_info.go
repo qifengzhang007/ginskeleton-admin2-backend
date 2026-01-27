@@ -39,7 +39,9 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		`
 		w.Raw(sql, approveNo).First(&item)
 		// 补充当前审批节点的审批人
-		item.FkAddUserName = w.getApproveUserRealNameByCurStepId(int64(item.ApproveMethod), item.WfApproveStepCurrentId)
+		unFinishApproveUsers := w.getApproveUserRealNameByCurStepId(int64(item.ApproveMethod), item.WfApproveStepCurrentId)
+		item.ApproveFinalUsers = unFinishApproveUsers.FkJoinUsersIds
+		item.ApproveFinalUsersRealName = unFinishApproveUsers.RealNames
 		// 查询审批动作操作参数
 		sql = `
 		SELECT  approve_no,	node_type,ele_id,status  FROM  tb_wf_approve_node_line_status_params  WHERE  approve_no=?
@@ -83,23 +85,24 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 	return
 }
 
-// 根据当前审批节点id查询审批人
+// 根据当前审批节点id查询没有完成审批的人
 // @wfApproveStepCurrentId  表示当前审批表的id，int 类型
-func (w *WfApproveActionModel) getApproveUserRealNameByCurStepId(ApproveMethod, wfApproveStepCurrentId int64) (realNames string) {
+func (w *WfApproveActionModel) getApproveUserRealNameByCurStepId(ApproveMethod, wfApproveStepCurrentId int64) (tmpItem JoinApproveUsers) {
 	if wfApproveStepCurrentId == 0 {
-		return ""
+		return tmpItem
 	}
 	sql := `
 	SELECT   
 	    (case ?  when 4  then  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR ' —> '),'') 
-	     else  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR '、 '),'')   end )   AS real_names
+	     else  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR '、 '),'')   end )   AS real_names,
+	     IFNULL(GROUP_CONCAT(a.fk_join_users_id  ORDER  BY b.wf_priority  DESC SEPARATOR '、 '),'')  AS fk_join_users_ids 
 	FROM   tb_wf_approve_step_current_join_users  a , tb_users  b  
 	WHERE
 	a.status=0
 	AND a.fk_join_users_id=b.id
 	AND  a.fk_wf_approve_step_current_id=?
 	`
-	w.Raw(sql, ApproveMethod, wfApproveStepCurrentId).First(&realNames)
+	w.Raw(sql, ApproveMethod, wfApproveStepCurrentId).First(&tmpItem)
 	return
 
 }

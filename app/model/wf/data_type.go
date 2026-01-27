@@ -16,15 +16,16 @@ type WfDesignInfoList struct {
 }
 
 type WfStepItem struct {
-	WfApproveStepCurrentId int64  `json:"wf_approve_step_current_id"` // 当前审批表的id
-	WfApproveNo            string `json:"wf_approve_no"`
-	WfNodeType             string `json:"wf_node_type"`
-	WfCurNodeId            string `json:"wf_cur_node_id"`
-	WfCurNodeTitle         string `json:"wf_cur_node_title"`
-	ApproveMethod          int    `json:"approve_method"`
-	ApproveMethodName      string `json:"approve_method_name"`
-	ApproveIdeas           string `json:"approve_ideas"`
-	ApproveFinalUsers      string `json:"approve_final_users"`
+	WfApproveStepCurrentId    int64  `json:"wf_approve_step_current_id"` // 当前审批表的id
+	WfApproveNo               string `json:"wf_approve_no"`
+	WfNodeType                string `json:"wf_node_type"`
+	WfCurNodeId               string `json:"wf_cur_node_id"`
+	WfCurNodeTitle            string `json:"wf_cur_node_title"`
+	ApproveMethod             int    `json:"approve_method"`
+	ApproveMethodName         string `json:"approve_method_name"`
+	ApproveIdeas              string `json:"approve_ideas"`
+	ApproveFinalUsers         string `json:"approve_final_users"`
+	ApproveFinalUsersRealName string `json:"approve_final_users_real_name"`
 	WfDesignInfoModel
 }
 
@@ -73,4 +74,10 @@ type WfApproveCurrentStepJoinUser struct {
 	FkJoinUsersId                   int64 `json:"fk_join_users_id"`                      // 审批人id
 	WfPriority                      int64 `json:"wf_priority"`
 	Status                          int64 `json:"status"`
+}
+
+// 参与审批人
+type JoinApproveUsers struct {
+	RealNames      string `json:"real_names"`
+	FkJoinUsersIds string `json:"fk_join_users_ids"`
 }

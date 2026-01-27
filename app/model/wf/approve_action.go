@@ -426,7 +426,7 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 	if ApproveActionParams.ApproveAction.WfApproveStepCurrentId > 0 {
 		sql := `
 	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas,start_datetime)
-	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.created_at 
+	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.updated_at 
 	FROM   tb_wf_approve_step_current  a   
 	WHERE  a.id=? 
 	`
