@@ -379,9 +379,13 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				return err
 			}
 			// 6.记录历史步骤信息（包含下一步是 结束节点时自动记录结束节点的信息）
-			if err = w.insertApproveStepHistory(tmpApproveActionParams, userId, currentLastId); err != nil {
-				return err
+			// 备注： 开始节点的历史操作记录在写入当前步骤表时已经记录，因为首次记录可以在操作当前记录表时第一时间能获得当前步骤表的id
+			if tmpApproveActionParams.ApproveAction.WfNodeType != "custom-start" {
+				if err = w.insertApproveStepHistory(tmpApproveActionParams, userId, currentLastId); err != nil {
+					return err
+				}
 			}
+
 			//  7.记录当前流程的图数据 CurrentWfGraphData
 			if err = w.insertCurrentWfGraphData(tmpApproveActionParams); err != nil {
 				return err
@@ -655,13 +659,11 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas,start_datetime)
 	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.created_at 
 	FROM   tb_wf_approve_step_current  a   
-	WHERE  a.id=? AND not exists( 
-	select 1 from tb_wf_approve_step_history a where  a.fk_wf_approve_step_current_id=?  and a.wf_approve_no=?  and  a.wf_node_id=? and fk_approve_user_id=?)
+	WHERE  a.id=? 
 	`
 		err = w.Exec(sql, currentApproveUser,
 			ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas,
-			ApproveActionParams.ApproveAction.WfApproveStepCurrentId,
-			ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeId, currentApproveUser).Error
+			ApproveActionParams.ApproveAction.WfApproveStepCurrentId).Error
 		if err != nil {
 			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
 		} else if ApproveActionParams.ApproveAction.ApproveMethod == 3 {
