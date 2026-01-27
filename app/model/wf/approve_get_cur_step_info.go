@@ -70,8 +70,8 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 			WfNodeType:        item.WfNodeType,
 			NodeTitle:         item.WfCurNodeTitle,
 			WfNodeId:          item.WfCurNodeId,
-			FkApproveUserId:   item.FkAddUserId,
-			RealName:          item.FkAddUserName,
+			FkApproveUserId:   0,                              // 对于当前步骤来说，该字段无效
+			RealName:          item.ApproveFinalUsersRealName, //待审批人姓名列表
 			ApproveIdeas:      item.ApproveIdeas,
 			ApproveMethodName: item.ApproveMethodName,
 			ApproveAction:     "-", //  当前步骤的标记
@@ -95,7 +95,7 @@ func (w *WfApproveActionModel) getApproveUserRealNameByCurStepId(ApproveMethod, 
 	SELECT   
 	    (case ?  when 4  then  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR ' —> '),'') 
 	     else  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR '、 '),'')   end )   AS real_names,
-	     IFNULL(GROUP_CONCAT(a.fk_join_users_id  ORDER  BY b.wf_priority  DESC SEPARATOR '、 '),'')  AS fk_join_users_ids 
+	     IFNULL(GROUP_CONCAT(a.fk_join_users_id  ORDER  BY b.wf_priority  DESC SEPARATOR ','),'')  AS fk_join_users_ids 
 	FROM   tb_wf_approve_step_current_join_users  a , tb_users  b  
 	WHERE
 	a.status=0
