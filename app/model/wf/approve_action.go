@@ -328,7 +328,7 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 
 // 将审批节点参与人的userid进行排序 + 去重
 func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds string) (joinApproveUserIds string) {
-	sql := `SELECT GROUP_CONCAT(id  ORDER BY  wf_priority  DESC  SEPARATOR ',')  AS  join_users_ids FROM tb_users  where   find_in_set(id,?)`
+	sql := `SELECT IFNULL(GROUP_CONCAT(id  ORDER BY  wf_priority  DESC  SEPARATOR ','),'')  AS  join_users_ids FROM tb_users  where   find_in_set(id,?)`
 	_ = w.Raw(sql, finalJoinApproveUserIds).First(&joinApproveUserIds)
 	return
 }
