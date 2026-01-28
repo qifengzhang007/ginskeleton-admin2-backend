@@ -85,7 +85,6 @@ func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 // 提交时支持加签(前置)
 func (w WfApproveActionCtrl) AdditionApproveUsers(ctx *gin.Context) {
 	var wfApproveStepCurrentId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
-	//var wfApproveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
 	var additionUserIds = ctx.GetString(consts.ValidatorPrefix + "addition_user_ids")
 	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "wf_approve_ideas")
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)

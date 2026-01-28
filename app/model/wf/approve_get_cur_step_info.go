@@ -54,7 +54,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		       a.approve_ideas,a.approve_action,
 		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   
 		           when 'wfFinish'     then  '审批结束'    when 'wfBackToStart' then  '退回发起人' 
-		           when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '加签(后置)'  else '未知' end) AS   approve_action_name,
+		           when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '提交+加签(后置)'  else '未知' end) AS   approve_action_name,
 		    a.start_datetime,a.created_at
 		FROM  tb_wf_approve_step_history a ,  tb_users  b  
 		WHERE   

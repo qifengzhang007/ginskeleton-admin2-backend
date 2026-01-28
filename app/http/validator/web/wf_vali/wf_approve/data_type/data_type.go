@@ -4,7 +4,7 @@ package data_type
 type ApproveActionParams struct {
 	// 审批动作参数
 	ApproveAction struct {
-		FormIdUuid             string `binding:"required" json:"form_id_uuid"`       // 业务表单的id后者uuid(唯一值)
+		FormIdUuid             string `binding:"required" json:"form_id_uuid"`       // 业务表单的id或者uuid(唯一值)
 		WfCommitUserId         int    `binding:"required"  json:"wf_commit_user_id"` // 提交用户
 		WfNo                   string `binding:"required"  json:"wf_no"`             // 工作流设计时指定的编码
 		WfName                 string `binding:"required"  json:"wf_name"`
@@ -19,6 +19,7 @@ type ApproveActionParams struct {
 		ApproveMethod          int    `binding:"required" json:"approve_method"`
 		WfAction               string `binding:"required" json:"wf_action"`
 		ApproveIdeas           string `binding:"required" json:"approve_ideas"`
+		AdditionUserIds        string `form:"addition_user_ids" json:"addition_user_ids"` // 流程提交 + 加签(后置) 追加的审批人
 	} `json:"approve_action"`
 	// 后台需要执行的sql表达式
 	SqlExpr []struct {
@@ -84,7 +85,7 @@ type WfRecall struct {
 	MentionUserIds         string `form:"mention_user_ids" json:"mention_user_ids"`
 }
 
-// 提交支持的加签(前置) 、 加签（后置）
+// 提交支持的加签(前置)
 type AdditionApproveUser struct {
 	WfApproveStepCurrentId int    `binding:"required" form:"wf_approve_step_current_id" json:"wf_approve_step_current_id"`
 	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`

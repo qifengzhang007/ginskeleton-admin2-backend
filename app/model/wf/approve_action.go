@@ -67,6 +67,14 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(tmpApproveActionParams.ApproveAction.PageCode)
 			tmpApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
 		}
+
+		// 提交流程时 - 可能存在加签(后置)的情况 - 需要在逻辑执行前处理相关的审批方式
+		if len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 {
+			// 存在加签(后置)
+			tmpApproveActionParams = w.commitAfterAddApproveUser(tmpApproveActionParams, userId)
+
+		}
+
 		//variable.ZapLog.Sugar().Infof("审批动作参数：%+v", tmpApproveActionParams)
 		//针对不同的操作类型，执行不同的逻辑
 		switch tmpApproveActionParams.ApproveAction.WfAction {
@@ -421,7 +429,7 @@ func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int
 // 将已经审批的步骤记录到历史表中
 // @ApproveActionParams 审批操作参数
 // @currentApproveUser  当前审批人
-// @wfApproveStepCurrentId 当前审批步骤表的Id
+// @wfApproveStepCurrentId 当前审批步骤表的Id，适用于最后一步，程序会在当前表插入结束节点记录，返回最新当前步骤id，该ID只能从当前步骤表返回，页面提交的参数没有该ID
 func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data_type.ApproveActionParams, currentApproveUser, wfApproveStepCurrentId int64) (err error) {
 	if ApproveActionParams.ApproveAction.WfApproveStepCurrentId > 0 {
 		sql := `
@@ -438,8 +446,20 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 		} else if ApproveActionParams.ApproveAction.ApproveMethod == 3 {
 			// 并审时，一个人存在多次审批操作 - 审批意见需要更新
 			sql = "update  tb_wf_approve_step_history  set  approve_ideas=?  where  fk_wf_approve_step_current_id=?  AND  wf_approve_no=?  AND wf_node_id=?"
-			_ = w.Exec(sql, ApproveActionParams.ApproveAction.ApproveIdeas, wfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeId)
+			_ = w.Exec(sql, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeId)
 		}
+
+		// 提交流程 + 加签(后置) 需要给历史步骤增加记录
+		if ApproveActionParams.ApproveAction.AdditionUserIds != "" {
+			sql = `
+		INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas)
+		select ?, a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,4,'wfNextAfter','提交流程+加签(后置)' 
+		from   tb_wf_approve_step_current  a 
+		where  a.id=?
+		`
+			_ = w.Exec(sql, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, currentApproveUser, ApproveActionParams.ApproveAction.WfApproveStepCurrentId)
+		}
+
 		// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
 		if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
 			// 多人并审、串申 - 如果所有参与人没有审批完成，就不能将结束节点也记录到历史表中
