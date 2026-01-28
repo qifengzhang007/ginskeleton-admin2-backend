@@ -3,7 +3,7 @@ package wf
 import (
 	"errors"
 	"goskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
-	"strings"
+	"strconv"
 )
 
 // AdditionApproveUsers 加签(前置)
@@ -72,16 +72,15 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 	// 1. 修改当前节点审批方式为 串申，1-单人单审，2-多人单审，3-多人并审，4-多人串审
 	// 2.给当前步骤的审批人追加加签人员
 	params.ApproveAction.ApproveMethod = 4
-	params.ApproveAction.AdditionUserIds = strings.TrimRight(params.ApproveAction.AdditionUserIds, ",")
 
 	sql := `update   tb_wf_approve_step_current a   set  a.approve_method=4 ,remark='存在加签(后置),系统强制修改为 多人串申' where    a.id=?`
 	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId)
 
 	var curUserPriority int64
 	sql = `
-		SELECT  a.wf_priority FROM  tb_wf_approve_step_current_join_users a WHERE  a.fk_wf_approve_step_current_id=?  AND   a.fk_join_users_id=?  limit  1
+		SELECT  a.wf_priority FROM  tb_users a WHERE  a.id=?  limit  1
 		`
-	_ = w.Raw(sql, params.ApproveAction.WfApproveStepCurrentId, approveUserId).First(&curUserPriority)
+	_ = w.Raw(sql, approveUserId).First(&curUserPriority)
 
 	// 插入加签人员
 	sql = `
@@ -90,7 +89,7 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 		select 1  from   tb_wf_approve_step_current_join_users   b  where   a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
 		)
 		`
-	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, curUserPriority-1, params.ApproveAction.AdditionUserIds, params.ApproveAction.WfApproveStepCurrentId)
+	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, curUserPriority-1, params.ApproveAction.AdditionUserIds+","+strconv.FormatInt(approveUserId, 10), params.ApproveAction.WfApproveStepCurrentId)
 
 	// 更新加签人员的优先级(可能部分用户已经存在，所以需要二次更新)
 	sql = `
