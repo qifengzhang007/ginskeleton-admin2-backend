@@ -37,7 +37,8 @@ func (w *WfDesignCtrl) Create(ctx *gin.Context) {
 
 // 修改
 func (w *WfDesignCtrl) Edit(ctx *gin.Context) {
-	if res := wf.CreateWfDesignInfoFactory("").UpdateData(ctx); res {
+	var IsUpdateExecutingWfTpl = ctx.GetFloat64(consts.ValidatorPrefix + "is_update_executing_wf_tpl")
+	if res := wf.CreateWfDesignInfoFactory("").UpdateData(ctx, int(IsUpdateExecutingWfTpl)); res {
 		response.Success(ctx, consts.CurdStatusOkMsg, "")
 	} else {
 		response.Fail(ctx, consts.CurdUpdateFailCode, consts.CurdUpdateFailMsg, "")

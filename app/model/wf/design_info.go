@@ -76,10 +76,25 @@ func (w *WfDesignInfoModel) InsertData(ctx *gin.Context) bool {
 }
 
 // 更新
-func (w *WfDesignInfoModel) UpdateData(ctx *gin.Context) bool {
+func (w *WfDesignInfoModel) UpdateData(ctx *gin.Context, isUpdateExecutingWfTpl int) bool {
 	var tmpM WfDesignInfoModel
 	if err := data_bind.ShouldBindFormDataToModel(ctx, &tmpM); err == nil {
 		if res := w.Omit("CreatedAt", "FkAddUserName").Save(&tmpM); res.Error == nil {
+			// 判断是否需要更新执行中的流程模板状态
+			if isUpdateExecutingWfTpl == 1 {
+				// 更新执行中的流程模板状态
+				sql := `
+				update  
+				tb_wf_approve_step_current_rela_full_graph a left  join  tb_wf_design_info  b  on  a.wf_no=b.wf_no  
+				set  a.wf_graph=b.wf_graph ,  a.wf_node_set=b.wf_node_set, a.updated_at=NOW()
+				where
+				a.wf_version=b.wf_version and  a.page_code=b.page_code
+				and  a.status=0
+				and  a.wf_no=?
+				`
+				_ = w.Exec(sql, tmpM.WfNo)
+			}
+
 			return true
 		}
 	}
