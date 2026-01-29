@@ -33,7 +33,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		AND a.id=d.fk_wf_approve_step_current_id
         AND d.fk_join_users_id=c.id AND  d.status=0
 		AND a.wf_approve_no=b.wf_approve_no  
-		AND a.wf_approve_no=?
+		AND a.wf_approve_no=?  AND  a.wf_version=b.wf_version
 		ORDER BY a.id  DESC 
 		LIMIT  1
 		`
