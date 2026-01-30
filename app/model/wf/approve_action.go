@@ -257,11 +257,20 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 	// 首先处理下一个节点参与人 - 必须保证下一个节点参与人不能为空
 	if len(ApproveActionParams.NextNodeApproveParams.ApproveSetUserList) > 0 {
 		for _, item := range ApproveActionParams.NextNodeApproveParams.ApproveSetUserList {
-			nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
-				Id:       item.Id,
-				UserName: item.UserName,
-				RealName: item.RealName,
-			})
+			if item.UserName == "wf-commit-username" && item.Id == 0 {
+				nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
+					Id:       ApproveActionParams.ApproveAction.WfCommitUserId,
+					UserName: "wf-commit-username",
+					RealName: "流程发起人(自动解析)",
+				})
+			} else {
+				nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
+					Id:       item.Id,
+					UserName: item.UserName,
+					RealName: item.RealName,
+				})
+			}
+
 		}
 	}
 	// 通过角色(岗位找人)
@@ -308,6 +317,7 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 		}
 	}
 	finalJoinApproveUserIds = strings.TrimRight(finalJoinApproveUserIds, ",")
+	finalJoinApproveUserIds = strings.TrimLeft(finalJoinApproveUserIds, ",")
 	return w.sortAndDeduplicateUserIds(finalJoinApproveUserIds)
 }
 

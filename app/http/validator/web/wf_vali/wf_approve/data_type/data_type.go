@@ -89,6 +89,6 @@ type WfRecall struct {
 type AdditionApproveUser struct {
 	WfApproveStepCurrentId int    `binding:"required" form:"wf_approve_step_current_id" json:"wf_approve_step_current_id"`
 	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
-	AdditionUserIds        string `binding:"required" form:"addition_user_ids" json:"addition_user_ids"`
+	AdditionUserIds        string `form:"addition_user_ids" json:"addition_user_ids"`
 	ApproveIdeas           string `form:"wf_approve_ideas" json:"wf_approve_ideas"`
 }
