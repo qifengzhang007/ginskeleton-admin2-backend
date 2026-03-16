@@ -3,6 +3,8 @@ package wf
 import (
 	"fmt"
 	"goskeleton/app/model"
+	"strconv"
+	"time"
 )
 
 func CreateWfNoRecordModel(sqlType string) *WfNoRecordModel {
@@ -12,9 +14,10 @@ func CreateWfNoRecordModel(sqlType string) *WfNoRecordModel {
 // 设置流程统一的编码、存储表
 type WfNoRecordModel struct {
 	model.BaseModel
-	WfCode string `json:"wf_code"`
-	Reamrk string `json:"reamrk"`
-	CurNo  int64  `json:"cur_no"`
+	WfCode  string `json:"wf_code"`
+	Reamrk  string `json:"reamrk"`
+	CurYear int    `json:"cur_year"`
+	CurNo   int64  `json:"cur_no"`
 }
 
 func (w *WfNoRecordModel) TableName() string {
@@ -25,16 +28,16 @@ func (w *WfNoRecordModel) GetWfNo(wfCode string) string {
 	var item = w.GetOne(wfCode)
 	if item != nil && item.Id > 0 {
 		w.UpdateData(item.Id, item.CurNo)
-		return "wf-" + wfCode + "-" + fmt.Sprintf("%06d", item.CurNo+1)
+		return "wf-" + wfCode + "-" + strconv.Itoa(item.CurYear) + "-" + fmt.Sprintf("%07d", item.CurNo+1)
 	} else {
 		w.InsertData(wfCode, 1, "")
 	}
-	return "wf-" + wfCode + "-" + fmt.Sprintf("%07d", 1)
+	return "wf-" + wfCode + "-" + strconv.Itoa(time.Now().Year()) + "-" + fmt.Sprintf("%07d", 1)
 }
 
 func (w *WfNoRecordModel) GetOne(wfCode string) *WfNoRecordModel {
 	var tmmModel = WfNoRecordModel{}
-	if w.Where("wf_code=?", wfCode).First(&tmmModel).Error == nil {
+	if w.Where("wf_code=? and  cur_year=?", wfCode, time.Now().Year()).First(&tmmModel).Error == nil {
 		return &tmmModel
 	}
 	return nil
@@ -42,9 +45,10 @@ func (w *WfNoRecordModel) GetOne(wfCode string) *WfNoRecordModel {
 
 func (w *WfNoRecordModel) InsertData(wfCode string, curNo int64, reamrk string) bool {
 	var tmmModel = WfNoRecordModel{
-		WfCode: wfCode,
-		CurNo:  curNo,
-		Reamrk: reamrk,
+		WfCode:  wfCode,
+		CurNo:   curNo,
+		CurYear: time.Now().Year(),
+		Reamrk:  reamrk,
 	}
 	if w.Create(&tmmModel).Error == nil {
 		return true
