@@ -12,7 +12,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		FROM   tb_wf_design_info a  LEFT  JOIN  tb_users  b ON  a.fk_add_user_id=b.id
 		WHERE    a.page_code=?  AND  a.status=1 
 		AND  a.fk_add_user_id=b.id 
-		ORDER   BY a.wf_version  DESC, a.updated_at  DESC  LIMIT  1
+		ORDER   BY a.wf_version  DESC, a.id  DESC  LIMIT  1
 		`
 		w.Raw(sql, approveNo, formPageCode).First(&item)
 		item.WfNodeType = "custom-start"
