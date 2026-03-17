@@ -34,7 +34,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
         AND d.fk_join_users_id=c.id AND  d.status=0
 		AND a.wf_approve_no=b.wf_approve_no  
 		AND a.wf_approve_no=?  AND  a.wf_version=b.wf_version
-		ORDER BY a.id  DESC 
+		ORDER BY a.id  ASC 
 		LIMIT  1
 		`
 		w.Raw(sql, approveNo).First(&item)
