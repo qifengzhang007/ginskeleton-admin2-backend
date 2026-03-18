@@ -1,5 +1,7 @@
 package wf
 
+//var mux sync.Mutex
+
 type WfDesignInfoList struct {
 	Id            int64  `json:"id"`
 	WfNo          string `json:"wf_no"`

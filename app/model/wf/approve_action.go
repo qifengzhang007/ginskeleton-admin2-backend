@@ -365,7 +365,9 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 	sql := `
 		INSERT INTO tb_wf_approve_step_current (fid,wf_approve_no,wf_version,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,fk_wf_design_info_id,approve_method,approve_set_user_list,approve_set_post_list,
 												approve_find_user_by_sql_expr,approve_find_user_by_sql_expr_replaced,exclude_users,approve_final_users,mention_user_ids,status)
-		values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+		SELECT  ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?   FROM   DUAL   WHERE  NOT  EXISTS (
+		    SELECT 1  FROM   tb_wf_approve_step_current a WHERE  a.wf_approve_no=?  AND   a.wf_cur_node_id=?  AND  a.status=1
+		)
 		`
 	tmpStatus := 1
 	if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-merge" {
@@ -380,7 +382,8 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 		tmpApproveSetUserList, tmpApproveSetPostList,
 		ApproveActionParams.NextNodeApproveParams.ApproveFindUserBySqlExpr,
 		ApproveActionParams.NextNodeApproveParams.ApproveFindUserBySqlExprReplaced,
-		tmpExcludeUsers, finalJoinApproveUserIds, ApproveActionParams.NextNodeApproveParams.MentionUserIds, tmpStatus).Error
+		tmpExcludeUsers, finalJoinApproveUserIds, ApproveActionParams.NextNodeApproveParams.MentionUserIds, tmpStatus,
+		ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeId).Error
 	if err != nil {
 		return errors.New("保存当前步骤信息出错，请联系管理员排查日志"), 0
 	} else {
