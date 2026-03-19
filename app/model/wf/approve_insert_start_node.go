@@ -4,6 +4,7 @@ import (
 	"errors"
 	"goskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"strconv"
+	"strings"
 )
 
 // 流程新开始时插入开始节点
@@ -19,7 +20,9 @@ func (w *WfApproveActionModel) insertStartNode(ApproveActionParams data_type.App
 			ApproveActionParams.ApproveAction.WfApproveNo,
 			ApproveActionParams.ApproveAction.WfVersion, ApproveActionParams.ApproveAction.FormIdUuid,
 			ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
-			ApproveActionParams.ApproveAction.WfNodeTitle, 1, ApproveActionParams.ApproveAction.AdditionUserIds+","+strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId), "程序自动插入开始节点",
+			ApproveActionParams.ApproveAction.WfNodeTitle, 1,
+			strings.TrimLeft(ApproveActionParams.ApproveAction.AdditionUserIds+","+strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId), ","),
+			"程序自动插入开始节点",
 			ApproveActionParams.ApproveAction.WfApproveNo,
 			ApproveActionParams.ApproveAction.WfNodeId).Error
 
