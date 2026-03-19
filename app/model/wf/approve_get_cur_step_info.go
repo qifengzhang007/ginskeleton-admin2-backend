@@ -49,7 +49,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.ApproveActionParams)
 		// 查询历史审批步骤明细
 		sql = `
-		SELECT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name,
+		SELECT DISTINCT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name,
 		       (case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
 		       a.approve_ideas,a.approve_action,
 		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   
@@ -93,9 +93,9 @@ func (w *WfApproveActionModel) getApproveUserRealNameByCurStepId(ApproveMethod, 
 	}
 	sql := `
 	SELECT   
-	    (case ?  when 4  then  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR ' —> '),'') 
-	     else  ifnull(GROUP_CONCAT(b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR '、 '),'')   end )   AS real_names,
-	     IFNULL(GROUP_CONCAT(a.fk_join_users_id  ORDER  BY b.wf_priority  DESC SEPARATOR ','),'')  AS fk_join_users_ids 
+	    (case ?  when 4  then  ifnull(GROUP_CONCAT(DISTINCT b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR ' —> '),'') 
+	     else  ifnull(GROUP_CONCAT(DISTINCT b.real_name  ORDER  BY a.wf_priority  DESC SEPARATOR '、 '),'')   end )   AS real_names,
+	     IFNULL(GROUP_CONCAT(DISTINCT a.fk_join_users_id  ORDER  BY a.wf_priority  DESC SEPARATOR ','),'')  AS fk_join_users_ids 
 	FROM   tb_wf_approve_step_current_join_users  a , tb_users  b  
 	WHERE
 	a.status=0
