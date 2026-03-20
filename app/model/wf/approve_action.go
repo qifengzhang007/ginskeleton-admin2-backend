@@ -450,7 +450,7 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 		if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
 			// 多人并审、串申 - 如果所有参与人没有审批完成，就不能将结束节点也记录到历史表中
 			if (ApproveActionParams.ApproveAction.ApproveMethod == 3 || ApproveActionParams.ApproveAction.ApproveMethod == 4) &&
-				w.checkAllJoinUserApproved(int(ApproveActionParams.ApproveAction.WfApproveStepCurrentId)) == false {
+				w.checkAllJoinUserApproved(ApproveActionParams.ApproveAction.WfApproveStepCurrentId) == false {
 				return nil
 			}
 			sql = `

@@ -1,11 +1,12 @@
 package model
 
 import (
-	"github.com/gin-gonic/gin"
-	"go.uber.org/zap"
 	"goskeleton/app/global/variable"
 	"goskeleton/app/utils/data_bind"
 	"strings"
+
+	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 )
 
 func CreateButtonCnEnFactory(sqlType string) *ButtonCnEnModel {
@@ -76,7 +77,7 @@ func (a *ButtonCnEnModel) List(cnName string, limitStart, limit int) (counts int
 	return 0, nil
 }
 
-//新增
+// 新增
 func (b *ButtonCnEnModel) InsertData(c *gin.Context) bool {
 	var tmp ButtonCnEnModel
 	if err := data_bind.ShouldBindFormDataToModel(c, &tmp); err == nil {
@@ -92,7 +93,7 @@ func (b *ButtonCnEnModel) InsertData(c *gin.Context) bool {
 	return false
 }
 
-//更新
+// 更新
 func (b *ButtonCnEnModel) UpdateData(c *gin.Context) bool {
 	var tmp ButtonCnEnModel
 	if err := data_bind.ShouldBindFormDataToModel(c, &tmp); err == nil {
@@ -109,7 +110,7 @@ func (b *ButtonCnEnModel) UpdateData(c *gin.Context) bool {
 	return false
 }
 
-//删除
+// 删除
 func (b *ButtonCnEnModel) DeleteData(id int) bool {
 	if b.Delete(b, id).Error == nil {
 		return true

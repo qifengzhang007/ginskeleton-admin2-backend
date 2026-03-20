@@ -35,6 +35,15 @@ func (w *WfApproveActionModel) insertStartNode(ApproveActionParams data_type.App
 		// 只有首次提交才需要给 WfApproveStepCurrentId 赋值，后续出现的撤回退回等操作，无需赋值
 		if lastId > 0 && ApproveActionParams.ApproveAction.WfApproveStepCurrentId == 0 {
 			ApproveActionParams.ApproveAction.WfApproveStepCurrentId = lastId
+
+			//首次插入开始节点以后 - 需要在审批人表继续插入审批记录，起草人默认为审批通过
+			sql = `
+			insert   into tb_wf_approve_step_current_join_users(fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,status)
+			select  ?,?,1,1  from  dual   where   not   exists(
+			select  1  from  tb_wf_approve_step_current_join_users  a where   a.fk_wf_approve_step_current_id=? and  fk_join_users_id=?
+			)
+			`
+			_ = w.Exec(sql, lastId, ApproveActionParams.ApproveAction.WfCommitUserId, lastId, ApproveActionParams.ApproveAction.WfCommitUserId)
 		}
 	}
 
