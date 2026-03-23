@@ -59,10 +59,11 @@ func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo stri
 	var tmpId int64 // 节点对应的最新一条Id
 	sql = " SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=?  and  approve_no=?  order  by  id  desc  LIMIT 1"
 	w.Raw(sql, preStepNodeId, approveNo).First(&tmpId)
+	// id +1 可以兼容多分支节点的状态(针对无分支的流程，会保留下一个连接线，但是影响不大)
 	sql = `
 	delete from tb_wf_approve_node_line_status_params   WHERE id >?  and  approve_no=? 
 	`
-	if err = w.Exec(sql, tmpId, approveNo).Error; err != nil {
+	if err = w.Exec(sql, tmpId+1, approveNo).Error; err != nil {
 		return errors.New("撤回操作失败-请联系管理员排查日志")
 	}
 	sql = `
