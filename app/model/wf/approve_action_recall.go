@@ -109,6 +109,13 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 	if err = w.Exec(sql, startNodeId).Error; err != nil {
 		return errors.New(approveNo + " - 流程退回发起人，开始节点审批人写入出错")
 	}
+	// 如果开始节点已经记录了流程发起人 - 则更新审批人状态为 未审批状态
+	sql = `
+	UPDATE  tb_wf_approve_step_current_join_users   SET  status=0  WHERE   fk_wf_approve_step_current_id=?  
+	`
+	if err = w.Exec(sql, startNodeId).Error; err != nil {
+		return errors.New(approveNo + " - 流程退回发起人，开始节点审批人更新出错")
+	}
 
 	// 修改前端节点状态  开始节点为 passing
 	sql = `
