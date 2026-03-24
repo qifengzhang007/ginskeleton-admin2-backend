@@ -23,7 +23,7 @@ func (w *WfApproveActionModel) TableName() string {
 	return ""
 }
 
-func (w *WfApproveActionModel) WfSaveCurrentStep(approveNo, wfCurNodeId, approveIdeas string) (err error) {
+func (w *WfApproveActionModel) WfSaveCurrentStep(approveNo, pageCode, wfCurNodeId, approveIdeas string) (err error) {
 	// 1.更新当前审批步骤信息
 	sql := `
 	UPDATE  tb_wf_approve_step_current  SET  approve_ideas=?,updated_at=NOW()  WHERE  wf_approve_no=? AND  wf_cur_node_id=?

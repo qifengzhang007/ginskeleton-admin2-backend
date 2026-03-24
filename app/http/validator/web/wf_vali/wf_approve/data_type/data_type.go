@@ -73,6 +73,7 @@ type WfSaveCurrentStep struct {
 	WfApproveNo  string `form:"wf_approve_no" json:"wf_approve_no"`
 	ApproveIdeas string `binding:"required"  form:"wf_approve_ideas" json:"wf_approve_ideas"`
 	WfCurNodeId  string `binding:"required"  form:"wf_node_id" json:"wf_node_id"`
+	PageCode     string `binding:"required"  form:"page_code" json:"page_code"`
 }
 
 // 撤回一步
