@@ -197,7 +197,7 @@ func InitWebRouter() *gin.Engine {
 				provinceCity.GET("get_sublist", validatorFactory.Create(consts.ValidatorPrefix+"ProvinceCitySubList"))
 			}
 
-			// 工作流相关的路由
+			// 工作流模板设计 - 相关的路由
 			wfDesign := backend.Group("wf_design")
 			{
 				wfDesign.GET("get_one", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignGetOne"))
