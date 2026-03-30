@@ -20,6 +20,7 @@ type ApproveActionParams struct {
 		WfAction               string `binding:"required" json:"wf_action"`
 		ApproveIdeas           string `binding:"required" json:"approve_ideas"`
 		AdditionUserIds        string `form:"addition_user_ids" json:"addition_user_ids"` // 流程提交 + 加签(后置) 追加的审批人
+		MentionUserIds         string `json:"mention_user_ids"`                           // 知会/通知 人员列表
 	} `json:"approve_action"`
 	// 后台需要执行的sql表达式
 	SqlExpr []struct {
@@ -32,13 +33,13 @@ type ApproveActionParams struct {
 	} `json:"sql_expr"`
 	// 下一个节点信息处理
 	NextNodeApproveParams struct {
-		WfApproveNo        string `json:"wf_approve_no"`
-		WfNodeType         string `binding:"required" json:"wf_node_type"`
-		WfNodeId           string `binding:"required" json:"wf_node_id"`
-		WfNodeTitle        string `binding:"required" json:"wf_node_title"`
-		MentionUserIds     string `json:"mention_user_ids"`
-		FkWfDesignInfoId   int    `json:"fk_wf_design_info_id"`
-		ApproveMethod      int    `binding:"required" json:"approve_method"`
+		WfApproveNo string `json:"wf_approve_no"`
+		WfNodeType  string `binding:"required" json:"wf_node_type"`
+		WfNodeId    string `binding:"required" json:"wf_node_id"`
+		WfNodeTitle string `binding:"required" json:"wf_node_title"`
+		//MentionUserIds     string `json:"mention_user_ids"`
+		FkWfDesignInfoId   int `json:"fk_wf_design_info_id"`
+		ApproveMethod      int `binding:"required" json:"approve_method"`
 		ApproveSetUserList []struct {
 			Id       int    `json:"id"`
 			UserName string `json:"user_name"`

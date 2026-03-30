@@ -364,8 +364,8 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 	// 下一步信息就是未来的当前步骤信息
 	sql := `
 		INSERT INTO tb_wf_approve_step_current (fid,wf_approve_no,wf_version,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,fk_wf_design_info_id,approve_method,approve_set_user_list,approve_set_post_list,
-												approve_find_user_by_sql_expr,approve_find_user_by_sql_expr_replaced,exclude_users,approve_final_users,mention_user_ids,status)
-		SELECT  ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?   FROM   DUAL   WHERE  NOT  EXISTS (
+												approve_find_user_by_sql_expr,approve_find_user_by_sql_expr_replaced,exclude_users,approve_final_users,status)
+		SELECT  ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?   FROM   DUAL   WHERE  NOT  EXISTS (
 		    SELECT 1  FROM   tb_wf_approve_step_current a WHERE  a.wf_approve_no=?  AND   a.wf_cur_node_id=?  AND  a.status=1
 		)
 		`
@@ -382,7 +382,7 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 		tmpApproveSetUserList, tmpApproveSetPostList,
 		ApproveActionParams.NextNodeApproveParams.ApproveFindUserBySqlExpr,
 		ApproveActionParams.NextNodeApproveParams.ApproveFindUserBySqlExprReplaced,
-		tmpExcludeUsers, finalJoinApproveUserIds, ApproveActionParams.NextNodeApproveParams.MentionUserIds, tmpStatus,
+		tmpExcludeUsers, finalJoinApproveUserIds, tmpStatus,
 		ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.NextNodeApproveParams.WfNodeId).Error
 	if err != nil {
 		return errors.New("保存当前步骤信息出错，请联系管理员排查日志"), 0
@@ -430,20 +430,25 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 			ApproveActionParams.ApproveAction.WfAction = "wfNextAfter"
 		}
 		sql := `
-	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas,start_datetime)
-	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.updated_at 
+	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas,start_datetime,mention_user_ids)
+	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.updated_at,?
 	FROM   tb_wf_approve_step_current  a   
 	WHERE  a.id=? 
 	`
 		err = w.Exec(sql, currentApproveUser,
-			ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas,
+			ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.MentionUserIds,
 			ApproveActionParams.ApproveAction.WfApproveStepCurrentId).Error
 		if err != nil {
 			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
 		} else if ApproveActionParams.ApproveAction.ApproveMethod == 3 {
 			// 并审时，一个人存在多次审批操作 - 审批意见需要更新
-			sql = "update  tb_wf_approve_step_history  set  approve_ideas=?  where  fk_wf_approve_step_current_id=?  AND  wf_approve_no=?  AND wf_node_id=?  AND  fk_approve_user_id=?"
-			_ = w.Exec(sql, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.WfApproveStepCurrentId,
+			sql = `
+			update  tb_wf_approve_step_history  
+			set  approve_ideas=?,mention_user_ids=?  
+			where  fk_wf_approve_step_current_id=?  AND  wf_approve_no=?  AND wf_node_id=?  AND  fk_approve_user_id=?
+			`
+			_ = w.Exec(sql, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.MentionUserIds,
+				ApproveActionParams.ApproveAction.WfApproveStepCurrentId,
 				ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeId, currentApproveUser)
 		}
 
