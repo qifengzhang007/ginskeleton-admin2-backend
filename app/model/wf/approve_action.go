@@ -442,8 +442,9 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 			return errors.New("保存历史步骤信息出错，请联系管理员排查日志")
 		} else if ApproveActionParams.ApproveAction.ApproveMethod == 3 {
 			// 并审时，一个人存在多次审批操作 - 审批意见需要更新
-			sql = "update  tb_wf_approve_step_history  set  approve_ideas=?  where  fk_wf_approve_step_current_id=?  AND  wf_approve_no=?  AND wf_node_id=?"
-			_ = w.Exec(sql, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.WfApproveStepCurrentId, ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeId)
+			sql = "update  tb_wf_approve_step_history  set  approve_ideas=?  where  fk_wf_approve_step_current_id=?  AND  wf_approve_no=?  AND wf_node_id=?  AND  fk_approve_user_id=?"
+			_ = w.Exec(sql, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.WfApproveStepCurrentId,
+				ApproveActionParams.ApproveAction.WfApproveNo, ApproveActionParams.ApproveAction.WfNodeId, currentApproveUser)
 		}
 
 		// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
