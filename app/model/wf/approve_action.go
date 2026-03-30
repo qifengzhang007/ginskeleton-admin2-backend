@@ -219,7 +219,7 @@ func (w *WfApproveActionModel) checkAllJoinUserApproved(wfApprovestepcurrentId i
 func (w *WfApproveActionModel) getUsersByPostIds(postIds string) (userList []NodeJoinUsers) {
 	sql := `
 	SELECT DISTINCT a.id,a.user_name,a.real_name FROM  tb_users a  LEFT JOIN  tb_auth_post_members b ON a.id=b.fr_user_id
-	WHERE  FIND_IN_SET(b.id,?)
+	WHERE  FIND_IN_SET(b.fr_auth_organization_post_id,?)
 	`
 	w.Raw(sql, postIds).Find(&userList)
 	return
