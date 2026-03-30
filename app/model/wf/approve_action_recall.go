@@ -88,9 +88,9 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 	}
 	// 开始节点更新状态为 激活
 	sql = `
-	UPDATE  tb_wf_approve_step_current a SET   a.STATUS=1 ,mention_user_ids=?,updated_at=now() WHERE  a.id=?  AND   a.fid=0
+	UPDATE  tb_wf_approve_step_current a SET   a.STATUS=1 ,updated_at=now() WHERE  a.id=?  AND   a.fid=0
 	`
-	if err = w.Exec(sql, mentionUserIds, startNodeId).Error; err != nil {
+	if err = w.Exec(sql, startNodeId).Error; err != nil {
 		return errors.New(approveNo + " - 更新开始节点状态为激活出错")
 	}
 	// 非开始节点更新状态为 失效
@@ -136,11 +136,11 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 	// 最后历史记录表写入记录
 	sql = `
 	INSERT  INTO  tb_wf_approve_step_history(fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,approve_method,wf_cur_node_title,
-	is_view,fk_approve_user_id,approve_action,approve_ideas,start_datetime)
-	SELECT  a.id,a.wf_approve_no,a.wf_node_type, a.wf_cur_node_id,a.approve_method, a.wf_cur_node_title,1,?, 'wfBackToStart',?,a.created_at
+	is_view,fk_approve_user_id,approve_action,approve_ideas,start_datetime,mention_user_ids)
+	SELECT  a.id,a.wf_approve_no,a.wf_node_type, a.wf_cur_node_id,a.approve_method, a.wf_cur_node_title,1,?, 'wfBackToStart',?,a.created_at,?
 	FROM  tb_wf_approve_step_current  a  WHERE   a.id=?
 	`
-	if err = w.Exec(sql, approveUserId, approveIdeas, currentApproveStepId).Error; err != nil {
+	if err = w.Exec(sql, approveUserId, approveIdeas, mentionUserIds, currentApproveStepId).Error; err != nil {
 		return errors.New(approveNo + " - 流程退回发起人，历史记录写入出错")
 	}
 
