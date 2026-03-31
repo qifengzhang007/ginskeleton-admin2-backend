@@ -13,8 +13,8 @@ import (
 func (w *WfApproveActionModel) insertStartNode(ApproveActionParams data_type.ApproveActionParams) (err error, lastId int) {
 	if ApproveActionParams.ApproveAction.WfAction == "wfNext" && ApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
 		sql := `
-		insert   into   tb_wf_approve_step_current (wf_approve_no,wf_version,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,status,approve_final_users,remark) 
-		select  ?,?,?,?,?,?,?,?,?  from   dual  where   not  exists (select 1  from  tb_wf_approve_step_current a where  a.wf_approve_no=? and  a.wf_cur_node_id=?)
+		insert   into   tb_wf_approve_step_current (wf_approve_no,wf_version,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,status,approve_final_users,remark,wf_title) 
+		select  ?,?,?,?,?,?,?,?,?,?  from   dual  where   not  exists (select 1  from  tb_wf_approve_step_current a where  a.wf_approve_no=? and  a.wf_cur_node_id=?)
 		`
 		err = w.Exec(sql,
 			ApproveActionParams.ApproveAction.WfApproveNo,
@@ -22,7 +22,7 @@ func (w *WfApproveActionModel) insertStartNode(ApproveActionParams data_type.App
 			ApproveActionParams.ApproveAction.WfNodeType, ApproveActionParams.ApproveAction.WfNodeId,
 			ApproveActionParams.ApproveAction.WfNodeTitle, 1,
 			strings.TrimLeft(ApproveActionParams.ApproveAction.AdditionUserIds+","+strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId), ","),
-			"程序自动插入开始节点",
+			"程序自动插入开始节点", ApproveActionParams.ApproveAction.WfApproveTitle,
 			ApproveActionParams.ApproveAction.WfApproveNo,
 			ApproveActionParams.ApproveAction.WfNodeId).Error
 

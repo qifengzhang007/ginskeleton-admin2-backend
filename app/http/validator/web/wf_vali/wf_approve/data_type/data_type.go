@@ -11,6 +11,7 @@ type ApproveActionParams struct {
 		WfVersion              string `binding:"required"  json:"wf_version"`
 		PageCode               string `binding:"required" json:"page_code"`
 		WfApproveNo            string `json:"wf_approve_no"` // 业务表单生成的审批流程编号
+		WfApproveTitle         string `binding:"required" json:"wf_approve_title"`
 		WfNodeId               string `binding:"required" json:"wf_node_id"`
 		WfApproveStepCurrentId int    `json:"wf_approve_step_current_id"`
 		WfNodeType             string `binding:"required" json:"wf_node_type"`
