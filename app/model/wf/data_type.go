@@ -52,6 +52,7 @@ type historyApproveStep struct {
 	ApproveActionName string `json:"approve_action_name"`
 	StartDatetime     string `json:"start_datetime"`
 	CreatedAt         string `json:"created_at"`
+	MentionUsers      string `json:"mention_users"`
 }
 
 // 查询当前审批步骤信息
