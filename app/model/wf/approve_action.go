@@ -435,6 +435,7 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.updated_at,?
 	FROM   tb_wf_approve_step_current  a   
 	WHERE  a.id=? 
+	ORDER  BY  a.id  ASC
 	`
 		err = w.Exec(sql, currentApproveUser,
 			ApproveActionParams.ApproveAction.WfAction, ApproveActionParams.ApproveAction.ApproveIdeas, ApproveActionParams.ApproveAction.MentionUserIds,
