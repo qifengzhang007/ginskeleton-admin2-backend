@@ -331,8 +331,13 @@ func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds
 // 执行后台sql表达式
 func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams) (err error) {
 	for _, item := range ApproveActionParams.SqlExpr {
-		if err = w.Exec(item.SqlCodeReplaced).Error; err != nil {
-			return errors.New("后台执行sql表达式出错，请联系管理员排查日志")
+		sqlSplit := strings.Split(item.SqlCodeReplaced, ";")
+		for _, sql := range sqlSplit {
+			if len(sql) > 10 {
+				if err = w.Debug().Exec(sql).Error; err != nil {
+					return errors.New("后台执行sql表达式出错，请联系管理员排查日志")
+				}
+			}
 		}
 	}
 	return nil
