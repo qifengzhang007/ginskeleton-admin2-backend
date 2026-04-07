@@ -61,7 +61,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		WHERE   
 		a.fk_approve_user_id=b.id
 		AND a.wf_approve_no=? 
-		ORDER  BY  a.id   ASC 
+		ORDER  BY  a.fk_wf_approve_step_current_id  ASC ,a.start_datetime   ASC
 		`
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}
