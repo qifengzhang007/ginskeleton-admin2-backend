@@ -347,6 +347,7 @@ func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds
 // 执行后台sql表达式
 // @ApproveActionParams  请求参数
 // @isOnlyExecNodeLeaveEvent 是否只执行node的离开事件sql表达式，真 =执行，假 =不执行(只执行type!=wfLeave 的sql表达式)
+// 备注： 离开事件是在前面的全部逻辑执行完毕，最后调用的，因此sql也是在最后被执行的
 func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams, isOnlyExecNodeLeaveEvent bool) (err error) {
 	for _, item := range ApproveActionParams.SqlExpr {
 
