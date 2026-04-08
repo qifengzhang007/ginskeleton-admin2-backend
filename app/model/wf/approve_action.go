@@ -134,6 +134,10 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 					if !curUserIsJoinUser {
 						return errors.New("您不在当前节点审批人列表中，不允许执行审批操作")
 					}
+					// 执行后台sql表达式 - 串申、并审每次操作都要执行sql表达式
+					if err = w.execSqlExpr(tmpApproveActionParams, false); err != nil {
+						return err
+					}
 					// 最后检查是否所有审批人都已审批
 					// 如果没有就返回nil 等带其他人继续审批
 					if !w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
@@ -149,7 +153,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				return errors.New("下(前)一个节点: " + tmpApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
 			}
 			// 2.执行后台sql表达式
-			if err = w.execSqlExpr(tmpApproveActionParams); err != nil {
+			if err = w.execSqlExpr(tmpApproveActionParams, false); err != nil {
 				return err
 			}
 			if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, finalJoinApproveUserIds); err != nil {
@@ -172,7 +176,19 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(currentLastId)); err != nil {
 				return err
 			}
-
+			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
+			if (tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) &&
+				noApproveUserCounts == 1 {
+				//fmt.Println("多人串审、并审，并且是最后一个审批人，执行离开事件(sql)")
+				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
+					return err
+				}
+			} else if tmpApproveActionParams.ApproveAction.ApproveMethod == 1 || tmpApproveActionParams.ApproveAction.ApproveMethod == 2 {
+				// 单人单审、 或者多人单审，这种一次性审批，本身就是最后一个审批人
+				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
+					return err
+				}
+			}
 		default:
 
 		}
@@ -329,16 +345,37 @@ func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds
 }
 
 // 执行后台sql表达式
-func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams) (err error) {
+// @ApproveActionParams  请求参数
+// @isOnlyExecNodeLeaveEvent 是否只执行node的离开事件sql表达式，真 =执行，假 =不执行(只执行type!=wfLeave 的sql表达式)
+func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams, isOnlyExecNodeLeaveEvent bool) (err error) {
 	for _, item := range ApproveActionParams.SqlExpr {
-		sqlSplit := strings.Split(item.SqlCodeReplaced, ";")
-		for _, sql := range sqlSplit {
-			if len(sql) > 10 {
-				if err = w.Debug().Exec(sql).Error; err != nil {
-					return errors.New("后台执行sql表达式出错，请联系管理员排查日志")
+
+		if isOnlyExecNodeLeaveEvent {
+			//  只执行node的离开事件的sql表达式
+			if item.Type == "wfLeave" {
+				sqlSplit := strings.Split(item.SqlCodeReplaced, ";")
+				for _, sql := range sqlSplit {
+					if len(sql) > 5 {
+						if err = w.Exec(sql).Error; err != nil {
+							return errors.New("后台执行sql表达式出错(event-type=wfLeave)，请联系管理员排查日志")
+						}
+					}
+				}
+			}
+		} else {
+			//  不执行node的离开事件的sql表达式
+			if item.Type != "wfLeave" {
+				sqlSplit := strings.Split(item.SqlCodeReplaced, ";")
+				for _, sql := range sqlSplit {
+					if len(sql) > 5 {
+						if err = w.Exec(sql).Error; err != nil {
+							return errors.New("后台执行sql表达式出错(event-type!=wfLeave)，请联系管理员排查日志")
+						}
+					}
 				}
 			}
 		}
+
 	}
 	return nil
 }
