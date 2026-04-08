@@ -9,10 +9,18 @@ func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo stri
 		    select    id  from     tb_wf_approve_step_current  where     id=?  and   approve_method  in(3,4)
 		) and   status=0
 	`
-	var counts int64
+	var counts int64 //  记录多人并审、串审的审批人数量
 	_ = w.Raw(sql, currentApproveStepId).First(&counts)
+
+	sql = `
+		select   count(*) as   counts   from  tb_wf_approve_step_current_join_users  where  fk_wf_approve_step_current_id  in(
+		    select    id  from     tb_wf_approve_step_current  where     id=?  and   approve_method  in(3,4)
+		) and   status=1
+	`
+	var counts2 int64 //  记录多人并审、串审的还没有审批的人数量
+	_ = w.Raw(sql, currentApproveStepId).First(&counts2)
 	// 如果当前步骤为 3-多人并审，4-多人串审，并且节点审批人没有全部审批结束的情况处理
-	if counts > 0 {
+	if counts > 0 && counts2 > 0 { // 表示3-多人并审，4-多人串审部分人审批结束、部分人没有结束
 		// 当前节点为多人并审、串审，并未还有其他未审核完成的人，那么撤回不能撤回到前一个节点
 		// 1.参与审批人表 - 修改为未审批  ，  status  = 0
 		sql = `
@@ -34,6 +42,7 @@ func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo stri
 		}
 		return nil
 	}
+
 	sql = `
 	select   fid  from  tb_wf_approve_step_current  where   id=?   and  status=1  and   wf_node_type  not  in ('custom-stop','custom-start')
 	`
