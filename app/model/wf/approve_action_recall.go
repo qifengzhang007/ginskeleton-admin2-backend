@@ -3,9 +3,38 @@ package wf
 import "errors"
 
 // 撤回流程
-func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo string) (err error) {
-
+func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo string, curRecallUserId int64) (err error) {
 	sql := `
+		select   count(*) as   counts   from  tb_wf_approve_step_current_join_users  where  fk_wf_approve_step_current_id  in(
+		    select    id  from     tb_wf_approve_step_current  where     id=?  and   approve_method  in(3,4)
+		) and   status=0
+	`
+	var counts int64
+	_ = w.Raw(sql, currentApproveStepId).First(&counts)
+	// 如果当前步骤为 3-多人并审，4-多人串审，并且节点审批人没有全部审批结束的情况处理
+	if counts > 0 {
+		// 当前节点为多人并审、串审，并未还有其他未审核完成的人，那么撤回不能撤回到前一个节点
+		// 1.参与审批人表 - 修改为未审批  ，  status  = 0
+		sql = `
+			UPDATE    tb_wf_approve_step_current_join_users  a  LEFT  JOIN    tb_wf_approve_step_current   b  ON  a.fk_wf_approve_step_current_id=b.id
+			SET
+			a.status=0
+			WHERE
+			a.fk_join_users_id=?
+			AND
+			b.id=?
+			`
+		if err = w.Exec(sql, curRecallUserId, currentApproveStepId).Error; err != nil {
+			return errors.New("多人串审、并审-撤回操作失败-请联系管理员排查日志")
+		}
+		//2.历史步骤表删除撤回人审批过的数据  ，当前表id  + 节点id + 审批人 数据  删除
+		sql = "delete   from    tb_wf_approve_step_history  where   fk_approve_user_id=?  and fk_wf_approve_step_current_id=?  and    find_in_set(approve_method,'3,4')"
+		if err = w.Exec(sql, curRecallUserId, currentApproveStepId).Error; err != nil {
+			return errors.New("多人串审、并审-撤回操作失败-请联系管理员排查日志")
+		}
+		return nil
+	}
+	sql = `
 	select   fid  from  tb_wf_approve_step_current  where   id=?   and  status=1  and   wf_node_type  not  in ('custom-stop','custom-start')
 	`
 	var fid int64 // 表示前一步的审批步骤id

@@ -65,17 +65,17 @@ func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 		response.Fail(ctx, consts.WfApproveActionFailCode, "开始节点 - 不允许操作", "")
 		return
 	}
+
+	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 	if int(backTo) == 0 {
 		// 退回到开始节点
-		userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 		if err := wf.CreateWfApproveActionFactory("").WfBackToStart(int(currentApproveStepId), int(userId), approveNo, approveIdeas, mentionUserIds); err != nil {
 			response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 			return
 		}
-
 	} else if int(backTo) == 1 {
 		// 撤回一步
-		if err := wf.CreateWfApproveActionFactory("").WfRecall(int(currentApproveStepId), approveNo); err != nil {
+		if err := wf.CreateWfApproveActionFactory("").WfRecall(int(currentApproveStepId), approveNo, userId); err != nil {
 			response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 			return
 		}
