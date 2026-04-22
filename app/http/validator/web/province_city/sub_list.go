@@ -1,11 +1,11 @@
 package province_city
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/http/controller/web"
+	"ginskeleton/app/http/validator/core/data_transfer"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/http/controller/web"
-	"goskeleton/app/http/validator/core/data_transfer"
-	"goskeleton/app/utils/response"
 )
 
 // 根据ID查询子级数据列表

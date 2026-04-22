@@ -1,10 +1,10 @@
 package wf_approve
 
 import (
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/controller/web/wf_ctrl"
-	"goskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
-	"goskeleton/app/utils/response"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/controller/web/wf_ctrl"
+	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
+	"ginskeleton/app/utils/response"
 
 	"github.com/gin-gonic/gin"
 )

@@ -1,14 +1,14 @@
 package curd
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/middleware/my_jwt"
+	modeAuth "ginskeleton/app/model/auth"
+	"ginskeleton/app/model/users"
+	"ginskeleton/app/utils/md5_encrypt"
 	"github.com/gin-gonic/gin"
 	"github.com/qifengzhang007/sql_res_to_tree"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/middleware/my_jwt"
-	modeAuth "goskeleton/app/model/auth"
-	"goskeleton/app/model/users"
-	"goskeleton/app/utils/md5_encrypt"
 	"strconv"
 	"strings"
 )
@@ -31,7 +31,7 @@ type userWithMenus struct {
 	Menus []modeAuth.AuthSystemMenuTree `json:"menus"`
 }
 
-//获取用户信息并处理业务逻辑
+// 获取用户信息并处理业务逻辑
 func (u *UsersCurd) FindUserInfo(userId int64) *userWithMenus {
 	var data = &userWithMenus{}
 	var user *users.UsersModel = nil

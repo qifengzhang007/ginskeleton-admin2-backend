@@ -2,7 +2,7 @@ package wf
 
 import (
 	"fmt"
-	"goskeleton/app/model"
+	"ginskeleton/app/model"
 	"strconv"
 	"time"
 )

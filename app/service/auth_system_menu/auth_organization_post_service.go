@@ -2,12 +2,12 @@ package auth_system_menu
 
 import (
 	"encoding/json"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/validator/web/auth/system_menu/data_type"
+	"ginskeleton/app/model/auth"
 	"github.com/gin-gonic/gin"
 	"github.com/qifengzhang007/sql_res_to_tree"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/validator/web/auth/system_menu/data_type"
-	"goskeleton/app/model/auth"
 	"time"
 )
 

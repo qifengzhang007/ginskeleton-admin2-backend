@@ -2,9 +2,9 @@ package login_policy
 
 import (
 	"errors"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/utils/redis_factory"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/utils/redis_factory"
 	"time"
 )
 

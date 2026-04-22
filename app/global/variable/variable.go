@@ -1,9 +1,9 @@
 package variable
 
 import (
-	"goskeleton/app/global/my_errors"
-	"goskeleton/app/utils/snow_flake/snowflake_interf"
-	"goskeleton/app/utils/yml_config/interf"
+	"ginskeleton/app/global/my_errors"
+	"ginskeleton/app/utils/snow_flake/snowflake_interf"
+	"ginskeleton/app/utils/yml_config/interf"
 	"log"
 	"os"
 	"strings"

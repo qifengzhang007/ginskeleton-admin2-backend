@@ -1,12 +1,12 @@
 package users
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/data_bind"
+	"ginskeleton/app/utils/md5_encrypt"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model"
-	"goskeleton/app/utils/data_bind"
-	"goskeleton/app/utils/md5_encrypt"
 	"strings"
 	"time"
 )

@@ -2,10 +2,10 @@ package weak_rela_service
 
 import (
 	"fmt"
-	"goskeleton/app/utils/observer_mode"
+	"ginskeleton/app/utils/observer_mode"
 )
 
-//模拟一个与主业务弱关联关系的业务，例如：发送短信
+// 模拟一个与主业务弱关联关系的业务，例如：发送短信
 type observerSMS struct {
 }
 

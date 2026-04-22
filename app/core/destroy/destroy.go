@@ -1,10 +1,10 @@
 package destroy
 
 import (
+	"ginskeleton/app/core/event_manage"
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/global/variable"
 	"go.uber.org/zap"
-	"goskeleton/app/core/event_manage"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/global/variable"
 	"os"
 	"os/signal"
 	"syscall"

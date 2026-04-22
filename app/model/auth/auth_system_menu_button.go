@@ -1,10 +1,10 @@
 package auth
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/validator/web/auth/system_menu/data_type"
+	"ginskeleton/app/model"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/validator/web/auth/system_menu/data_type"
-	"goskeleton/app/model"
 	"strconv"
 )
 
@@ -57,7 +57,7 @@ func (a *AuthSystemMenuButtonModel) List(sysMenuId int) (counts int, data []Syst
 	return
 }
 
-//新增
+// 新增
 func (a *AuthSystemMenuButtonModel) InsertData(list data_type.ButtonArray) bool {
 
 	//注意: 这里必须使用  Table 函数指定表名
@@ -140,13 +140,13 @@ func (a *AuthSystemMenuButtonModel) BatchDeleteData(ids string) bool {
 	return false
 }
 
-//新增
+// 新增
 func (a *AuthSystemMenuButtonModel) InsertMap(data map[string]interface{}) bool {
 	a.Model(a.TableName()).Create(&data)
 	return true
 }
 
-//根据菜单ID获取按钮信息
+// 根据菜单ID获取按钮信息
 func (a *AuthSystemMenuButtonModel) MenuButton(menuId int) (data []SystemMenuButtonList) {
 	sql := `
 		SELECT a.fr_auth_button_cn_en_id,a.fr_auth_system_menu_id, a.id,a.remark, a.request_url, a.request_method, a.status, b.cn_name as button_name 

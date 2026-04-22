@@ -1,20 +1,20 @@
 package register_validator
 
 import (
-	"goskeleton/app/core/container"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/http/validator/common/upload_files"
-	"goskeleton/app/http/validator/common/websocket"
-	"goskeleton/app/http/validator/web/auth/analysis"
-	"goskeleton/app/http/validator/web/auth/button"
-	"goskeleton/app/http/validator/web/auth/button_en_cn"
-	"goskeleton/app/http/validator/web/auth/org_post"
-	"goskeleton/app/http/validator/web/auth/post_members"
-	"goskeleton/app/http/validator/web/auth/system_menu"
-	"goskeleton/app/http/validator/web/province_city"
-	"goskeleton/app/http/validator/web/users"
-	"goskeleton/app/http/validator/web/wf_vali/wf_approve"
-	"goskeleton/app/http/validator/web/wf_vali/wf_design"
+	"ginskeleton/app/core/container"
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/http/validator/common/upload_files"
+	"ginskeleton/app/http/validator/common/websocket"
+	"ginskeleton/app/http/validator/web/auth/analysis"
+	"ginskeleton/app/http/validator/web/auth/button"
+	"ginskeleton/app/http/validator/web/auth/button_en_cn"
+	"ginskeleton/app/http/validator/web/auth/org_post"
+	"ginskeleton/app/http/validator/web/auth/post_members"
+	"ginskeleton/app/http/validator/web/auth/system_menu"
+	"ginskeleton/app/http/validator/web/province_city"
+	"ginskeleton/app/http/validator/web/users"
+	"ginskeleton/app/http/validator/web/wf_vali/wf_approve"
+	"ginskeleton/app/http/validator/web/wf_vali/wf_design"
 )
 
 // 各个业务模块验证器必须进行注册（初始化），程序启动时会自动加载到容器

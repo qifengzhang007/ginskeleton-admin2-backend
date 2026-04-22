@@ -1,9 +1,9 @@
 package auth
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model"
 	"strconv"
 	"strings"
 )

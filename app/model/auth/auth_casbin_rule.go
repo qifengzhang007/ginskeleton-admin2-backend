@@ -1,6 +1,6 @@
 package auth
 
-import "goskeleton/app/model"
+import "ginskeleton/app/model"
 
 //  按照年龄段统计老年人在不同的街道分布数据
 
@@ -47,7 +47,7 @@ func (c *CasbinRule) UpdateData(id int, pType, v0, v1, v2, v3, v4, v5 string) bo
 	return false
 }
 
-//删除
+// 删除
 func (c *CasbinRule) DeleteData(id int) bool {
 	if res := c.Delete(c, id); res.Error == nil {
 		return true

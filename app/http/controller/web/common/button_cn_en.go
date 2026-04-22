@@ -1,10 +1,10 @@
 package common
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/model"
-	"goskeleton/app/utils/response"
 )
 
 // 公共模块： 按钮

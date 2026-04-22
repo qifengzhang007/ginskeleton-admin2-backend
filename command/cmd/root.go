@@ -2,8 +2,8 @@ package cmd
 
 import (
 	"fmt"
+	"ginskeleton/command/cmd/demo"
 	"github.com/spf13/cobra"
-	"goskeleton/command/cmd/demo"
 	"os"
 )
 

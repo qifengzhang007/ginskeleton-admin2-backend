@@ -1,12 +1,12 @@
 package auth
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/http/validator/web/auth/system_menu/data_type"
+	modeAuth "ginskeleton/app/model/auth"
+	"ginskeleton/app/service/auth_system_menu"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/http/validator/web/auth/system_menu/data_type"
-	modeAuth "goskeleton/app/model/auth"
-	"goskeleton/app/service/auth_system_menu"
-	"goskeleton/app/utils/response"
 )
 
 type SystemMenuAssignController struct {

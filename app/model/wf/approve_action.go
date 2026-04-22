@@ -2,9 +2,9 @@ package wf
 
 import (
 	"errors"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
-	"goskeleton/app/model"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
+	"ginskeleton/app/model"
 	"strconv"
 	"strings"
 

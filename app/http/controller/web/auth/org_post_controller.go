@@ -1,11 +1,11 @@
 package auth
 
 import (
+	"ginskeleton/app/global/consts"
+	modeAuth "ginskeleton/app/model/auth"
+	"ginskeleton/app/service/auth_post_members"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	modeAuth "goskeleton/app/model/auth"
-	"goskeleton/app/service/auth_post_members"
-	"goskeleton/app/utils/response"
 )
 
 type OrganizationPostController struct {

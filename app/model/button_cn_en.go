@@ -1,8 +1,8 @@
 package model
 
 import (
-	"goskeleton/app/global/variable"
-	"goskeleton/app/utils/data_bind"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/utils/data_bind"
 	"strings"
 
 	"github.com/gin-gonic/gin"

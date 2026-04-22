@@ -1,11 +1,11 @@
 package auth
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/data_bind"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model"
-	"goskeleton/app/utils/data_bind"
 )
 
 func CreateAuthPostMembersModelFactory(sqlType string) *AuthPostMembersModel {
@@ -67,7 +67,7 @@ func (a *AuthPostMembersModel) InsertData(c *gin.Context) bool {
 	return false
 }
 
-//修改
+// 修改
 func (a *AuthPostMembersModel) UpdateData(c *gin.Context) bool {
 	var tmp AuthPostMembersModel
 	if err := data_bind.ShouldBindFormDataToModel(c, &tmp); err == nil {
@@ -83,7 +83,7 @@ func (a *AuthPostMembersModel) UpdateData(c *gin.Context) bool {
 	return false
 }
 
-//删除
+// 删除
 func (a *AuthPostMembersModel) DeleteData(id float64) bool {
 	// 只能删除除了 admin 之外的用户
 	var count int64
@@ -99,7 +99,7 @@ func (a *AuthPostMembersModel) DeleteData(id float64) bool {
 	return false
 }
 
-//修改
+// 修改
 func (a *AuthPostMembersModel) GetByUserId(user_id int64) (AuthPostMembersModel []AuthPostMembersModel) {
 	a.Where("fr_user_id = ?", user_id).Find(&AuthPostMembersModel)
 	return

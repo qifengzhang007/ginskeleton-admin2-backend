@@ -1,10 +1,10 @@
 package wf_ctrl
 
 import (
-	"goskeleton/app/global/consts"
-	"goskeleton/app/model/wf"
-	"goskeleton/app/utils/cur_userinfo"
-	"goskeleton/app/utils/response"
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/model/wf"
+	"ginskeleton/app/utils/cur_userinfo"
+	"ginskeleton/app/utils/response"
 
 	"github.com/gin-gonic/gin"
 )

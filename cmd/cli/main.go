@@ -1,8 +1,8 @@
 package main
 
 import (
-	_ "goskeleton/bootstrap"
-	"goskeleton/command/cmd"
+	_ "ginskeleton/bootstrap"
+	"ginskeleton/command/cmd"
 )
 
 // 开发非http接口类服务入口

@@ -1,8 +1,8 @@
 package wf
 
 import (
-	"goskeleton/app/model"
-	"goskeleton/app/utils/data_bind"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/data_bind"
 
 	"github.com/gin-gonic/gin"
 )

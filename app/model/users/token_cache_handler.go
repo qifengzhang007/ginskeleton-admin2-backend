@@ -1,9 +1,9 @@
 package users
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/service/users/token_cache_redis"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/service/users/token_cache_redis"
 	"time"
 )
 

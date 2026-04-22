@@ -1,10 +1,10 @@
 package auth
 
 import (
+	"ginskeleton/app/global/consts"
+	modeAuth "ginskeleton/app/model/auth"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	modeAuth "goskeleton/app/model/auth"
-	"goskeleton/app/utils/response"
 )
 
 type PostMembersController struct {
@@ -27,7 +27,7 @@ func (p *PostMembersController) List(context *gin.Context) {
 	response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
 }
 
-//2.新增
+// 2.新增
 func (p *PostMembersController) Create(context *gin.Context) {
 	if modeAuth.CreateAuthPostMembersModelFactory("").InsertData(context) {
 		response.Success(context, consts.CurdStatusOkMsg, "")
@@ -36,7 +36,7 @@ func (p *PostMembersController) Create(context *gin.Context) {
 	}
 }
 
-//修改
+// 修改
 func (p *PostMembersController) Edit(context *gin.Context) {
 	if modeAuth.CreateAuthPostMembersModelFactory("").UpdateData(context) {
 		response.Success(context, consts.CurdStatusOkMsg, "")

@@ -1,11 +1,11 @@
 package system_menu
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/http/controller/web/auth"
+	"ginskeleton/app/http/validator/core/data_transfer"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/http/controller/web/auth"
-	"goskeleton/app/http/validator/core/data_transfer"
-	"goskeleton/app/utils/response"
 )
 
 // 为组织机构（部门岗位）分配菜单、按钮权限 参数校验

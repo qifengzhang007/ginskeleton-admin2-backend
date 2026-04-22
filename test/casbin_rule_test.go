@@ -1,7 +1,7 @@
 package test
 
 import (
-	"goskeleton/app/model/auth"
+	"ginskeleton/app/model/auth"
 	"testing"
 )
 

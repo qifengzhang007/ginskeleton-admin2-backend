@@ -1,10 +1,10 @@
 package web
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/model/province_city"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/model/province_city"
-	"goskeleton/app/utils/response"
 )
 
 type ProvinceCityController struct {

@@ -2,7 +2,7 @@ package weak_rela_service
 
 import (
 	"container/list"
-	"goskeleton/app/utils/observer_mode"
+	"ginskeleton/app/utils/observer_mode"
 )
 
 var SubjectHub1 *observer_mode.Subject

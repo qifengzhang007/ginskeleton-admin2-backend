@@ -1,14 +1,14 @@
 package routers
 
 import (
-	"goskeleton/app/global/consts"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/controller/captcha"
-	"goskeleton/app/http/controller/web"
-	"goskeleton/app/http/middleware/authorization"
-	"goskeleton/app/http/middleware/cors"
-	validatorFactory "goskeleton/app/http/validator/core/factory"
-	"goskeleton/app/utils/gin_release"
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/controller/captcha"
+	"ginskeleton/app/http/controller/web"
+	"ginskeleton/app/http/middleware/authorization"
+	"ginskeleton/app/http/middleware/cors"
+	validatorFactory "ginskeleton/app/http/validator/core/factory"
+	"ginskeleton/app/utils/gin_release"
 	"net/http"
 
 	"github.com/gin-contrib/pprof"

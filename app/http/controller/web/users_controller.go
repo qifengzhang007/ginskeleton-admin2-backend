@@ -2,15 +2,15 @@ package web
 
 import (
 	"fmt"
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model/users"
+	"ginskeleton/app/service/users/curd"
+	"ginskeleton/app/service/users/login_policy"
+	userstoken "ginskeleton/app/service/users/token"
+	"ginskeleton/app/utils/cur_userinfo"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model/users"
-	"goskeleton/app/service/users/curd"
-	"goskeleton/app/service/users/login_policy"
-	userstoken "goskeleton/app/service/users/token"
-	"goskeleton/app/utils/cur_userinfo"
-	"goskeleton/app/utils/response"
 	"time"
 )
 

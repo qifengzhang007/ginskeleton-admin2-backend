@@ -2,7 +2,7 @@ package wf
 
 import (
 	"errors"
-	"goskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
+	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"strconv"
 )
 

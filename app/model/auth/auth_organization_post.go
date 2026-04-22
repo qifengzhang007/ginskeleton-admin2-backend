@@ -1,11 +1,11 @@
 package auth
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/data_bind"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model"
-	"goskeleton/app/utils/data_bind"
 )
 
 func CreateAuthOrganizationFactory(sqlType string) *AuthOrganizationPostModel {
@@ -82,7 +82,7 @@ func (a *AuthOrganizationPostModel) GetByFid(fid int) (data []AuthOrganizationPo
 	return
 }
 
-//根据ID查询单挑数据
+// 根据ID查询单挑数据
 func (a *AuthOrganizationPostModel) GetById(id int, data *AuthOrganizationPostModel) (err error) {
 	err = a.Model(a).Where("id = ?", id).Find(data).Error
 	return

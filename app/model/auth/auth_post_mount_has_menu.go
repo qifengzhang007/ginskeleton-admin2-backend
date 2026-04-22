@@ -1,6 +1,6 @@
 package auth
 
-import "goskeleton/app/model"
+import "ginskeleton/app/model"
 
 func CreateAuthPostMountHasMenuModelFactory(sqlType string) *AuthPostMountHasMenuModel {
 	return &AuthPostMountHasMenuModel{BaseModel: model.BaseModel{DB: model.UseDbConn(sqlType)}}

@@ -2,13 +2,13 @@ package token
 
 import (
 	"errors"
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/global/my_errors"
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/http/middleware/my_jwt"
+	"ginskeleton/app/model/users"
+	"ginskeleton/app/service/users/token_cache_redis"
 	"github.com/dgrijalva/jwt-go"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/global/my_errors"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/http/middleware/my_jwt"
-	"goskeleton/app/model/users"
-	"goskeleton/app/service/users/token_cache_redis"
 	"time"
 )
 
@@ -23,7 +23,7 @@ type userToken struct {
 	userJwt *my_jwt.JwtSign
 }
 
-//GenerateToken 生成token
+// GenerateToken 生成token
 func (u *userToken) GenerateToken(userid int64, username string, phone string, expireAt int64) (tokens string, err error) {
 
 	// 根据实际业务自定义token需要包含的参数，生成token，注意：用户密码请勿包含在token
@@ -51,7 +51,7 @@ func (u *userToken) RecordLoginToken(userToken, clientIp string) bool {
 	}
 }
 
-//TokenIsMeetRefreshCondition 检查token是否满足刷新条件
+// TokenIsMeetRefreshCondition 检查token是否满足刷新条件
 func (u *userToken) TokenIsMeetRefreshCondition(token string) bool {
 	// token基本信息是否有效：1.过期时间在允许的过期范围内;2.基本格式正确
 	customClaims, code := u.isNotExpired(token, variable.ConfigYml.GetInt64("Token.JwtTokenRefreshAllowSec"))

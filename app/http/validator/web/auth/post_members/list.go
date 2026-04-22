@@ -1,12 +1,12 @@
 package post_members
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/http/controller/web/auth"
+	"ginskeleton/app/http/validator/core/data_transfer"
+	"ginskeleton/app/http/validator/web/auth/common_data_type"
+	"ginskeleton/app/utils/response"
 	"github.com/gin-gonic/gin"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/http/controller/web/auth"
-	"goskeleton/app/http/validator/core/data_transfer"
-	"goskeleton/app/http/validator/web/auth/common_data_type"
-	"goskeleton/app/utils/response"
 )
 
 type PostMembersList struct {

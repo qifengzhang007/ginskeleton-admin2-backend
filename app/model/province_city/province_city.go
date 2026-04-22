@@ -1,11 +1,11 @@
 package province_city
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/data_bind"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model"
-	"goskeleton/app/utils/data_bind"
 )
 
 func CreateProvinceCityFactory(sqlType string) *ProvinceCityModel {
@@ -32,7 +32,7 @@ func (p *ProvinceCityModel) GetCount(fid int, name string) (count int64) {
 	return
 }
 
-//查询
+// 查询
 func (p *ProvinceCityModel) List(name string, fid, limitStart, limit int) (counts int64, list []ProvinceCityModel) {
 	if counts = p.GetCount(fid, name); counts > 0 {
 		sql := `

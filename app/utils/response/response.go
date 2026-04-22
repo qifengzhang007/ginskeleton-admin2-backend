@@ -1,11 +1,11 @@
 package response
 
 import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/global/my_errors"
+	"ginskeleton/app/utils/validator_translation"
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
-	"goskeleton/app/global/consts"
-	"goskeleton/app/global/my_errors"
-	"goskeleton/app/utils/validator_translation"
 	"net/http"
 	"strings"
 )
@@ -46,21 +46,21 @@ func ErrorTokenBaseInfo(c *gin.Context) {
 	c.Abort()
 }
 
-//token 权限校验失败
+// token 权限校验失败
 func ErrorTokenAuthFail(c *gin.Context) {
 	ReturnJson(c, http.StatusUnauthorized, http.StatusUnauthorized, my_errors.ErrorsNoAuthorization, "")
 	//终止可能已经被加载的其他回调函数的执行
 	c.Abort()
 }
 
-//token 不符合刷新条件
+// token 不符合刷新条件
 func ErrorTokenRefreshFail(c *gin.Context) {
 	ReturnJson(c, http.StatusUnauthorized, http.StatusBadRequest, my_errors.ErrorsRefreshTokenFail, "")
 	//终止可能已经被加载的其他回调函数的执行
 	c.Abort()
 }
 
-//token 参数校验错误
+// token 参数校验错误
 func TokenErrorParam(c *gin.Context, wrongParam interface{}) {
 	ReturnJson(c, http.StatusUnauthorized, consts.ValidatorParamsCheckFailCode, consts.ValidatorParamsCheckFailMsg, wrongParam)
 	c.Abort()
@@ -72,7 +72,7 @@ func ErrorCasbinAuthFail(c *gin.Context, msg interface{}) {
 	c.Abort()
 }
 
-//参数校验错误
+// 参数校验错误
 func ErrorParam(c *gin.Context, wrongParam interface{}) {
 	ReturnJson(c, http.StatusBadRequest, consts.ValidatorParamsCheckFailCode, consts.ValidatorParamsCheckFailMsg, wrongParam)
 	c.Abort()

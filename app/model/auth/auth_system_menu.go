@@ -1,12 +1,12 @@
 package auth
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model"
+	"ginskeleton/app/utils/data_bind"
 	"github.com/gin-gonic/gin"
 	"github.com/qifengzhang007/sql_res_to_tree"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model"
-	"goskeleton/app/utils/data_bind"
 )
 
 func CreateAuthSystemMenuFactory(sqlType string) *AuthSystemMenuModel {

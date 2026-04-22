@@ -1,10 +1,10 @@
 package auth_post_members
 
 import (
+	"ginskeleton/app/global/variable"
+	"ginskeleton/app/model/auth"
 	"github.com/qifengzhang007/sql_res_to_tree"
 	"go.uber.org/zap"
-	"goskeleton/app/global/variable"
-	"goskeleton/app/model/auth"
 )
 
 type AuthPostMembersService struct {
