@@ -192,7 +192,7 @@ func TestRabbitMqRoutingConsumer(t *testing.T) {
 	}
 
 	consumer.OnConnectionError(func(err *amqp.Error) {
-		t.Errorf(my_errors.ErrorsRabbitMqReconnectFail + "， %s\n" + err.Error())
+		t.Errorf("%s，%s\n", my_errors.ErrorsRabbitMqReconnectFail, err.Error())
 	})
 	// 通过route_key 匹配指定队列的消息来处理
 	consumer.Received("key_even", func(receivedData string) {
@@ -245,7 +245,7 @@ func TestRabbitMqTopicsConsumer(t *testing.T) {
 	}
 
 	consumer.OnConnectionError(func(err *amqp.Error) {
-		t.Errorf(my_errors.ErrorsRabbitMqReconnectFail + "， %s\n" + err.Error())
+		t.Errorf("%s，%s\n", my_errors.ErrorsRabbitMqReconnectFail, err.Error())
 	})
 	// 通过route_key 模糊匹配队列路由键的消息来处理
 	consumer.Received("#.odd", func(receivedData string) {
