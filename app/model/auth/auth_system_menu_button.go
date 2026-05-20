@@ -4,8 +4,9 @@ import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/auth/system_menu/data_type"
 	"ginskeleton/app/model"
-	"go.uber.org/zap"
 	"strconv"
+
+	"go.uber.org/zap"
 )
 
 func CreateAuthSystemMenuButtonFactory(sqlType string) *AuthSystemMenuButtonModel {
@@ -218,9 +219,9 @@ func (a *AuthSystemMenuButtonModel) UpdateHook(menuId int64) {
 }
 
 // 判断按钮是否系统菜单引用
-func (a *AuthSystemMenuButtonModel) GetByButtonId(butonId int) bool {
+func (a *AuthSystemMenuButtonModel) GetByButtonId(butonIds string) bool {
 	data := []AuthSystemMenuButtonModel{}
-	a.Where("fr_auth_button_cn_en_id = ?", butonId).Find(&data)
+	a.Where("fr_auth_button_cn_en_id IN(?)", butonIds).Find(&data)
 	if len(data) != 0 {
 		return false
 	}

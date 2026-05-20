@@ -5,6 +5,7 @@ import (
 	"ginskeleton/app/model"
 	"ginskeleton/app/model/auth"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -49,12 +50,12 @@ func (s *Button) Edit(context *gin.Context) {
 
 // 6.删除记录
 func (u *Button) Destroy(context *gin.Context) {
-	buttonId := context.GetFloat64(consts.ValidatorPrefix + "id")
+	buttonIds := context.GetString(consts.ValidatorPrefix + "ids")
 	//判断按钮是否被系统菜单引用,如果有,则禁止删除
-	if !auth.CreateAuthSystemMenuButtonFactory("").GetByButtonId(int(buttonId)) {
+	if !auth.CreateAuthSystemMenuButtonFactory("").GetByButtonId(buttonIds) {
 		response.Fail(context, consts.CurdDeleteFailCode, "该按钮已被菜单引用,无法删除", "")
 	} else {
-		if model.CreateButtonCnEnFactory("").DeleteData(int(buttonId)) {
+		if model.CreateButtonCnEnFactory("").DeleteData(buttonIds) {
 			response.Success(context, consts.CurdStatusOkMsg, "")
 		} else {
 			response.Fail(context, consts.CurdDeleteFailCode, consts.CurdDeleteFailMsg, "")

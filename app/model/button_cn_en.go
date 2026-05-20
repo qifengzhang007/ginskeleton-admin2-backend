@@ -111,8 +111,8 @@ func (b *ButtonCnEnModel) UpdateData(c *gin.Context) bool {
 }
 
 // 删除
-func (b *ButtonCnEnModel) DeleteData(id int) bool {
-	if b.Delete(b, id).Error == nil {
+func (b *ButtonCnEnModel) DeleteData(ids string) bool {
+	if b.Where("FIND_IN_SET(id,?)", ids).Delete(b).Error == nil {
 		return true
 	}
 	return false

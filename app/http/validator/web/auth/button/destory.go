@@ -5,11 +5,12 @@ import (
 	"ginskeleton/app/http/controller/web/auth"
 	"ginskeleton/app/http/validator/core/data_transfer"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
 type ButtonDestroy struct {
-	Id
+	Ids
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明
