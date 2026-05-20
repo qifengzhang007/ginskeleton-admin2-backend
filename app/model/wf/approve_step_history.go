@@ -2,10 +2,11 @@ package wf
 
 import (
 	"ginskeleton/app/model"
-	"ginskeleton/app/utils/data_bind"
-
-	"github.com/gin-gonic/gin"
 )
+
+func CreateWfApproveStepHisFactory(sqlType string) *WfApproveStepHisModel {
+	return &WfApproveStepHisModel{BaseModel: model.BaseModel{DB: model.UseDbConn(sqlType)}}
+}
 
 type WfApproveStepHisModel struct {
 	model.BaseModel
@@ -23,28 +24,9 @@ func (w *WfApproveStepHisModel) TableName() string {
 	return "tb_wf_approve_step_history"
 }
 
-// 查询历史审批步骤明细 - 所有数据
-func (w *WfApproveStepHisModel) List(wfApproveNo string) (list []WfApproveStepHisModel) {
-	w.Where("wf_approve_no=?", wfApproveNo).Find(&list)
-	return
-}
-
-func (w *WfApproveStepHisModel) InsertData(ctx *gin.Context) bool {
-	var tmpM WfApproveStepHisModel
-	if err := data_bind.ShouldBindFormDataToModel(ctx, &tmpM); err == nil {
-		if w.Create(&tmpM).Error == nil {
-			return true
-		}
-	}
-	return false
-}
-
-func (w *WfApproveStepHisModel) UpdateData(ctx *gin.Context) bool {
-	var tmpM WfApproveStepHisModel
-	if err := data_bind.ShouldBindFormDataToModel(ctx, &tmpM); err == nil {
-		if w.Omit("CreatedAt").Save(&tmpM).Error == nil {
-			return true
-		}
-	}
-	return false
+func (w *WfApproveStepHisModel) WfFinishNotice(wfApproveNo, wfNodeId, mention_user_ids string, wfApproveStepCurrentId int64) bool {
+	sql := `
+	update  tb_wf_approve_step_history set mention_user_ids=concat(mention_user_ids,',',? ) where   wf_approve_no=?  and     fk_wf_approve_step_current_id=?  and  wf_node_id=?
+	`
+	return w.Exec(sql, mention_user_ids, wfApproveNo, wfApproveStepCurrentId, wfNodeId).Error == nil
 }

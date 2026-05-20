@@ -219,6 +219,16 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.POST("recall_backtostart", validatorFactory.Create(consts.ValidatorPrefix+"WfRecall"))
 				// 提交时支持 加签（前置）
 				wfApprove.POST("cur_step_add_approve_user", validatorFactory.Create(consts.ValidatorPrefix+"AdditionApproveUsers"))
+				// 工作流完成 - 抄送流程
+				wfApprove.POST("wf_finish_notify", validatorFactory.Create(consts.ValidatorPrefix+"WfFiinishNotice"))
+				// 中止流程
+				wfApprove.POST("wf_abort", validatorFactory.Create(consts.ValidatorPrefix+"WfWfAbort"))
+			}
+			// 工作流管理
+			wfManage := backend.Group("wf_manage")
+			{
+				wfManage.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfManageList"))
+				wfManage.GET("my_wait_list", validatorFactory.Create(consts.ValidatorPrefix+"WfMyWaitList"))
 			}
 
 		}

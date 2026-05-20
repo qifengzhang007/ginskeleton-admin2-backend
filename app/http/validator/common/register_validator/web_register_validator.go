@@ -15,6 +15,7 @@ import (
 	"ginskeleton/app/http/validator/web/users"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_design"
+	"ginskeleton/app/http/validator/web/wf_vali/wf_manage"
 )
 
 // 各个业务模块验证器必须进行注册（初始化），程序启动时会自动加载到容器
@@ -187,6 +188,17 @@ func WebRegisterValidator() {
 		containers.Set(key, wf_approve.WfRecall{})
 		key = consts.ValidatorPrefix + "AdditionApproveUsers"
 		containers.Set(key, wf_approve.AdditionApproveUsers{})
+
+		key = consts.ValidatorPrefix + "WfFiinishNotice"
+		containers.Set(key, wf_approve.WfFinishNotice{})
+		key = consts.ValidatorPrefix + "WfWfAbort"
+		containers.Set(key, wf_approve.WfAbort{})
+
+		//
+		key = consts.ValidatorPrefix + "WfManageList"
+		containers.Set(key, wf_manage.List{})
+		key = consts.ValidatorPrefix + "WfMyWaitList"
+		containers.Set(key, wf_manage.MyWaitList{})
 
 	}
 

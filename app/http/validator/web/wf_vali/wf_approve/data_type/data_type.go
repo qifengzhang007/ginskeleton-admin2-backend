@@ -6,7 +6,7 @@ type ApproveActionParams struct {
 	ApproveAction struct {
 		FormIdUuid             string `binding:"required" json:"form_id_uuid"`         // 业务表单的id或者uuid(唯一值)
 		WfCommitUserId         int    `binding:"required"  json:"wf_commit_user_id"`   // 提交用户
-		WfCommitUserInfo       string `binding:"required"  json:"wf_commit_user_info"` // 提交用户信息
+		WfCommitUserInfo       string `binding:"required"  json:"wf_commit_user_info"` // 提交用户
 		WfNo                   string `binding:"required"  json:"wf_no"`               // 工作流设计时指定的编码
 		WfName                 string `binding:"required"  json:"wf_name"`
 		WfVersion              string `binding:"required"  json:"wf_version"`
@@ -22,7 +22,7 @@ type ApproveActionParams struct {
 		WfAction               string `binding:"required" json:"wf_action"`
 		ApproveIdeas           string `binding:"required" json:"approve_ideas"`
 		AdditionUserIds        string `form:"addition_user_ids" json:"addition_user_ids"` // 流程提交 + 加签(后置) 追加的审批人
-		MentionUserIds         string `json:"mention_user_ids"`                           // 知会/通知 人员列表
+		MentionUserIds         string `json:"mention_user_ids"`                           // 抄送+知会 用户id列表，放在倩倩步骤处理，避免并审节点时，第一个人提交无法抄送+知会其他审批人
 	} `json:"approve_action"`
 	// 后台需要执行的sql表达式
 	SqlExpr []struct {
@@ -71,12 +71,31 @@ type ApproveActionParams struct {
 	} `json:"node_line_change_params"`
 }
 
-// 保存工作流
+// 保存工作流 - 旧版本备份
+//type WfSaveCurrentStep struct {
+//	WfApproveNo  string `form:"wf_approve_no" json:"wf_approve_no"`
+//	ApproveIdeas string `binding:"required"  form:"wf_approve_ideas" json:"wf_approve_ideas"`
+//	WfCurNodeId  string `binding:"required"  form:"wf_node_id" json:"wf_node_id"`
+//	PageCode     string `binding:"required"  form:"page_code" json:"page_code"`
+//}
+
 type WfSaveCurrentStep struct {
-	WfApproveNo  string `form:"wf_approve_no" json:"wf_approve_no"`
-	ApproveIdeas string `binding:"required"  form:"wf_approve_ideas" json:"wf_approve_ideas"`
-	WfCurNodeId  string `binding:"required"  form:"wf_node_id" json:"wf_node_id"`
-	PageCode     string `binding:"required"  form:"page_code" json:"page_code"`
+	WfAction         string `binding:"required,contains=wfSave" form:"wf_action" json:"wf_action"`
+	WfApproveTitle   string `binding:"required" form:"wf_approve_title"   json:"wf_approve_title"`
+	WfCommitUserInfo string `binding:"required"  form:"wf_commit_user_info"  json:"wf_commit_user_info"`
+	WfApproveNo      string `form:"wf_approve_no"  json:"wf_approve_no"`
+	WfVersion        string `binding:"required"  form:"wf_version" json:"wf_version"`
+	FormIdUuid       string `binding:"required"  form:"form_id_uuid" json:"form_id_uuid"`
+	WfNodeType       string `binding:"required"  form:"wf_node_type"  json:"wf_node_type"`
+	WfNodeId         string `binding:"required"  form:"wf_node_id" json:"wf_node_id"`
+	WfNodeTitle      string `binding:"required"   form:"wf_node_title" json:"wf_node_title"`
+	ApproveMethod    int    `binding:"required"   form:"approve_method"  json:"approve_method"`
+	WfCommitUserId   int    `binding:"required"   form:"wf_commit_user_id"  json:"wf_commit_user_id"`
+	MentionUserIds   string `form:"mention_user_ids"   json:"mention_user_ids"`
+	WfApproveIdeas   string `form:"wf_approve_ideas" json:"wf_approve_ideas"`
+	WfNo             string `binding:"required" form:"wf_no"  json:"wf_no"`
+	WfName           string `binding:"required"  form:"wf_name"  json:"wf_name"`
+	PageCode         string `binding:"required" form:"page_code"  json:"page_code"`
 }
 
 // 撤回一步
@@ -95,4 +114,11 @@ type AdditionApproveUser struct {
 	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
 	AdditionUserIds        string `form:"addition_user_ids" json:"addition_user_ids"`
 	ApproveIdeas           string `form:"wf_approve_ideas" json:"wf_approve_ideas"`
+}
+
+type WfNotify struct {
+	WfApproveNo            string  `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
+	WfApproveStepCurrentId float64 `binding:"required" form:"wf_approve_step_current_id" json:"wf_approve_step_current_id"`
+	WfNodeId               string  `binding:"required" form:"wf_node_id" json:"wf_node_id"`
+	MentionUserIds         string  `binding:"required" form:"mention_user_ids" json:"mention_user_ids"`
 }

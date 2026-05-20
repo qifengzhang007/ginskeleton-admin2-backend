@@ -75,6 +75,21 @@ func (w *WfDesignInfoModel) InsertData(ctx *gin.Context) bool {
 	return false
 }
 
+// 复制一条记录
+func (w *WfDesignInfoModel) CopyData(id int) bool {
+	sql := `
+	INSERT   INTO  tb_wf_design_info(wf_no,wf_name,wf_version,page_name,page_code,STATUS,remark,fk_add_user_id,wf_graph,wf_node_set)	
+	SELECT  
+	a.wf_no,CONCAT(a.wf_name,'-复制') AS wf_name ,CONCAT(a.wf_version,'-复制')  AS   wf_version, a.page_name,	a.page_code,0  AS   STATUS,'复制数据请及时修改流程名称与版本号'  AS    remark,
+	a.fk_add_user_id,a.wf_graph,a.wf_node_set
+	FROM   tb_wf_design_info a  WHERE  a.id=?
+	`
+	if w.Exec(sql, id).Error != nil {
+		return false
+	}
+	return true
+}
+
 // 更新
 func (w *WfDesignInfoModel) UpdateData(ctx *gin.Context, isUpdateExecutingWfTpl int) bool {
 	var tmpM WfDesignInfoModel

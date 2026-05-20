@@ -1,6 +1,24 @@
 package wf
 
-//var mux sync.Mutex
+// 流程保存-数据类型
+type WfSaveCurrentStep struct {
+	WfAction         string `form:"wf_action" json:"wf_action"`
+	WfApproveTitle   string `form:"wf_approve_title" json:"wf_approve_title"`
+	WfCommitUserInfo string `form:"wf_commit_user_info" json:"wf_commit_user_info"`
+	WfApproveNo      string `form:"wf_approve_no" json:"wf_approve_no"`
+	WfVersion        string `form:"wf_version" json:"wf_version"`
+	FormIdUuid       string `form:"form_id_uuid" json:"form_id_uuid"`
+	WfNodeType       string `form:"wf_node_type" json:"wf_node_type"`
+	WfNodeId         string `form:"wf_node_id" json:"wf_node_id"`
+	WfNodeTitle      string `form:"wf_node_title" json:"wf_node_title"`
+	ApproveMethod    int    `form:"approve_method" json:"approve_method"`
+	WfCommitUserId   int    `form:"wf_commit_user_id" json:"wf_commit_user_id"`
+	MentionUserIds   string `form:"mention_user_ids" json:"mention_user_ids"`
+	WfApproveIdeas   string `form:"wf_approve_ideas" json:"wf_approve_ideas"`
+	WfNo             string `form:"wf_no" json:"wf_no"`
+	WfName           string `form:"wf_name" json:"wf_name"`
+	PageCode         string `form:"page_code" json:"page_code"`
+}
 
 type WfDesignInfoList struct {
 	Id            int64  `json:"id"`
@@ -19,6 +37,7 @@ type WfDesignInfoList struct {
 
 type WfStepItem struct {
 	WfApproveStepCurrentId    int64  `json:"wf_approve_step_current_id"` // 当前审批表的id
+	FormIdUuid                string `json:"form_id_uuid"`
 	WfApproveNo               string `json:"wf_approve_no"`
 	WfNodeType                string `json:"wf_node_type"`
 	WfCurNodeId               string `json:"wf_cur_node_id"`
@@ -28,6 +47,7 @@ type WfStepItem struct {
 	ApproveIdeas              string `json:"approve_ideas"`
 	ApproveFinalUsers         string `json:"approve_final_users"`
 	ApproveFinalUsersRealName string `json:"approve_final_users_real_name"`
+	WfStatus                  int    `json:"wf_status"`
 	WfDesignInfoModel
 }
 
@@ -53,6 +73,7 @@ type historyApproveStep struct {
 	StartDatetime     string `json:"start_datetime"`
 	CreatedAt         string `json:"created_at"`
 	MentionUsers      string `json:"mention_users"`
+	WfStatus          int    `json:"wf_status"`
 }
 
 // 查询当前审批步骤信息

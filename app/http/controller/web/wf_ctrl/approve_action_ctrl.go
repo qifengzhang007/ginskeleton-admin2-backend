@@ -36,12 +36,7 @@ func (w *WfApproveActionCtrl) HandlerAction(ctx *gin.Context) {
 
 // 保存当前审批步骤信息
 func (w *WfApproveActionCtrl) SaveCurStep(ctx *gin.Context) {
-	var approveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
-	var wfCurNodeId = ctx.GetString(consts.ValidatorPrefix + "wf_node_id")
-	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "wf_approve_ideas")
-	var pageCode = ctx.GetString(consts.ValidatorPrefix + "page_code")
-
-	if err := wf.CreateWfApproveActionFactory("").WfSaveCurrentStep(approveNo, pageCode, wfCurNodeId, approveIdeas); err != nil {
+	if err := wf.CreateWfApproveActionFactory("").WfSaveCurrentStepV2(ctx); err != nil {
 		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 	} else {
 		response.Success(ctx, consts.CurdStatusOkMsg, nil)
@@ -94,4 +89,34 @@ func (w WfApproveActionCtrl) AdditionApproveUsers(ctx *gin.Context) {
 		return
 	}
 	response.Success(ctx, consts.CurdStatusOkMsg, nil)
+}
+
+// 工作流完成后 - 抄送给其他人
+func (w *WfApproveActionCtrl) WfFiinishNotice(ctx *gin.Context) {
+	var wfApproveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
+	var wfApproveStepCurrentId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
+	var wfNodeId = ctx.GetString(consts.ValidatorPrefix + "wf_node_id")
+	var mentionUserIds = ctx.GetString(consts.ValidatorPrefix + "mention_user_ids")
+
+	M := wf.CreateWfApproveStepHisFactory("")
+
+	if M.WfFinishNotice(wfApproveNo, wfNodeId, mentionUserIds, int64(wfApproveStepCurrentId)) {
+		response.Success(ctx, consts.CurdStatusOkMsg, nil)
+		return
+	}
+	response.Fail(ctx, consts.WfApproveActionFailCode, "抄送失败，请联系管理员.", "")
+
+}
+
+// 中止流程
+func (w *WfApproveActionCtrl) WfAbort(ctx *gin.Context) {
+	var wfApproveCurStepId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_cur_step_id")
+	var formIdUuid = ctx.GetString(consts.ValidatorPrefix + "form_id_uuid")
+	var pageCode = ctx.GetString(consts.ValidatorPrefix + "page_code")
+	M := wf.CreateWfApproveActionFactory("")
+	if err := M.AbortApprove(int(wfApproveCurStepId), formIdUuid, pageCode); err != nil {
+		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
+		return
+	}
+	response.Success(ctx, "流程终止成功", nil)
 }

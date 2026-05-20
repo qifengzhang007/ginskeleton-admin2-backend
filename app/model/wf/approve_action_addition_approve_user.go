@@ -18,12 +18,12 @@ func (w *WfApproveActionModel) AdditionApproveUsers(wfApproveStepCurrentId, curA
 	w.Raw(sql, wfApproveStepCurrentId, curApproveUserId).First(&curUserPriority)
 	// 插入加签人员
 	sql = `
-		insert   into tb_wf_approve_step_current_join_users(fk_wf_approve_step_current_id,fk_join_users_id,wf_priority)
-		SELECT  ?, a.id,?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
+		insert   into tb_wf_approve_step_current_join_users(type,fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,add_signature_users_id)
+		SELECT 2, ?, a.id,?,?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
 		select 1  from   tb_wf_approve_step_current_join_users   b  where   a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
 		)
 		`
-	if w.Exec(sql, wfApproveStepCurrentId, curUserPriority+1, additionUserIds, wfApproveStepCurrentId).Error != nil {
+	if w.Exec(sql, wfApproveStepCurrentId, curUserPriority+1, curApproveUserId, additionUserIds, wfApproveStepCurrentId).Error != nil {
 		return errors.New("新增 加签(前置) 人员时出错, 请联系管理员检查后台日志")
 	}
 	// 更新加签人员的优先级(可能部分用户已经存在，所以需要二次更新)
@@ -45,7 +45,7 @@ func (w *WfApproveActionModel) AdditionApproveUsers(wfApproveStepCurrentId, curA
 
 	// 更新当前步骤最终的审批人员 + 审核方式(多人串申)
 	sql = `
-		update  tb_wf_approve_step_current  set  approve_method=4 ,approve_final_users =?,  remark ='存在加签(前置),系统强制修改为 多人串申', updated_at=now()  where  id=?
+		update  tb_wf_approve_step_current  set  approve_method_pre=approve_method,approve_method=4 ,approve_final_users =?,  remark ='存在加签(前置),系统强制修改为 多人串申', updated_at=now()  where  id=?
 		`
 	if w.Exec(sql, tmpApproveFinalUsers, wfApproveStepCurrentId).Error != nil {
 		return errors.New("加签后 更新当前步骤表信息时出错, 请联系管理员检查后台日志")
@@ -73,7 +73,7 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 	// 2.给当前步骤的审批人追加加签人员
 	params.ApproveAction.ApproveMethod = 4
 
-	sql := `update   tb_wf_approve_step_current a   set  a.approve_method=4 ,remark='存在加签(后置),系统强制修改为 多人串申' where    a.id=?`
+	sql := `update   tb_wf_approve_step_current a   set a.approve_method_pre=a.approve_method ,a.approve_method=4 ,remark='存在加签(后置),系统强制修改为 多人串申' where    a.id=?`
 	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId)
 
 	var curUserPriority int64
@@ -84,12 +84,14 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 
 	// 插入加签人员
 	sql = `
-		insert   into tb_wf_approve_step_current_join_users(fk_wf_approve_step_current_id,fk_join_users_id,wf_priority)
-		SELECT  ?, a.id,?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
+		insert   into tb_wf_approve_step_current_join_users(type,fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,add_signature_users_id)
+		SELECT 2, ?, a.id,?,?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
 		select 1  from   tb_wf_approve_step_current_join_users   b  where   a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
 		)
 		`
-	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, curUserPriority-1, params.ApproveAction.AdditionUserIds+","+strconv.FormatInt(approveUserId, 10), params.ApproveAction.WfApproveStepCurrentId)
+	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, curUserPriority-1,
+		approveUserId, params.ApproveAction.AdditionUserIds+","+strconv.FormatInt(approveUserId, 10),
+		params.ApproveAction.WfApproveStepCurrentId)
 
 	// 更新加签人员的优先级(可能部分用户已经存在，所以需要二次更新)
 	sql = `

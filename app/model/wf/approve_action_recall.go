@@ -3,113 +3,137 @@ package wf
 import "errors"
 
 // 撤回流程
+// @currentApproveStepId 流程当前表的id
+// @approveNo 流程编号
+// @nodeApproveMethod 当前节点的审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+// @curRecallUserId 当前操作人id
 func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo string, curRecallUserId int64) (err error) {
+	var curApproveMethod int //记录当前步骤的审批方式
 	sql := `
-		select   count(*) as   counts   from  tb_wf_approve_step_current_join_users  where  fk_wf_approve_step_current_id  in(
-		    select    id  from     tb_wf_approve_step_current  where     id=?  and   approve_method  in(3,4)
-		) and   status=0
+	SELECT   a.approve_method  FROM   tb_wf_approve_step_current  a WHERE   a.id=?
 	`
-	var counts int64 //  记录多人并审、串审的审批人数量
-	_ = w.Raw(sql, currentApproveStepId).First(&counts)
+	_ = w.Raw(sql, currentApproveStepId).First(&curApproveMethod)
 
+	// 当前审批步骤在历史表的存在性
 	sql = `
-		select   count(*) as   counts   from  tb_wf_approve_step_current_join_users  where  fk_wf_approve_step_current_id  in(
-		    select    id  from     tb_wf_approve_step_current  where     id=?  and   approve_method  in(3,4)
-		) and   status=1
+	SELECT  COUNT(*) AS counts  FROM   tb_wf_approve_step_history a WHERE  a.fk_wf_approve_step_current_id=?  AND  a.wf_approve_no=?  AND  a.fk_approve_user_id=?
 	`
-	var counts2 int64 //  记录多人并审、串审的还没有审批的人数量
-	_ = w.Raw(sql, currentApproveStepId).First(&counts2)
-	// 如果当前步骤为 3-多人并审，4-多人串审，并且节点审批人没有全部审批结束的情况处理
-	if counts > 0 && counts2 > 0 { // 表示3-多人并审，4-多人串审部分人审批结束、部分人没有结束
-		// 当前节点为多人并审、串审，并未还有其他未审核完成的人，那么撤回不能撤回到前一个节点
-		// 1.参与审批人表 - 修改为未审批  ，  status  = 0
+	var counts int64
+	_ = w.Raw(sql, currentApproveStepId, approveNo, curRecallUserId).First(&counts)
+
+	// 如果当前步骤为 3-多人并审，4-多人串审，并且并审、串申的人员已经开始审批，那么只能在当前节点操作
+	if (curApproveMethod == 3 || curApproveMethod == 4) && counts > 0 {
+		//删除历史步骤
 		sql = `
-			UPDATE    tb_wf_approve_step_current_join_users  a  LEFT  JOIN    tb_wf_approve_step_current   b  ON  a.fk_wf_approve_step_current_id=b.id
-			SET
-			a.status=0
-			WHERE
-			a.fk_join_users_id=?
-			AND
-			b.id=?
+		DELETE FROM  tb_wf_approve_step_history  WHERE  fk_wf_approve_step_current_id=?  and  wf_approve_no=? and fk_approve_user_id=? and    find_in_set(approve_method,'3,4')
+		`
+		if err = w.Exec(sql, currentApproveStepId, approveNo, curRecallUserId).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		// 如果存在加签(前置、后置) - 那么撤回后，前置加签人必须删除
+		// 因为一个人在一个节点只有一次审批机会，因此撤回时，加签不管是前、后，都删除即可，撤回人重新设置为待审核人即可
+		sql = `
+		DELETE   FROM  tb_wf_approve_step_current_join_users  WHERE   fk_wf_approve_step_current_id=?  AND  add_signature_users_id=?
+		`
+		if err = w.Exec(sql, currentApproveStepId, curRecallUserId).Error; err != nil {
+			return errors.New("多人串审、并审-撤回操作失败-请联系管理员排查日志")
+		}
+		// 将当前人的审核状态修改为未审核状态
+		sql = `
+			UPDATE    tb_wf_approve_step_current_join_users  a   SET a.status=0 WHERE a.fk_join_users_id=? AND a.fk_wf_approve_step_current_id=?
 			`
 		if err = w.Exec(sql, curRecallUserId, currentApproveStepId).Error; err != nil {
 			return errors.New("多人串审、并审-撤回操作失败-请联系管理员排查日志")
 		}
-		//2.历史步骤表删除撤回人审批过的数据  ，当前表id  + 节点id + 审批人 数据  删除
-		sql = "delete   from    tb_wf_approve_step_history  where   fk_approve_user_id=?  and fk_wf_approve_step_current_id=?  and    find_in_set(approve_method,'3,4')"
-		if err = w.Exec(sql, curRecallUserId, currentApproveStepId).Error; err != nil {
+		// 修改当前步骤的审批人信息
+		var waitApproveUsers string
+		sql = `
+		SELECT GROUP_CONCAT(a.fk_join_users_id    ORDER   BY  a.wf_priority  DESC,a.id  ASC   )  FROM  tb_wf_approve_step_current_join_users  a  WHERE   a.fk_wf_approve_step_current_id=?  AND a.status=0 
+		`
+		w.Raw(sql, currentApproveStepId).First(&waitApproveUsers)
+		// 修改当前步骤的聚合审批人信息
+		sql = `
+		UPDATE  tb_wf_approve_step_current 
+		SET  approve_final_users=?,
+		approve_method=(case  when  approve_method_pre>0 then approve_method_pre else approve_method end ) ,
+		approve_method_pre=0
+		WHERE  id=?
+		`
+		if err = w.Exec(sql, waitApproveUsers, currentApproveStepId).Error; err != nil {
 			return errors.New("多人串审、并审-撤回操作失败-请联系管理员排查日志")
 		}
-		return nil
-	}
 
-	sql = `
-	select   fid  from  tb_wf_approve_step_current  where   id=?   and  status=1  and   wf_node_type  not  in ('custom-stop','custom-start')
-	`
-	var fid int64 // 表示前一步的审批步骤id
-	w.Raw(sql, currentApproveStepId).First(&fid)
-	if fid <= 0 {
-		return errors.New("当前审批步骤不满足撤回条件 - 无法撤回")
-	}
-	//删除当前步骤审批人
-	sql = `
-	DELETE FROM  tb_wf_approve_step_current_join_users  WHERE  fk_wf_approve_step_current_id  IN (
-	    SELECT   id  from  tb_wf_approve_step_current  WHERE  fid=?
-	)
-	`
-	if err = w.Exec(sql, fid).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
-	}
-	// 将上一步审批人更新为未审批状态
-	sql = `
-	update  tb_wf_approve_step_current_join_users  set  status=0 where   fk_wf_approve_step_current_id=?
-	`
-	if err = w.Exec(sql, fid).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
-	}
-	//删除历史步骤
-	sql = `
-	DELETE FROM  tb_wf_approve_step_history  WHERE  fk_wf_approve_step_current_id=?  and  wf_approve_no=?
-	`
-	if err = w.Exec(sql, fid, approveNo).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
-	}
-	//删除当前步骤 - 通过 fid 删除，这样可以兼容多分支流程存在其他并列的步骤信息
-	sql = `
-	DELETE FROM  tb_wf_approve_step_current  WHERE  fid=?
-	`
-	if err = w.Exec(sql, fid).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
-	}
-	//修改上一步为当前步骤
-	sql = `
-	UPDATE  tb_wf_approve_step_current  SET  status=1,updated_at=NOW()  WHERE  id=?
-	`
-	if err = w.Exec(sql, fid).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
-	}
-	// 节点状态记录表数据保持与撤回状态一致
-	var preStepNodeId string // 前一步节点的id
-	sql = "select   wf_cur_node_id  from  tb_wf_approve_step_current  where   id=?"
-	w.Raw(sql, fid).First(&preStepNodeId)
+	} else {
+		//  非 多人并审、串申的类型执行后续撤回逻辑
+		sql = `
+		select   fid  from  tb_wf_approve_step_current  where   id=?   and  status=1  and   wf_node_type  not  in ('custom-stop','custom-start')
+		`
+		var fid int64 // 表示前一步的审批步骤id
+		w.Raw(sql, currentApproveStepId).First(&fid)
+		if fid <= 0 {
+			return errors.New("当前审批步骤不满足撤回条件 - 无法撤回")
+		}
+		//删除当前步骤审批人
+		sql = `
+		DELETE FROM  tb_wf_approve_step_current_join_users  WHERE  fk_wf_approve_step_current_id  IN (
+			SELECT   id  from  tb_wf_approve_step_current  WHERE  fid=?
+		)
+		`
+		if err = w.Exec(sql, fid).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		// 将上一步审批人更新为未审批状态
+		sql = `
+		UPDATE  tb_wf_approve_step_current_join_users  set  status=0 where   fk_wf_approve_step_current_id=?
+		`
+		if err = w.Exec(sql, fid).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		//删除历史步骤
+		sql = `
+		DELETE FROM  tb_wf_approve_step_history  WHERE  fk_wf_approve_step_current_id=?  and  wf_approve_no=? and fk_approve_user_id=?
+		`
+		if err = w.Exec(sql, fid, approveNo, curRecallUserId).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		//删除当前步骤 - 通过 fid 删除，这样可以兼容多分支流程存在其他并列的步骤信息
+		sql = `
+		DELETE FROM  tb_wf_approve_step_current  WHERE  fid=?
+		`
+		if err = w.Exec(sql, fid).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		//修改上一步为当前步骤
+		sql = `
+		UPDATE  tb_wf_approve_step_current  SET  status=1,updated_at=NOW()  WHERE  id=?
+		`
+		if err = w.Exec(sql, fid).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		// 节点状态记录表数据保持与撤回状态一致
+		var preStepNodeId string // 前一步节点的id
+		sql = "select   wf_cur_node_id  from  tb_wf_approve_step_current  where   id=?"
+		w.Raw(sql, fid).First(&preStepNodeId)
 
-	// 删除当前记录表对应的的状态
-	var tmpId int64 // 节点对应的最新一条Id
-	sql = " SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=?  and  approve_no=?  order  by  id  desc  LIMIT 1"
-	w.Raw(sql, preStepNodeId, approveNo).First(&tmpId)
-	// id +1 可以兼容多分支节点的状态(针对无分支的流程，会保留下一个连接线，但是影响不大)
-	sql = `
+		// 删除当前记录表对应的的状态
+		var tmpId int64 // 节点对应的最新一条Id
+		sql = " SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=?  and  approve_no=?  order  by  id  desc  LIMIT 1"
+		w.Raw(sql, preStepNodeId, approveNo).First(&tmpId)
+		// id +1 可以兼容多分支节点的状态(针对无分支的流程，会保留下一个连接线，但是影响不大)
+		sql = `
 	delete from tb_wf_approve_node_line_status_params   WHERE id >?  and  approve_no=? 
 	`
-	if err = w.Exec(sql, tmpId+1, approveNo).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
-	}
-	sql = `
+		if err = w.Exec(sql, tmpId+1, approveNo).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		sql = `
 	update tb_wf_approve_node_line_status_params set status='passing' WHERE id=?
 	`
-	if err = w.Exec(sql, tmpId).Error; err != nil {
-		return errors.New("撤回操作失败-请联系管理员排查日志")
+		if err = w.Exec(sql, tmpId).Error; err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
 	}
+
 	return nil
 }
 
