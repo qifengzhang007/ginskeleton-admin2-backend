@@ -28,7 +28,7 @@ func (w *WfManageModel) List(curUserId int64, title, wfNo, tags string, offset i
 	sql := ` call  pro_wf_manage_list(?,?,?,?,?,?,@counts) `
 
 	_ = w.Raw(sql, curUserId, title, wfNo, tags, offset, limit).Find(&list)
-	_ = w.Raw("select  @counts  as   coutns").First(&counts)
+	_ = w.Raw("select  ifnull(@counts,0)  as   counts").First(&counts)
 
 	return
 }
