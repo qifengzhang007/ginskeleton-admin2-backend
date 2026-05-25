@@ -3,10 +3,10 @@ package business_rela_wf
 type BaseField struct {
 	Title            string  `form:"title" json:"title" binding:"required,min=1"`
 	Type             int     `form:"type" json:"type"  binding:"required,min=1"`
-	Status           int     `form:"status" json:"status"  binding:"required,min=1"`
+	Status           int     `form:"status" json:"status" `
 	StartDatetime    string  `form:"start_datetime" json:"start_datetime" binding:"required,min=1"`
 	EndDatetime      string  `form:"end_datetime" json:"end_datetime" binding:"required,min=1"`
-	RequestRange     float64 `form:"request_range" json:"request_range"  binding:"required;gt=0"`
+	RequestRange     float64 `form:"request_range" json:"request_range"  binding:"required,gt=0"`
 	Reason           string  `form:"reason" json:"reason" binding:"required,min=1"`
 	Remark           string  `form:"remark" json:"remark"`
 	ApproveNo        string  `form:"approve_no" json:"approve_no"`
