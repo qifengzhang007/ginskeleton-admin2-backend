@@ -4,13 +4,14 @@ import (
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/http/controller/web/auth"
 	"ginskeleton/app/http/validator/core/data_transfer"
+	"ginskeleton/app/http/validator/web/auth/common_data_type"
 	"ginskeleton/app/utils/response"
 
 	"github.com/gin-gonic/gin"
 )
 
 type ButtonDestroy struct {
-	Ids
+	common_data_type.Ids
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明

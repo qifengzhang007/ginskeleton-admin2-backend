@@ -230,6 +230,18 @@ func InitWebRouter() *gin.Engine {
 				wfManage.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfManageList"))
 				wfManage.GET("my_wait_list", validatorFactory.Create(consts.ValidatorPrefix+"WfMyWaitList"))
 			}
+			// 请假表单
+			leaveRequest := backend.Group("leave_request")
+			{
+				// 查询
+				leaveRequest.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestList"))
+				// 新增
+				leaveRequest.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestCreate"))
+				// 更新
+				leaveRequest.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestEdit"))
+				// 删除
+				leaveRequest.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestDestroy"))
+			}
 
 		}
 	}

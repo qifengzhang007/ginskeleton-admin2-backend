@@ -4,13 +4,15 @@ import (
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/http/controller/web/auth"
 	"ginskeleton/app/http/validator/core/data_transfer"
+	"ginskeleton/app/http/validator/web/auth/common_data_type"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
 type ButtonEdit struct {
 	BaseField
-	Id
+	common_data_type.Id
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明

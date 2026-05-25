@@ -1,0 +1,55 @@
+package business_rela_wf
+
+import (
+	"ginskeleton/app/global/consts"
+	"ginskeleton/app/model/business_rela_wf"
+	"ginskeleton/app/utils/response"
+
+	"github.com/gin-gonic/gin"
+)
+
+type LeaveRequest struct {
+}
+
+// 1.请假列表
+func (s *LeaveRequest) List(context *gin.Context) {
+	keyWords := context.GetString(consts.ValidatorPrefix + "key_words")
+	page := context.GetFloat64(consts.ValidatorPrefix + "page")
+	limit := context.GetFloat64(consts.ValidatorPrefix + "limit")
+	limitStart := (page - 1) * limit
+
+	totalCounts, showList := business_rela_wf.CreateLeaveRequestFactory("").List(keyWords, int(limitStart), int(limit))
+	if totalCounts > 0 && showList != nil {
+		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": showList})
+	} else {
+		response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+	}
+}
+
+// 2.请假新增(store)
+func (s *LeaveRequest) Create(context *gin.Context) {
+	if business_rela_wf.CreateLeaveRequestFactory("").InsertData(context) {
+		response.Success(context, consts.CurdStatusOkMsg, "")
+	} else {
+		response.Fail(context, consts.CurdCreatFailCode, consts.CurdCreatFailMsg+",新增错误", "")
+	}
+}
+
+// 3.请假更新(update)
+func (s *LeaveRequest) Edit(context *gin.Context) {
+	if business_rela_wf.CreateLeaveRequestFactory("").UpdateData(context) {
+		response.Success(context, consts.CurdStatusOkMsg, "")
+	} else {
+		response.Fail(context, consts.CurdUpdateFailCode, consts.CurdUpdateFailMsg, "")
+	}
+}
+
+// 4.删除记录
+func (s *LeaveRequest) Destroy(context *gin.Context) {
+	ids := context.GetString(consts.ValidatorPrefix + "ids")
+	if business_rela_wf.CreateLeaveRequestFactory("").DeleteData(ids) {
+		response.Success(context, consts.CurdStatusOkMsg, "")
+	} else {
+		response.Fail(context, consts.CurdDeleteFailCode, consts.CurdDeleteFailMsg, "")
+	}
+}

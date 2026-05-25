@@ -11,6 +11,7 @@ import (
 	"ginskeleton/app/http/validator/web/auth/org_post"
 	"ginskeleton/app/http/validator/web/auth/post_members"
 	"ginskeleton/app/http/validator/web/auth/system_menu"
+	"ginskeleton/app/http/validator/web/business_rela_wf"
 	"ginskeleton/app/http/validator/web/province_city"
 	"ginskeleton/app/http/validator/web/users"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve"
@@ -200,6 +201,18 @@ func WebRegisterValidator() {
 		key = consts.ValidatorPrefix + "WfMyWaitList"
 		containers.Set(key, wf_manage.MyWaitList{})
 
+	}
+
+	// 请假表单
+	{
+		key = consts.ValidatorPrefix + "LeaveRequestList"
+		containers.Set(key, business_rela_wf.LeaveRequestList{})
+		key = consts.ValidatorPrefix + "LeaveRequestCreate"
+		containers.Set(key, business_rela_wf.LeaveRequestCreate{})
+		key = consts.ValidatorPrefix + "LeaveRequestEdit"
+		containers.Set(key, business_rela_wf.LeaveRequestEdit{})
+		key = consts.ValidatorPrefix + "LeaveRequestDestroy"
+		containers.Set(key, business_rela_wf.LeaveRequestDestroy{})
 	}
 
 }
