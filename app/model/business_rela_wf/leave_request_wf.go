@@ -52,16 +52,18 @@ func (l *LeaveRequestModel) List(keyWords string, limitStart, limitItems int) (t
 	if totalCounts > 0 {
 		sql := `
 			SELECT a.id, a.title,a.type,
-			         (case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
-			           when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
-			       a.status,
-			       (case a.status  when 1 then '创建' when  2 then  '审批中' when  3 then  '被退回'  
-			           when  4 then  '审批完成' when  999 then  '流程中止' else  '未定义(未知状态)'end) as status_name,
-			       a.start_datetime, a.end_datetime, a.request_range, a.reason, a.remark,
-				a.approve_no, a.approve_cur_node, a.wf_is_started, a.wf_commit_user_id, a.wf_commit_user_info,
-				a.created_at, a.updated_at
+			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
+			when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
+			a.status,
+			(case a.status  when 1 then '创建' when  2 then  '审批中' when  3 then  '被退回'  
+			when  4 then  '审批完成' when  999 then  '流程中止' else  '未定义(未知状态)'end) as status_name,
+			a.start_datetime, a.end_datetime, a.request_range, a.reason, a.remark,
+			a.approve_no, a.approve_cur_node, a.wf_is_started, a.wf_commit_user_id, a.wf_commit_user_info,
+			a.created_at, a.updated_at
 			FROM tb_leave_request_wf a
-			WHERE (a.title LIKE ? OR a.reason LIKE ?) LIMIT ?,?
+			WHERE (a.title LIKE ? OR a.reason LIKE ?) 
+			ORDER BY  a.id DESC
+			LIMIT ?,?
 		`
 		if res := l.Raw(sql, "%"+keyWords+"%", "%"+keyWords+"%", limitStart, limitItems).Find(&temp); res.RowsAffected > 0 {
 			return totalCounts, temp
@@ -92,7 +94,7 @@ func (l *LeaveRequestModel) UpdateData(c *gin.Context) bool {
 	var tmp LeaveRequestModel
 	if err := data_bind.ShouldBindFormDataToModel(c, &tmp); err == nil {
 		// Omit 表示忽略指定字段(CreatedAt)，其他字段全量更新
-		if res := l.Debug().Omit("CreatedAt").Save(&tmp); res.Error != nil {
+		if res := l.Omit("CreatedAt").Save(&tmp); res.Error != nil {
 			variable.ZapLog.Error("LeaveRequestModel 数据修改出错", zap.Error(res.Error))
 		} else {
 			return true

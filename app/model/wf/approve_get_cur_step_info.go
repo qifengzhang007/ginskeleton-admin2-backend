@@ -37,7 +37,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		ORDER BY a.id  ASC 
 		LIMIT  1
 		`
-		w.Debug().Raw(sql, approveNo).First(&item)
+		w.Raw(sql, approveNo).First(&item)
 		// 补充当前审批节点的审批人
 		unFinishApproveUsers := w.getApproveUserRealNameByCurStepId(int64(item.ApproveMethod), item.WfApproveStepCurrentId)
 		item.ApproveFinalUsers = unFinishApproveUsers.FkJoinUsersIds
@@ -49,19 +49,19 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.ApproveActionParams)
 		// 查询历史审批步骤明细
 		sql = `
-		SELECT DISTINCT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name, a.approve_user_info,
-		       (case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
-		       a.approve_ideas,a.approve_action,
-		       (case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   
-		           when 'wfFinish'     then  '审批结束'    when 'wfBackToStart' then  '退回发起人' 
-		           when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '提交+加签(后置)'  else '未知' end) AS   approve_action_name,
-		    a.start_datetime,a.created_at,
-		    ( SELECT    GROUP_CONCAT('@',c.real_name   order  by c.id  SEPARATOR ', ' )  FROM   tb_users  c    WHERE    FIND_IN_SET( c.id, a.mention_user_ids ) ) as  mention_users
-		FROM  tb_wf_approve_step_history a ,  tb_users  b  
-		WHERE   
-		a.fk_approve_user_id=b.id
-		AND a.wf_approve_no=? 
-		ORDER  BY  a.id  ASC , a.start_datetime   ASC 
+			SELECT DISTINCT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name, a.approve_user_info,
+			(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
+			a.approve_ideas,a.approve_action,
+			(case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   
+			when 'wfFinish'     then  '审批结束'    when 'wfBackToStart' then  '退回发起人' 
+			when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '提交+加签(后置)'  else '未知' end) AS   approve_action_name,
+			a.start_datetime,a.created_at,
+			( SELECT    GROUP_CONCAT('@',c.real_name   order  by c.id  SEPARATOR ', ' )  FROM   tb_users  c    WHERE    FIND_IN_SET( c.id, a.mention_user_ids ) ) as  mention_users
+			FROM  tb_wf_approve_step_history a ,  tb_users  b  
+			WHERE   
+			a.fk_approve_user_id=b.id
+			AND a.wf_approve_no=? 
+			ORDER  BY  a.id  ASC , a.start_datetime   ASC 
 		`
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}

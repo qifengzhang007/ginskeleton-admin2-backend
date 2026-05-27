@@ -2,7 +2,6 @@ package wf
 
 import (
 	"errors"
-	"fmt"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"ginskeleton/app/model"
@@ -52,8 +51,6 @@ func (w *WfApproveActionModel) WfSaveCurrentStepV2(ctx *gin.Context) (err error)
 			var lastIdForTbWfCurrent int64
 			w.Raw("select  last_insert_id() as   lastId").First(&lastIdForTbWfCurrent)
 
-			fmt.Println("当前表的最新ID：", lastIdForTbWfCurrent)
-
 			// 2. 保存流程模板数据
 			sql = `
 			select  id  from  tb_wf_approve_step_current_rela_full_graph  where  wf_approve_no=?  AND  wf_version=?
@@ -61,7 +58,6 @@ func (w *WfApproveActionModel) WfSaveCurrentStepV2(ctx *gin.Context) (err error)
 			var lastId int64
 			w.Raw(sql, wfApproveNo, tmp.WfVersion).First(&lastId)
 			//  第一步存在多次点击保存按钮的情况， 需要判断没有记录的时候才能执行插入操作
-			fmt.Println("模板记录表的最新lastId：", lastId)
 			if lastId == 0 {
 				sql = `
 				INSERT INTO tb_wf_approve_step_current_rela_full_graph (wf_approve_no,wf_graph,wf_node_set,wf_no,wf_name,wf_version,page_code)
@@ -261,8 +257,6 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.updateCurrentApproveStepStatus(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId, 0, int(userId)); err != nil {
 				return err
 			}
-			// 6.更新开始节点审批人审核状态 = 已审批
-			_ = w.updateCurStepJoinUserStatus2(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId, userId, 1)
 
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(currentLastId)); err != nil {
 				return err
@@ -271,13 +265,11 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
 			if (tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) &&
 				noApproveUserCounts == 1 {
-				fmt.Println("多人串审、并审，并且是最后一个审批人，执行离开事件(sql)")
 				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
 					return err
 				}
 			} else if tmpApproveActionParams.ApproveAction.ApproveMethod == 1 || tmpApproveActionParams.ApproveAction.ApproveMethod == 2 {
 				// 单人单审、 或者多人单审，这种一次性审批，本身就是最后一个审批人
-				fmt.Println("单人单审、 或者多人单审，只需要其中一个人审批，执行离开事件(sql)")
 				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
 					return err
 				}
@@ -285,6 +277,9 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 
 		default:
 
+		}
+		if err == nil {
+			w.handlerBusinessLogic(tmpApproveActionParams)
 		}
 	}
 	return nil
@@ -337,8 +332,8 @@ func (w *WfApproveActionModel) checkAllJoinUserApproved(wfApprovestepcurrentId i
 // 通过岗位id获取岗位下的所有用户
 func (w *WfApproveActionModel) getUsersByPostIds(postIds string) (userList []NodeJoinUsers) {
 	sql := `
-	SELECT DISTINCT a.id,a.user_name,a.real_name FROM  tb_users a  LEFT JOIN  tb_auth_post_members b ON a.uuid=b.FK_USERS_UUID
-	WHERE  FIND_IN_SET(b.FK_AUTH_ORGANIZATION_POST_UUID,?)
+	SELECT DISTINCT a.id,a.user_name,a.real_name FROM  tb_users a  LEFT JOIN  tb_auth_post_members b ON a.id=b.fr_user_id
+	WHERE  FIND_IN_SET(b.fr_auth_organization_post_id,?)
 	`
 	w.Raw(sql, postIds).Find(&userList)
 	return
@@ -349,6 +344,8 @@ func (w *WfApproveActionModel) getUsersBySqlExpr(sqlExpr string) (userList []Nod
 	// 必须是 select 开头
 	if strings.HasPrefix(sqlExpr, "SELECT") || strings.HasPrefix(sqlExpr, "select") {
 		w.Raw(sqlExpr).Find(&userList)
+	} else if sqlExpr != "" {
+		variable.ZapLog.Warn("查找审批人的sql必须以 select 开头，请及时修正 SQL：" + sqlExpr)
 	}
 	return
 }
