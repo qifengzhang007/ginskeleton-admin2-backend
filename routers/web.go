@@ -230,9 +230,11 @@ func InitWebRouter() *gin.Engine {
 				wfManage.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfManageList"))
 				wfManage.GET("my_wait_list", validatorFactory.Create(consts.ValidatorPrefix+"WfMyWaitList"))
 			}
-			// 请假表单
+			// 请假业务表单
 			leaveRequest := backend.Group("leave_request")
 			{
+				// 查询一条
+				leaveRequest.GET("one", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestOne"))
 				// 查询
 				leaveRequest.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestList"))
 				// 新增

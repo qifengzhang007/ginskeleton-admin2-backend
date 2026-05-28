@@ -205,6 +205,8 @@ func WebRegisterValidator() {
 
 	// 请假表单
 	{
+		key = consts.ValidatorPrefix + "LeaveRequestOne"
+		containers.Set(key, business_rela_wf.LeaveRequestOne{})
 		key = consts.ValidatorPrefix + "LeaveRequestList"
 		containers.Set(key, business_rela_wf.LeaveRequestList{})
 		key = consts.ValidatorPrefix + "LeaveRequestCreate"

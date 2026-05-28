@@ -46,6 +46,27 @@ func (l *LeaveRequestModel) getCounts(keyWords string) (counts int64) {
 	}
 }
 
+// 查询单条记录
+func (l *LeaveRequestModel) One(id int) (totalCounts int64, temp LeaveRequestModelList) {
+	sql := `
+			SELECT a.id, a.title,a.type,
+			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
+			when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
+			a.status,
+			(case a.status  when 1 then '创建' when  2 then  '审批中' when  3 then  '被退回'  
+			when  4 then  '审批完成' when  999 then  '流程中止' else  '未定义(未知状态)'end) as status_name,
+			a.start_datetime, a.end_datetime, a.request_range, a.reason, a.remark,
+			a.approve_no, a.approve_cur_node, a.wf_is_started, a.wf_commit_user_id, a.wf_commit_user_info,
+			a.created_at, a.updated_at
+			FROM tb_leave_request_wf a
+			WHERE a.id=?
+		`
+	if res := l.Raw(sql, id).First(&temp); res.RowsAffected > 0 {
+		return 1, temp
+	}
+	return 0, temp
+}
+
 // 查询（根据关键词模糊查询）
 func (l *LeaveRequestModel) List(keyWords string, limitStart, limitItems int) (totalCounts int64, temp []LeaveRequestModelList) {
 	totalCounts = l.getCounts(keyWords)

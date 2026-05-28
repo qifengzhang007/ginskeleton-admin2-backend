@@ -11,6 +11,17 @@ import (
 type LeaveRequest struct {
 }
 
+// 1.获取单条记录
+func (s *LeaveRequest) One(context *gin.Context) {
+	id := context.GetFloat64(consts.ValidatorPrefix + "id")
+	totalCounts, item := business_rela_wf.CreateLeaveRequestFactory("").One(int(id))
+	if totalCounts > 0 {
+		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": item})
+	} else {
+		response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+	}
+}
+
 // 1.请假列表
 func (s *LeaveRequest) List(context *gin.Context) {
 	keyWords := context.GetString(consts.ValidatorPrefix + "key_words")
