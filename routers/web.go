@@ -223,14 +223,15 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.POST("wf_finish_notify", validatorFactory.Create(consts.ValidatorPrefix+"WfFiinishNotice"))
 				// 中止流程
 				wfApprove.POST("wf_abort", validatorFactory.Create(consts.ValidatorPrefix+"WfWfAbort"))
-				// 根据业务表单编码 + id 查询被审批的不同业务表的单条数据
-				wfApprove.GET("get_business_one_item", validatorFactory.Create(consts.ValidatorPrefix+"WfGetBusinessOneItem"))
+
 			}
 			// 工作流管理
 			wfManage := backend.Group("wf_manage")
 			{
 				wfManage.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfManageList"))
 				wfManage.GET("my_wait_list", validatorFactory.Create(consts.ValidatorPrefix+"WfMyWaitList"))
+				// 根据业务表单编码 + id 查询被审批的不同业务表的单条数据
+				wfManage.GET("get_business_one_item", validatorFactory.Create(consts.ValidatorPrefix+"WfGetBusinessOneItem"))
 			}
 			// 请假业务表单
 			leaveRequest := backend.Group("leave_request")

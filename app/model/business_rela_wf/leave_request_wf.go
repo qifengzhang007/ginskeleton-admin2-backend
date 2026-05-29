@@ -52,7 +52,7 @@ func (l *LeaveRequestModel) getCounts(keyWords string) (counts int64) {
 func (l *LeaveRequestModel) List(id int, keyWords string, limitStart, limitItems int) (totalCounts int64, list []LeaveRequestModelList) {
 	// 需要查询单条  + 多条件查询，sql查询公共部分提取出来
 	sql := `
-			SELECT a.id, a.title,a.type,
+			SELECT a.id, a.id as  form_id_uuid, a.title,a.type,
 			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
 			when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
 			a.status,
@@ -67,7 +67,7 @@ func (l *LeaveRequestModel) List(id int, keyWords string, limitStart, limitItems
 	if id > 0 {
 		// 注意： 拼接sql条件时增加空格，避免和前半部分直接拼接，导致sql格式错误
 		sql += ` WHERE a.id=?`
-		if res := l.Debug().Raw(sql, id).Find(&list); res.RowsAffected > 0 {
+		if res := l.Raw(sql, id).Find(&list); res.RowsAffected > 0 {
 			return 1, list
 		}
 	} else {
