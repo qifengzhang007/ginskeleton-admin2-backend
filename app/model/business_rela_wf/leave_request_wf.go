@@ -16,20 +16,21 @@ func CreateLeaveRequestFactory(sqlType string) *LeaveRequestModel {
 
 type LeaveRequestModel struct {
 	model.BaseModel
-	Title            string  `json:"title"`
-	Type             int     `json:"type"`
-	Status           int     `json:"status"` // 状态——1=创建;2=审批中;3=被退回;4= 审批通过 ;999=流程中止
-	StartDatetime    string  `json:"start_datetime"`
-	EndDatetime      string  `json:"end_datetime"`
-	RequestRange     float64 `json:"request_range"`
-	Reason           string  `json:"reason"`
-	Remark           string  `json:"remark"`
-	FormPageCode     string  `json:"form_page_code"`
-	ApproveNo        string  `json:"approve_no"`
-	ApproveCurNode   string  `json:"approve_cur_node"`
-	WfIsStarted      int     `json:"wf_is_started"`
-	WfCommitUserId   int     `json:"wf_commit_user_id"`
-	WfCommitUserInfo string  `json:"wf_commit_user_info"`
+	Title         string  `json:"title"`
+	Type          int     `json:"type"`
+	Status        int     `json:"status"` // 状态——1=创建;2=审批中;3=被退回;4= 审批通过 ;999=流程中止
+	StartDatetime string  `json:"start_datetime"`
+	EndDatetime   string  `json:"end_datetime"`
+	RequestRange  float64 `json:"request_range"`
+	Reason        string  `json:"reason"`
+	Remark        string  `json:"remark"`
+	// ↓ ↓ ↓ 下面的字段，主要是工作流审批时需要  ↓ ↓ ↓
+	FormPageCode     string `json:"form_page_code"`
+	ApproveNo        string `json:"approve_no"`
+	ApproveCurNode   string `json:"approve_cur_node"`
+	WfIsStarted      int    `json:"wf_is_started"`
+	WfCommitUserId   int    `json:"wf_commit_user_id"`
+	WfCommitUserInfo string `json:"wf_commit_user_info"`
 }
 
 // 表名
