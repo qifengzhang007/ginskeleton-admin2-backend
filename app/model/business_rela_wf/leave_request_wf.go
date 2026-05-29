@@ -53,7 +53,7 @@ func (l *LeaveRequestModel) getCounts(keyWords string) (counts int64) {
 func (l *LeaveRequestModel) List(id int, keyWords string, limitStart, limitItems int) (totalCounts int64, list []LeaveRequestModelList) {
 	// 需要查询单条  + 多条件查询，sql查询公共部分提取出来
 	sql := `
-			SELECT a.id, a.id as  form_id_uuid, a.title,a.type,
+			SELECT a.id, cast(a.id as  char) as  form_id_uuid, a.title,a.type,
 			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
 			when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
 			a.status,

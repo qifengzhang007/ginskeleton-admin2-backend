@@ -40,7 +40,7 @@ func (w *WfApproveActionModel) AbortApprove(wfApproveCurStepId int, formIdUuid, 
 	return nil
 }
 
-// 当流程提交时，可以根据流程所在节点等条件更新业务表单数据
+// 当流程提交、退回时，可以根据流程所在节点等条件更新业务表单数据
 func (w *WfApproveActionModel) handlerWfActionRelaBusinessLogic(wfParams data_type.ApproveActionParams) {
 	// 如果是开始节点，那么将审批流程编号会写到业务表单中
 	if wfParams.ApproveAction.WfNodeType == "custom-start" {
