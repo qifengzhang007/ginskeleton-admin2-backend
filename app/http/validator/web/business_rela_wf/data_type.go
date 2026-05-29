@@ -9,6 +9,7 @@ type BaseField struct {
 	RequestRange     float64 `form:"request_range" json:"request_range"  binding:"required,gt=0"`
 	Reason           string  `form:"reason" json:"reason" binding:"required,min=1"`
 	Remark           string  `form:"remark" json:"remark"`
+	FormPageCode     string  `form:"form_page_code" json:"form_page_code"`
 	ApproveNo        string  `form:"approve_no" json:"approve_no"`
 	ApproveCurNode   string  `form:"approve_cur_node" json:"approve_cur_node"`
 	WfIsStarted      *int    `form:"wf_is_started" json:"wf_is_started"`

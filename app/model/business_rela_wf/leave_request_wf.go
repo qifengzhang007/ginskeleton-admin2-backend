@@ -24,6 +24,7 @@ type LeaveRequestModel struct {
 	RequestRange     float64 `json:"request_range"`
 	Reason           string  `json:"reason"`
 	Remark           string  `json:"remark"`
+	FormPageCode     string  `json:"form_page_code"`
 	ApproveNo        string  `json:"approve_no"`
 	ApproveCurNode   string  `json:"approve_cur_node"`
 	WfIsStarted      int     `json:"wf_is_started"`
@@ -46,8 +47,10 @@ func (l *LeaveRequestModel) getCounts(keyWords string) (counts int64) {
 	}
 }
 
-// 查询单条记录
-func (l *LeaveRequestModel) One(id int) (totalCounts int64, temp LeaveRequestModelList) {
+// 查询（根据关键词模糊查询）
+// @ id>0 ，根据id只查询一条记录，id=0时，根据参数中设置的条件查询多条记录
+func (l *LeaveRequestModel) List(id int, keyWords string, limitStart, limitItems int) (totalCounts int64, list []LeaveRequestModelList) {
+	// 需要查询单条  + 多条件查询，sql查询公共部分提取出来
 	sql := `
 			SELECT a.id, a.title,a.type,
 			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
@@ -56,42 +59,32 @@ func (l *LeaveRequestModel) One(id int) (totalCounts int64, temp LeaveRequestMod
 			(case a.status  when 1 then '创建' when  2 then  '审批中' when  3 then  '被退回'  
 			when  4 then  '审批完成' when  999 then  '流程中止' else  '未定义(未知状态)'end) as status_name,
 			a.start_datetime, a.end_datetime, a.request_range, a.reason, a.remark,
-			a.approve_no, a.approve_cur_node, a.wf_is_started, a.wf_commit_user_id, a.wf_commit_user_info,
+			a.form_page_code,a.approve_no, a.approve_cur_node, a.wf_is_started, a.wf_commit_user_id, a.wf_commit_user_info,
 			a.created_at, a.updated_at
-			FROM tb_leave_request_wf a
-			WHERE a.id=?
+			FROM tb_leave_request_wf a 
 		`
-	if res := l.Raw(sql, id).First(&temp); res.RowsAffected > 0 {
-		return 1, temp
-	}
-	return 0, temp
-}
-
-// 查询（根据关键词模糊查询）
-func (l *LeaveRequestModel) List(keyWords string, limitStart, limitItems int) (totalCounts int64, temp []LeaveRequestModelList) {
-	totalCounts = l.getCounts(keyWords)
-	if totalCounts > 0 {
-		sql := `
-			SELECT a.id, a.title,a.type,
-			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
-			when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
-			a.status,
-			(case a.status  when 1 then '创建' when  2 then  '审批中' when  3 then  '被退回'  
-			when  4 then  '审批完成' when  999 then  '流程中止' else  '未定义(未知状态)'end) as status_name,
-			a.start_datetime, a.end_datetime, a.request_range, a.reason, a.remark,
-			a.approve_no, a.approve_cur_node, a.wf_is_started, a.wf_commit_user_id, a.wf_commit_user_info,
-			a.created_at, a.updated_at
-			FROM tb_leave_request_wf a
+	// 如果id > 0, 说明是根据id查询单条记录
+	if id > 0 {
+		// 注意： 拼接sql条件时增加空格，避免和前半部分直接拼接，导致sql格式错误
+		sql += ` WHERE a.id=?`
+		if res := l.Debug().Raw(sql, id).Find(&list); res.RowsAffected > 0 {
+			return 1, list
+		}
+	} else {
+		// 当id=0时，根据其他条件查询列表数据
+		totalCounts = l.getCounts(keyWords)
+		if totalCounts > 0 {
+			sql += ` 
 			WHERE (a.title LIKE ? OR a.reason LIKE ?) 
 			ORDER BY  a.id DESC
 			LIMIT ?,?
 		`
-		if res := l.Raw(sql, "%"+keyWords+"%", "%"+keyWords+"%", limitStart, limitItems).Find(&temp); res.RowsAffected > 0 {
-			return totalCounts, temp
-		} else {
-			return totalCounts, nil
+			if res := l.Raw(sql, "%"+keyWords+"%", "%"+keyWords+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
+				return totalCounts, list
+			}
 		}
 	}
+
 	return 0, nil
 }
 

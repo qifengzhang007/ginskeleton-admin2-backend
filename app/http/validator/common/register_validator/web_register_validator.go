@@ -194,6 +194,8 @@ func WebRegisterValidator() {
 		containers.Set(key, wf_approve.WfFinishNotice{})
 		key = consts.ValidatorPrefix + "WfWfAbort"
 		containers.Set(key, wf_approve.WfAbort{})
+		key = consts.ValidatorPrefix + "WfGetBusinessOneItem"
+		containers.Set(key, wf_approve.GetBusinessOneItem{})
 
 		//
 		key = consts.ValidatorPrefix + "WfManageList"
@@ -205,8 +207,6 @@ func WebRegisterValidator() {
 
 	// 请假表单
 	{
-		key = consts.ValidatorPrefix + "LeaveRequestOne"
-		containers.Set(key, business_rela_wf.LeaveRequestOne{})
 		key = consts.ValidatorPrefix + "LeaveRequestList"
 		containers.Set(key, business_rela_wf.LeaveRequestList{})
 		key = consts.ValidatorPrefix + "LeaveRequestCreate"

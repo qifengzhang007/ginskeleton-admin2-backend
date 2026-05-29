@@ -279,7 +279,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 
 		}
 		if err == nil {
-			w.handlerBusinessLogic(tmpApproveActionParams)
+			w.handlerWfActionRelaBusinessLogic(tmpApproveActionParams)
 		}
 	}
 	return nil

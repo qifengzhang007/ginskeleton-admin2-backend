@@ -2,20 +2,25 @@ package wf
 
 import (
 	"errors"
+	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
+	"strconv"
 )
 
-// 流程审批中，如果需要操作业务相关的表，统一在这里处理
+// 流程审批中，审批逻辑总是和业务逻辑存在无法彻底拆分的数据状态回写
+// 很难做到彻底的解耦，因此将审批逻辑需要调用的业务逻辑同意放在该文件，
+// 开发者根据每个业务唯一编码 form_page_code匹配相关的业务表，然后根据其他参数更新业务表单数据
 
-// 流程终止
-func (w *WfApproveActionModel) AbortApprove(wfApproveCurStepId int, formIduUuid, pageCode string) (err error) {
+// 流程终止 - 业务表状态需要更新
+func (w *WfApproveActionModel) AbortApprove(wfApproveCurStepId int, formIdUuid, pageCode string) (err error) {
 	sql := ""
 	switch pageCode {
-	case "budgetCreateEditForm":
+	case "LeaveRequestForm":
+		tempId, _ := strconv.Atoi(formIdUuid)
 		sql = `
-		UPDATE  tb_budget_fill   SET   status=999,updated_at=now() WHERE  uuid=?
+		UPDATE  tb_leave_request_wf   SET   status=999,updated_at=now() WHERE  id=?
 		`
-		if err = w.Exec(sql, formIduUuid).Error; err != nil {
+		if err = w.Exec(sql, tempId).Error; err != nil {
 			return errors.New("流程终止失败,请联系管理员")
 		}
 		sql = `
@@ -25,24 +30,24 @@ func (w *WfApproveActionModel) AbortApprove(wfApproveCurStepId int, formIduUuid,
 			return errors.New("流程终止失败,请联系管理员")
 		}
 	// 其他审批流程一次添加匹配规则即可
-
+	// 如果不需要更新，也需要添加一个case 匹配 formPageCode ，否则一旦被 default 匹配就会触发报错
+	// case "LeaveRequestForm":
 	default:
+		variable.ZapLog.Error("流程终止时,被审批的业务表没有根据 formPageCode 匹配成功，请必须实现终止流程时相关业务表的状态更新逻辑")
 		return errors.New("pageCode 不存在,请检查表单是否绑定流程模板以及模板是否发布。")
 	}
 
 	return nil
 }
 
-// 流程审批时，除了流程本身的审批之外，还有在审批之外需要操作周边的业务表
-// 开发者可以在这里根据提交的业务表单数据，对相关的业务表进行操作
-// 请确保这里执行结果不会纳入流程执行结果判断，请确保代码执行稳定、不出错
-func (w *WfApproveActionModel) handlerBusinessLogic(wfParams data_type.ApproveActionParams) {
+// 当流程提交时，可以根据流程所在节点等条件更新业务表单数据
+func (w *WfApproveActionModel) handlerWfActionRelaBusinessLogic(wfParams data_type.ApproveActionParams) {
 	// 如果是开始节点，那么将审批流程编号会写到业务表单中
 	if wfParams.ApproveAction.WfNodeType == "custom-start" {
 		switch wfParams.ApproveAction.PageCode {
 		case "LeaveRequestForm":
 			sql := `
-			UPDATE  tb_leave_request_wf   SET   approve_no=?,wf_is_started=1,updated_at=now() WHERE  id=?
+			UPDATE  tb_leave_request_wf   SET   approve_no=?,wf_is_started=1,updated_at=now() WHERE  id=? and  approve_no=''
 			`
 			_ = w.Exec(sql, wfParams.ApproveAction.WfApproveNo, wfParams.ApproveAction.FormIdUuid)
 		// 其他审批流程一次添加匹配规则即可

@@ -12,15 +12,15 @@ type LeaveRequest struct {
 }
 
 // 1.获取单条记录
-func (s *LeaveRequest) One(context *gin.Context) {
-	id := context.GetFloat64(consts.ValidatorPrefix + "id")
-	totalCounts, item := business_rela_wf.CreateLeaveRequestFactory("").One(int(id))
-	if totalCounts > 0 {
-		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": item})
-	} else {
-		response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
-	}
-}
+//func (s *LeaveRequest) One(context *gin.Context) {
+//	id := context.GetFloat64(consts.ValidatorPrefix + "id")
+//	totalCounts, list := business_rela_wf.CreateLeaveRequestFactory("").List(int(id), "", 0, 0)
+//	if totalCounts > 0 {
+//		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": list[0]})
+//	} else {
+//		response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+//	}
+//}
 
 // 1.请假列表
 func (s *LeaveRequest) List(context *gin.Context) {
@@ -29,7 +29,7 @@ func (s *LeaveRequest) List(context *gin.Context) {
 	limit := context.GetFloat64(consts.ValidatorPrefix + "limit")
 	limitStart := (page - 1) * limit
 
-	totalCounts, showList := business_rela_wf.CreateLeaveRequestFactory("").List(keyWords, int(limitStart), int(limit))
+	totalCounts, showList := business_rela_wf.CreateLeaveRequestFactory("").List(0, keyWords, int(limitStart), int(limit))
 	if totalCounts > 0 && showList != nil {
 		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": showList})
 	} else {

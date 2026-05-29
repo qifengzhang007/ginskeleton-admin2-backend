@@ -2,9 +2,11 @@ package wf_ctrl
 
 import (
 	"ginskeleton/app/global/consts"
+	"ginskeleton/app/model/business_rela_wf"
 	"ginskeleton/app/model/wf"
 	"ginskeleton/app/utils/cur_userinfo"
 	"ginskeleton/app/utils/response"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
@@ -79,7 +81,7 @@ func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 }
 
 // 提交时支持加签(前置)
-func (w WfApproveActionCtrl) AdditionApproveUsers(ctx *gin.Context) {
+func (w *WfApproveActionCtrl) AdditionApproveUsers(ctx *gin.Context) {
 	var wfApproveStepCurrentId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
 	var additionUserIds = ctx.GetString(consts.ValidatorPrefix + "addition_user_ids")
 	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "wf_approve_ideas")
@@ -119,4 +121,25 @@ func (w *WfApproveActionCtrl) WfAbort(ctx *gin.Context) {
 		return
 	}
 	response.Success(ctx, "流程终止成功", nil)
+}
+
+func (w *WfApproveActionCtrl) GetBusinessOneItem(ctx *gin.Context) {
+	var pageCode = ctx.GetString(consts.ValidatorPrefix + "form_page_code")
+	var formIdUuid = ctx.GetString(consts.ValidatorPrefix + "form_id_uuid")
+	switch pageCode {
+	case "LeaveRequestForm":
+		tempId, _ := strconv.Atoi(formIdUuid)
+		count, list := business_rela_wf.CreateLeaveRequestFactory("").List(tempId, "", 0, 0)
+		if count > 0 {
+			response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": list[0]})
+		}
+		return
+		// 其他被审批的业务表单依次类推实现单条数据查询即可
+	//case "LeaveRequestForm":
+
+	default:
+		//
+	}
+
+	response.Fail(ctx, consts.CurdSelectFailCode, "formPageCode:"+pageCode+" 没有实现单条业务数据查询功能，请必须实现，否则无法追踪流程.", "")
 }
