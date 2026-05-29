@@ -23,18 +23,21 @@ func (w *WfApproveActionModel) AbortApprove(wfApproveCurStepId int, formIdUuid, 
 		if err = w.Exec(sql, tempId).Error; err != nil {
 			return errors.New("流程终止失败,请联系管理员")
 		}
-		sql = `
-		UPDATE   tb_wf_approve_step_current  SET  status=999, remark='流程被终止',  updated_at=NOW() WHERE   id=?
-		`
-		if err = w.Exec(sql, wfApproveCurStepId).Error; err != nil {
-			return errors.New("流程终止失败,请联系管理员")
-		}
 	// 其他审批流程一次添加匹配规则即可
 	// 如果不需要更新，也需要添加一个case 匹配 formPageCode ，否则一旦被 default 匹配就会触发报错
 	// case "LeaveRequestForm":
+
 	default:
 		variable.ZapLog.Error("流程终止时,被审批的业务表没有根据 formPageCode 匹配成功，请必须实现终止流程时相关业务表的状态更新逻辑")
 		return errors.New("pageCode 不存在,请检查表单是否绑定流程模板以及模板是否发布。")
+	}
+
+	// 最后将当前审批节点状态修改为终止
+	sql = `
+		UPDATE   tb_wf_approve_step_current  SET  status=999, remark='流程被终止',  updated_at=NOW() WHERE   id=?
+		`
+	if err = w.Exec(sql, wfApproveCurStepId).Error; err != nil {
+		return errors.New("流程终止失败,请联系管理员")
 	}
 
 	return nil
