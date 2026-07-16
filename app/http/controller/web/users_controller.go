@@ -116,6 +116,21 @@ func (u *Users) AdminMocOtherUser(context *gin.Context) {
 	response.Fail(context, consts.AdminMocOtherUserFailCode, consts.AdminMocOtherUserFailMsg+" ,请联系管理员查看日志排查问题", "")
 }
 
+// 查询用户所有的岗位信息，垂直展示
+func (u *Users) GetVerticalPostName(context *gin.Context) {
+	userId := context.GetFloat64(consts.ValidatorPrefix + "user_id")
+	M := users.CreateUserFactory("")
+	if orgPostIdPath, orgPostNamePath := M.GetUserVerticalPostName(int(userId)); orgPostIdPath != "" && orgPostNamePath != "" {
+		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": gin.H{
+			"user_id":          userId,
+			"vertical_post":    orgPostNamePath,
+			"vertical_post_id": orgPostIdPath}})
+		return
+	}
+	response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+
+}
+
 // 刷新用户token
 func (u *Users) RefreshToken(context *gin.Context) {
 	oldToken := context.GetString(consts.ValidatorPrefix + "token")

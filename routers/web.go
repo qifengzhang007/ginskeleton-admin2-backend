@@ -113,7 +113,6 @@ func InitWebRouter() *gin.Engine {
 				users.POST("personal_edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit")) // 每个用户编辑属于自己的账号信息
 				// 用户获取视图页面拥有的权限按钮
 				users.GET("has_view_button_list", validatorFactory.Create(consts.ValidatorPrefix+"ViewButtonList"))
-				users.POST("moc_other_user", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
 			}
 			//文件上传公共路由
 			uploadFiles := backend.Group("upload/")
@@ -171,6 +170,8 @@ func InitWebRouter() *gin.Engine {
 			{
 				authAnalysis.GET("user_list_with_post", validatorFactory.Create(consts.ValidatorPrefix+"UserListWithPost"))
 				authAnalysis.GET("has_auth_list", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByUserId"))
+				authAnalysis.GET("user_with_vertical_post_name", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
+				authAnalysis.POST("moc_other_user", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
 			}
 			// 按钮模块
 			button := backend.Group("button/")

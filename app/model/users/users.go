@@ -418,3 +418,83 @@ func (u *UsersModel) GetUserInfo(userId int64) (info UserInfo) {
 	u.Raw(sql, userId).First(&info)
 	return
 }
+
+// 查询用户所有的岗位信息，可能存在一人多岗位等
+func (u *UsersModel) GetUserVerticalPostName(userId int) (rPathInfoId, rPathInfoName string) {
+	//var pathInfoIdTmp, pathInfoNameTmp string = "", ""
+	// 查询用户岗位的sql
+	//sql1 := `
+	//	SELECT  a.id,a.org_num,a.org_addr,a.supr_ins_num  AS  super_org_addr FROM   budget.TB_DHZQ_ORG  a  WHERE    a.id  IN (
+	//	SELECT   FK_AUTH_ORGANIZATION_POST_UUID   FROM  budget.TB_AUTH_POST_MEMBERS  WHERE    fk_users_uuid='%s'
+	//	)
+	//	ORDER  BY    replace(a.ORG_NUM,'D','0')  ASC  ,  replace(a.SUPR_INS_NUM,'D','0')    ASC  ,  a.ORG_TYPE   ASC
+	//`
+	//
+	//// 逐级查询用户岗位的path_info
+	//sql2 := `
+	//	SELECT  a.id,a.org_num,a.org_addr,a.supr_ins_num  AS super_org_addr  FROM   budget.TB_DHZQ_ORG  a  WHERE   a.org_num='%s'
+	//`
+	//var itemOrg PathInfoItem
+	//var data []PathInfoItem
+	//u.Raw(sql1,userId).Find(&data)
+	//// 可能存在一人多岗位的情况
+	//for index, item := range data {
+	//	//fmt.Println("主数据——index", index, "item", item)
+	//	pathInfoIdTmp = ""
+	//	pathInfoNameTmp = ""
+	//	// 根据岗位逐级获取path_info
+	//	for {
+	//		if item.SuperOrgAddr == "" {
+	//			break
+	//		}
+	//		sql2Tmp := a.SqlFmt(sql2, item.SuperOrgAddr)
+	//		if jsStr, err = a.Raw(sql2Tmp); len(jsStr) > 6 && err == nil {
+	//			// 递归查询到的 岗位时从最后一条逐级向上查询的， 因此最后一条数据id拼接到最后
+	//			if _, err = a.First(jsStr, &itemOrg); err == nil {
+	//				if itemOrg.OrgNum == "" {
+	//					break
+	//				}
+	//				pathInfoIdTmp += strconv.Itoa(int(itemOrg.Id)) + ","
+	//				pathInfoNameTmp += itemOrg.OrgAddr + " / "
+	//				item.SuperOrgAddr = itemOrg.SuperOrgAddr
+	//				//fmt.Printf("根据主数据查询子数据 %s -：%s\n", pathInfoIdTmp, pathInfoNameTmp)
+	//			} else {
+	//				break
+	//			}
+	//		} else {
+	//			break
+	//		}
+	//	}
+	//
+	//	// pathinfoID  按照从小大小排列
+	//	pathInfoIdTmp = strconv.Itoa(int(item.Id)) + "," + pathInfoIdTmp + "|"
+	//	// pathonfoname  按照从大到小排列
+	//	pathInfoNameTmp = item.OrgAddr + " / " + pathInfoNameTmp + "|"
+	//	ids := strings.Split(pathInfoIdTmp, ",")
+	//	pathInfoIdTmp = ""
+	//	for i := len(ids); i > 0; i-- {
+	//		pathInfoIdTmp += ids[i-1] + ","
+	//	}
+	//
+	//	names := strings.Split(pathInfoNameTmp, " / ")
+	//	pathInfoNameTmp = ""
+	//	for i := len(names); i > 0; i-- {
+	//		pathInfoNameTmp += names[i-1] + " / "
+	//	}
+	//
+	//	//fmt.Println("单次循环结束——userUuid：", userUuid, "pathInfoId：", pathInfoIdTmp, "pathInfoName:", pathInfoNameTmp)
+	//	if index == len(data)-1 {
+	//		rPathInfoId += strings.TrimLeft(pathInfoIdTmp, "|,")
+	//		rPathInfoName += strings.TrimLeft(pathInfoNameTmp, "| /")
+	//	} else {
+	//		rPathInfoId += strings.TrimLeft(pathInfoIdTmp, "|,") + "|"
+	//		rPathInfoName += strings.TrimLeft(pathInfoNameTmp, "| /") + "|"
+	//	}
+	//}
+
+	rPathInfoId = strings.TrimRight(rPathInfoId, ",")
+	rPathInfoName = strings.TrimRight(rPathInfoName, " / ")
+	//fmt.Println("rPathInfoId:", rPathInfoId)
+	//fmt.Println("rPathInfoName:", rPathInfoName)
+	return
+}

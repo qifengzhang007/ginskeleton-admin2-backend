@@ -45,3 +45,11 @@ type UserInfo struct {
 	Status                     int    `json:"status"`
 	IsSystemManage             int    `json:"is_system_manage"`
 }
+
+// 用户岗位信息相关
+type PathInfoItem struct {
+	Id           float64 `json:"id"`
+	OrgNum       string  `json:"org_num"`
+	OrgAddr      string  `json:"org_addr"`
+	SuperOrgAddr string  `json:"super_org_addr"`
+}
