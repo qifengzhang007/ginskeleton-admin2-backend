@@ -5,6 +5,7 @@ import (
 	modeAuth "ginskeleton/app/model/auth"
 	"ginskeleton/app/service/auth_post_members"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -25,6 +26,16 @@ func (a *OrganizationPostController) List(context *gin.Context) {
 		return
 	}
 	response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+}
+
+// 2.根据组织机构名称获取组织机构列表
+func (a *OrganizationPostController) GetOrgListByNames(c *gin.Context) {
+	orgName := c.GetString(consts.ValidatorPrefix + "org_name")
+	if data, ids, err := modeAuth.CreateAuthOrganizationFactory("").GetOrgListByOrgNames(orgName); err == nil {
+		response.Success(c, consts.CurdStatusOkMsg, gin.H{"data": data, "org_ids": "[" + ids + "]"})
+		return
+	}
+	response.Fail(c, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, nil)
 }
 
 // 新增

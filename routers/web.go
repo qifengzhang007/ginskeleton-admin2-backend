@@ -123,6 +123,7 @@ func InitWebRouter() *gin.Engine {
 			authOrganizationPost := backend.Group("organization/")
 			{
 				authOrganizationPost.GET("get_by_fid", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByFid"))
+				authOrganizationPost.GET("get_org_list_by_names", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostListByNames"))
 				authOrganizationPost.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostList"))
 				authOrganizationPost.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostCreate"))
 				authOrganizationPost.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostEdit"))

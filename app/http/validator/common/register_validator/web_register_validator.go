@@ -64,6 +64,8 @@ func WebRegisterValidator() {
 	{
 		key = consts.ValidatorPrefix + "OrgPostList"
 		containers.Set(key, org_post.OrgPostList{})
+		key = consts.ValidatorPrefix + "OrgPostListByNames"
+		containers.Set(key, org_post.OrgPostListByNames{})
 
 		key = consts.ValidatorPrefix + "OrgPostCreate"
 		containers.Set(key, org_post.OrgPostCreate{})
