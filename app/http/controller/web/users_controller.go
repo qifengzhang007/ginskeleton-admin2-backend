@@ -10,8 +10,9 @@ import (
 	userstoken "ginskeleton/app/service/users/token"
 	"ginskeleton/app/utils/cur_userinfo"
 	"ginskeleton/app/utils/response"
-	"github.com/gin-gonic/gin"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 type Users struct {
@@ -84,6 +85,35 @@ func (u *Users) Login(context *gin.Context) {
 	}
 
 	response.Fail(context, consts.CurdLoginFailCode, "账号或密码错误", "")
+}
+
+// 模拟其他用户信息
+func (u *Users) AdminMocOtherUser(context *gin.Context) {
+	var targetUserId = context.GetFloat64(consts.ValidatorPrefix + "target_user_id")
+	userId, _ := cur_userinfo.GetCurrentUserId(context)
+	// GetUserInfo
+	M := users.CreateUserFactory("")
+	if M.IsSystemManage(userId) == 1 {
+		if userInfo := M.GetUserInfo(int64(targetUserId)); userInfo.Id > 0 {
+			userTokenFactory := userstoken.CreateUserFactory()
+			if userToken, err := userTokenFactory.GenerateToken(userInfo.Id, userInfo.UserName, userInfo.Phone, variable.ConfigYml.GetInt64("Token.JwtTokenCreatedExpireAt")); err == nil {
+				if userTokenFactory.RecordLoginToken(userToken, context.ClientIP()) {
+					data := gin.H{
+						"id":         userInfo.Id,
+						"user_name":  userInfo.UserName,
+						"real_name":  userInfo.RealName,
+						"phone":      userInfo.Phone,
+						"token":      userToken,
+						"updated_at": time.Now().Format(variable.DateFormat),
+					}
+					response.Success(context, consts.CurdStatusOkMsg, data)
+					return
+				}
+			}
+
+		}
+	}
+	response.Fail(context, consts.AdminMocOtherUserFailCode, consts.AdminMocOtherUserFailMsg+" ,请联系管理员查看日志排查问题", "")
 }
 
 // 刷新用户token
