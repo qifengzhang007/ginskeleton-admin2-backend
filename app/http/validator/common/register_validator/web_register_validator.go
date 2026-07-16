@@ -34,6 +34,8 @@ func WebRegisterValidator() {
 
 	key = consts.ValidatorPrefix + "UsersLogin"
 	containers.Set(key, users.Login{})
+	key = consts.ValidatorPrefix + "VerticalPostName"
+	containers.Set(key, users.UserWithVerticalPostName{})
 	key = consts.ValidatorPrefix + "UserMocOtherUser"
 	containers.Set(key, users.UserMocOtherUser{})
 

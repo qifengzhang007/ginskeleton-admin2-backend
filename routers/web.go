@@ -170,7 +170,7 @@ func InitWebRouter() *gin.Engine {
 			{
 				authAnalysis.GET("user_list_with_post", validatorFactory.Create(consts.ValidatorPrefix+"UserListWithPost"))
 				authAnalysis.GET("has_auth_list", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByUserId"))
-				authAnalysis.GET("user_with_vertical_post_name", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
+				authAnalysis.GET("user_with_vertical_post_name", validatorFactory.Create(consts.ValidatorPrefix+"VerticalPostName"))
 				authAnalysis.POST("moc_other_user", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
 			}
 			// 按钮模块

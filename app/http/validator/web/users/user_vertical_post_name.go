@@ -10,8 +10,7 @@ import (
 )
 
 type UserWithVerticalPostName struct {
-	UserUuid string `form:"user_uuid" json:"user_uuid" binding:"required,max=100"` // 前端传递数据时数据的索引号，前端二次获取数据使用，方便更新数组
-	//OrgPathInfo string `form:"org_path_info" json:"org_path_info" binding:"required,max=300"`
+	UserId int `form:"user_id" json:"user_id" binding:"required,max=100"` // 前端传递数据时数据的索引号，前端二次获取数据使用，方便更新数组
 }
 
 func (u UserWithVerticalPostName) CheckParams(context *gin.Context) {
