@@ -35,3 +35,13 @@ type TokenToRedis struct {
 	Token     string `json:"token"`
 	ExpiresAt string `json:"expires_at"`
 }
+
+// 用户基本信息
+type UserInfo struct {
+	UsersModel
+	FkAuthOrganizationPostUuid int    `json:"fk_auth_organization_post_uuid"`
+	FkAuthOrganizationPostName int    `json:"fk_auth_organization_post_name"`
+	Token                      string `json:"token"`
+	Status                     int    `json:"status"`
+	IsSystemManage             int    `json:"is_system_manage"`
+}

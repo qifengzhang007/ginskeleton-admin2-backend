@@ -53,6 +53,9 @@ const (
 	// 工作流常用业务状态码
 	WfApproveActionFailCode int    = -400208
 	WfApproveActionFailMsg  string = "审批操作失败"
+	// admin 模拟普通用户
+	AdminMocOtherUserFailCode int    = -400213
+	AdminMocOtherUserFailMsg  string = "admin模拟普通用户操作失败"
 
 	//文件上传
 	FilesUploadFailCode            int    = -400250

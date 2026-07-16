@@ -5,10 +5,11 @@ import (
 	"ginskeleton/app/model"
 	"ginskeleton/app/utils/data_bind"
 	"ginskeleton/app/utils/md5_encrypt"
-	"github.com/gin-gonic/gin"
-	"go.uber.org/zap"
 	"strings"
 	"time"
+
+	"github.com/gin-gonic/gin"
+	"go.uber.org/zap"
 )
 
 // 创建 userFactory
@@ -386,5 +387,34 @@ func (u *UsersModel) GetButtonListByMenuId(orgIds []int, MenuId int64) (r []User
 	if res := u.Raw(sql, orgIds, MenuId).Find(&r); res.Error != nil {
 		variable.ZapLog.Error("获取指定页面(菜单)所拥有的按钮权限出错", zap.Error(res.Error))
 	}
+	return
+}
+
+// 根据用户id查询是否为系统级管理员
+func (u *UsersModel) IsSystemManage(userId int64) int64 {
+	if userId == 1 {
+		// id =1 为admin，不需要后续的判断
+		return 1
+	}
+	var isSysManage int64
+	sql := "SELECT  (CASE WHEN COUNT(*)>0  THEN 1  ELSE   0  END ) AS  isSysManege   FROM    tb_auth_post_members  WHERE  is_system_manage=1  AND   fr_user_id=?"
+	u.Raw(sql, userId).First(&isSysManage)
+	return isSysManage
+}
+
+func (u *UsersModel) GetUserInfo(userId int64) (info UserInfo) {
+	sql := `
+		SELECT
+		a.id, a.real_name,a.user_name,a.phone,a.login_times,a.avatar,a.status,
+		a.fr_auth_organization_post,c.title  AS   fr_auth_organization_post_name,b.is_system_manage
+		FROM  tb_users   a  
+		LEFT JOIN  tb_auth_post_members  b    ON  a.id=b.fr_user_id
+		LEFT JOIN  tb_auth_organization_post  c    ON  a.fr_auth_organization_post=c.id
+		WHERE
+		a.id=? 
+		ORDER  BY b.is_system_manage  DESC
+		LIMIT 1
+	`
+	u.Raw(sql, userId).First(&info)
 	return
 }
