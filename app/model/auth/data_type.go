@@ -42,8 +42,8 @@ type OrgTree struct {
 // 组织机构数据结构
 
 type AuthOrganizationPostTree struct {
-	Id       int                        `json:"id"`
-	Fid      string                     `json:"fid"`
+	Id       int                        `json:"id" primaryKey:"yes"`
+	Fid      int                        `json:"fid" fid:"Id"`
 	Title    string                     `json:"title"`
 	Status   string                     `json:"status"`
 	PathInfo string                     `json:"path_info"`
