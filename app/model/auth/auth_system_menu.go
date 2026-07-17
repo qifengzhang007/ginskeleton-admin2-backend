@@ -4,6 +4,7 @@ import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/model"
 	"ginskeleton/app/utils/data_bind"
+
 	"github.com/gin-gonic/gin"
 	"github.com/qifengzhang007/sql_res_to_tree"
 	"go.uber.org/zap"
@@ -164,12 +165,16 @@ func (a *AuthSystemMenuModel) DeleteData(id int) bool {
 // 根据IDS获取菜单信息
 func (a *AuthSystemMenuModel) GetByIds(ids []int) (AuthSystemMenuTree []AuthSystemMenuTree) {
 	sql := `
-			SELECT a.id ,a.fid, a.title, a.name, TRIM(a.icon) as icon, a.name as  path, a.node_level,a.component ,a.is_out_page,
-			IFNULL((SELECT 1 FROM tb_auth_system_menu b WHERE  b.fid=a.id  LIMIT 1),0) as has_sub_node
-			FROM tb_auth_system_menu a  WHERE id IN (?) AND a.status=1 
-			ORDER BY a.sort desc
+		select  *  from (
+		  SELECT a.id ,a.fid, a.title, a.name, TRIM(a.icon) as icon, a.name as  path, a.node_level,a.component ,a.is_out_page,
+		  IFNULL((SELECT 1 FROM tb_auth_system_menu b WHERE  b.status=1  and b.fid=a.id  and   b.id in  (?)  LIMIT 1),0) as has_sub_node,a.sort
+		  FROM tb_auth_system_menu a  WHERE a.id IN  (?)  AND a.status=1 
+		  ) as  tmp	
+		WHERE
+		(case when tmp.has_sub_node=0  then   tmp.component!=''  else  1 end)
+		ORDER BY sort desc
 		`
-	a.Raw(sql, ids).Scan(&AuthSystemMenuTree)
+	a.Raw(sql, ids, ids).Scan(&AuthSystemMenuTree)
 	return
 }
 

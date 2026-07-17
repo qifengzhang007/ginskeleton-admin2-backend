@@ -21,7 +21,7 @@ func (a *AuthPostMountHasMenuModel) TableName() string {
 
 // 根据id获取菜单id
 func (a *AuthPostMountHasMenuModel) GetByIds(ids []int) (AuthPostMountHasMenuModel []AuthPostMountHasMenuModel) {
-	a.Where("fr_auth_orgnization_post_id IN ?", ids).Select("distinct fr_auth_system_menu_id").Find(&AuthPostMountHasMenuModel)
+	a.Where("fr_auth_orgnization_post_id IN (?) AND status=1", ids).Select("distinct fr_auth_system_menu_id").Find(&AuthPostMountHasMenuModel)
 	return
 }
 

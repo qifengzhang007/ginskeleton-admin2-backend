@@ -1,16 +1,18 @@
 package curd
 
 import (
+	"fmt"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/middleware/my_jwt"
 	modeAuth "ginskeleton/app/model/auth"
 	"ginskeleton/app/model/users"
 	"ginskeleton/app/utils/md5_encrypt"
+	"strconv"
+	"strings"
+
 	"github.com/gin-gonic/gin"
 	"github.com/qifengzhang007/sql_res_to_tree"
 	"go.uber.org/zap"
-	"strconv"
-	"strings"
 )
 
 func CreateUserCurdFactory() *UsersCurd {
@@ -39,6 +41,7 @@ func (u *UsersCurd) FindUserInfo(userId int64) *userWithMenus {
 	data.UsersModel = *user
 	orgIds := u.getUserAllOrgIds(user.Id)
 	//根据岗位ID获取拥有的菜单ID,去重
+	fmt.Println("全部的orgIds:", orgIds)
 	menuIdModel := modeAuth.CreateAuthPostMountHasMenuModelFactory("").GetByIds(orgIds)
 	menuIdArray := []int{}
 	for k, _ := range menuIdModel {

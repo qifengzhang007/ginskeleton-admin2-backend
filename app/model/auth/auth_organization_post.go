@@ -171,7 +171,7 @@ func (a *AuthOrganizationPostModel) HasSubList(id int) (count int64) {
 }
 
 func (a *AuthOrganizationPostModel) GetByIds(ids []int) (AuthOrganizationPostModel []AuthOrganizationPostModel) {
-	a.Where("id IN ?", ids).Find(&AuthOrganizationPostModel)
+	a.Where("id IN (?)", ids).Find(&AuthOrganizationPostModel)
 	return
 }
 

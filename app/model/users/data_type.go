@@ -46,10 +46,14 @@ type UserInfo struct {
 	IsSystemManage             int    `json:"is_system_manage"`
 }
 
-// 用户岗位信息相关
-type PathInfoItem struct {
-	Id           float64 `json:"id"`
-	OrgNum       string  `json:"org_num"`
-	OrgAddr      string  `json:"org_addr"`
-	SuperOrgAddr string  `json:"super_org_addr"`
+// 用户挂接的所有岗位信息
+type UserAllPostList struct {
+	PostMembersId int    `json:"post_members_id"`
+	FrUserId      int    `json:"org_num"`
+	RealName      string `json:"real_name"`
+	Id            int    `json:"id"`
+	Title         string `json:"title"`
+	Fid           int    `json:"fid"`
+	PathInfo      string `json:"path_info"`
+	Ftitle        string `json:"ftitle"`
 }

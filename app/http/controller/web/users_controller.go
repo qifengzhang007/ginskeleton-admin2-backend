@@ -110,10 +110,9 @@ func (u *Users) AdminMocOtherUser(context *gin.Context) {
 					return
 				}
 			}
-
 		}
 	}
-	response.Fail(context, consts.AdminMocOtherUserFailCode, consts.AdminMocOtherUserFailMsg+" ,请联系管理员查看日志排查问题", "")
+	response.Fail(context, consts.AdminMocOtherUserFailCode, consts.AdminMocOtherUserFailMsg+" ,请联系管理员查看日志排查问题", "只有系统管理员可模拟其他用户")
 }
 
 // 查询用户所有的岗位信息，垂直展示
@@ -124,7 +123,8 @@ func (u *Users) GetVerticalPostName(context *gin.Context) {
 		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": gin.H{
 			"user_id":          userId,
 			"vertical_post":    orgPostNamePath,
-			"vertical_post_id": orgPostIdPath}})
+			"vertical_post_id": orgPostIdPath,
+		}})
 		return
 	}
 	response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
