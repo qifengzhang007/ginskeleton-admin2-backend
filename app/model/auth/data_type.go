@@ -61,16 +61,17 @@ type AllAuth struct {
 
 // 定义不同的查询结果返回的数据结构体
 type MemberList struct {
-	Id        int    `json:"id"`
-	OrgPostId int    `json:"org_post_id"`
-	UserId    int    `json:"user_id"`
-	UserName  string `json:"user_name"`
-	RealName  string `json:"real_name"`
-	Status    int    `json:"status"`
-	PostName  string `json:"post_name"`
-	Remark    string `json:"remark"`
-	CreatedAt string `json:"created_at"`
-	UpdatedAt string `json:"updated_at"`
+	Id             int    `json:"id"`
+	OrgPostId      int    `json:"org_post_id"`
+	UserId         int    `json:"user_id"`
+	UserName       string `json:"user_name"`
+	RealName       string `json:"real_name"`
+	IsSystemManage int    `json:"is_system_manage"`
+	Status         int    `json:"status"`
+	PostName       string `json:"post_name"`
+	Remark         string `json:"remark"`
+	CreatedAt      string `json:"created_at"`
+	UpdatedAt      string `json:"updated_at"`
 }
 
 // 查询显示的菜单列表，结合了待分配的按钮作为子级数据显示
@@ -147,3 +148,14 @@ type SystemMenuButtonList struct {
 
 // 多层级树形列表，子级可能需要使用的临时常量
 const TmpVal = 100000
+
+// 岗位扩展的数据权限节点
+type ExtraOrgList struct {
+	Id                          int    `json:"id"`
+	FkAuthOrganizationPostId    int    `json:"fk_auth_organization_post_id"`
+	FkAuthOrganizationPostName  string `json:"fk_auth_organization_post_name"`
+	HasAuthOrganizationPostId   int    `json:"has_auth_organization_post_id"`
+	HasAuthOrganizationPostName string `json:"has_auth_organization_post_name"`
+	Status                      int    `json:"status"`
+	Remark                      string `json:"remark"`
+}

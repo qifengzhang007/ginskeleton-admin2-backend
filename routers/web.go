@@ -136,6 +136,8 @@ func InitWebRouter() *gin.Engine {
 				postMembers.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersCreate"))
 				postMembers.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersEdit"))
 				postMembers.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersDestroy"))
+				// 查询岗位扩展的数据权限节点
+				postMembers.GET("extra_org_list", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersExtraOrgList"))
 			}
 
 			// 按钮公共模块

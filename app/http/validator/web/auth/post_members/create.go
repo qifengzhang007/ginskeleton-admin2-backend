@@ -2,23 +2,28 @@ package post_members
 
 import (
 	"ginskeleton/app/global/consts"
+	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/controller/web/auth"
 	"ginskeleton/app/http/validator/core/data_transfer"
+	"ginskeleton/app/http/validator/web/auth/post_members/types"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
 type PostMembersCreate struct {
-	BaseField
+	types.Create
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明
 func (p PostMembersCreate) CheckParams(context *gin.Context) {
 	//1.基本的验证规则没有通过
-	if err := context.ShouldBind(&p); err != nil {
+	if err := context.ShouldBindJSON(&p); err != nil {
 		response.ValidatorError(context, err)
 		return
 	}
+	context.Set(variable.PostMemberCreateKey, p.Create)
+
 	//  该函数主要是将本结构体的字段（成员）按照 consts.ValidatorPrefix+ json标签对应的 键 => 值 形式直接传递给下一步（控制器）
 	extraAddBindDataContext := data_transfer.DataAddContext(p, consts.ValidatorPrefix, context)
 	if extraAddBindDataContext == nil {

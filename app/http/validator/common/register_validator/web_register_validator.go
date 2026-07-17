@@ -34,10 +34,6 @@ func WebRegisterValidator() {
 
 	key = consts.ValidatorPrefix + "UsersLogin"
 	containers.Set(key, users.Login{})
-	key = consts.ValidatorPrefix + "VerticalPostName"
-	containers.Set(key, users.UserWithVerticalPostName{})
-	key = consts.ValidatorPrefix + "UserMocOtherUser"
-	containers.Set(key, users.UserMocOtherUser{})
 
 	key = consts.ValidatorPrefix + "RefreshToken"
 	containers.Set(key, users.RefreshToken{})
@@ -133,6 +129,11 @@ func WebRegisterValidator() {
 		containers.Set(key, analysis.UserListWithPost{})
 		key = consts.ValidatorPrefix + "OrgPostGetByUserId"
 		containers.Set(key, analysis.OrgPostGetByUserId{})
+
+		key = consts.ValidatorPrefix + "VerticalPostName"
+		containers.Set(key, users.UserWithVerticalPostName{})
+		key = consts.ValidatorPrefix + "UserMocOtherUser"
+		containers.Set(key, users.UserMocOtherUser{})
 	}
 	//6.岗位成员表
 	{
@@ -144,6 +145,8 @@ func WebRegisterValidator() {
 		containers.Set(key, post_members.PostMembersEdit{})
 		key = consts.ValidatorPrefix + "PostMembersDestroy"
 		containers.Set(key, post_members.PostMembersDestroy{})
+		key = consts.ValidatorPrefix + "PostMembersExtraOrgList"
+		containers.Set(key, post_members.ExtraOrgList{})
 	}
 
 	//按钮部分

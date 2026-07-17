@@ -43,6 +43,10 @@ var (
 	SystemCreateKey         = "system_menu_create" // 系统菜单数据编辑界面用户以 raw 格式提交的 json 存储在上下文的键
 	SystemEditKey           = "system_menu_edit"
 	SystemWfActionParamsKey = "system_wf_approve_action_params"
+
+	//岗位成员
+	PostMemberCreateKey = "PostMemberCreateKey"
+	PostMemberEditKey   = "PostMemberEditKey"
 )
 
 func init() {

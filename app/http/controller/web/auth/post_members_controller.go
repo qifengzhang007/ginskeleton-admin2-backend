@@ -4,6 +4,7 @@ import (
 	"ginskeleton/app/global/consts"
 	modeAuth "ginskeleton/app/model/auth"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -54,4 +55,16 @@ func (p *PostMembersController) Destroy(context *gin.Context) {
 	} else {
 		response.Fail(context, consts.CurdDeleteFailCode, consts.CurdDeleteFailMsg, " 只能删除 admin 之外的用户")
 	}
+}
+
+// 查询岗位额外扩展的组织机构节点列表（配置数据权限使用）
+func (p *PostMembersController) ExtraOrgList(context *gin.Context) {
+	orgId := context.GetFloat64(consts.ValidatorPrefix + "fk_auth_organization_post_id")
+	M := modeAuth.CreateAuthPostMembersModelFactory("")
+	if list := M.ExtraOrgList(int(orgId)); len(list) > 0 {
+		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": 100, "data": list})
+		return
+	}
+
+	response.Fail(context, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
 }
