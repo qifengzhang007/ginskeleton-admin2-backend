@@ -1,7 +1,6 @@
 package curd
 
 import (
-	"fmt"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/middleware/my_jwt"
 	modeAuth "ginskeleton/app/model/auth"
@@ -41,7 +40,6 @@ func (u *UsersCurd) FindUserInfo(userId int64) *userWithMenus {
 	data.UsersModel = *user
 	orgIds := u.getUserAllOrgIds(user.Id)
 	//根据岗位ID获取拥有的菜单ID,去重
-	fmt.Println("全部的orgIds:", orgIds)
 	menuIdModel := modeAuth.CreateAuthPostMountHasMenuModelFactory("").GetByIds(orgIds)
 	menuIdArray := []int{}
 	for k, _ := range menuIdModel {
