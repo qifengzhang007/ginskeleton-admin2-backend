@@ -6,11 +6,13 @@ import (
 	"ginskeleton/app/http/validator/core/data_transfer"
 	"ginskeleton/app/http/validator/web/auth/common_data_type"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
 type List struct {
 	UserName
+	OrgName string `form:"org_name" json:"org_name"`
 	common_data_type.Page
 }
 

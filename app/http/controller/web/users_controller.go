@@ -147,11 +147,12 @@ func (u *Users) RefreshToken(context *gin.Context) {
 // 3.用户查询（show）
 func (u *Users) List(context *gin.Context) {
 	userName := context.GetString(consts.ValidatorPrefix + "user_name")
+	orgName := context.GetString(consts.ValidatorPrefix + "org_name")
 	page := context.GetFloat64(consts.ValidatorPrefix + "page")
 	limit := context.GetFloat64(consts.ValidatorPrefix + "limit")
 	limitStart := (page - 1) * limit
 
-	totalCounts, showList := users.CreateUserFactory("").List(userName, int(limitStart), int(limit))
+	totalCounts, showList := users.CreateUserFactory("").List(userName, orgName, int(limitStart), int(limit))
 	if totalCounts > 0 && showList != nil {
 		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": showList})
 	} else {

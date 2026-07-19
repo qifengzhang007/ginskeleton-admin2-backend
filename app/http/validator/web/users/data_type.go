@@ -1,13 +1,14 @@
 package users
 
 type BaseField struct {
-	UserName string   `form:"user_name" json:"user_name" binding:"required,min=2"`
-	Pass     string   `form:"pass" json:"pass" binding:"required,min=6"`
-	RealName string   `form:"real_name" json:"real_name" binding:"required,min=2"`
-	Avatar   string   `form:"avatar" json:"avatar"`
-	Phone    string   `form:"phone" json:"phone"`
-	Status   *float64 `form:"status" json:"status" binding:"required,min=0"`
-	Remark   string   `form:"remark" json:"remark"`
+	UserName                 string `form:"user_name" json:"user_name" binding:"required,min=2"`
+	Pass                     string `form:"pass" json:"pass" binding:"required,min=6"`
+	RealName                 string `form:"real_name" json:"real_name" binding:"required,min=2"`
+	Avatar                   string `form:"avatar" json:"avatar"`
+	Phone                    string `form:"phone" json:"phone"`
+	Status                   *int   `form:"status" json:"status" binding:"required,min=0"`
+	FrAuthOrganizationPostId int    `form:"fr_auth_organization_post_id" json:"fr_auth_organization_post_id"`
+	Remark                   string `form:"remark" json:"remark"`
 }
 
 type Id struct {

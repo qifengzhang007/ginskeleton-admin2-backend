@@ -57,3 +57,8 @@ type UserAllPostList struct {
 	PathInfo      string `json:"path_info"`
 	Ftitle        string `json:"ftitle"`
 }
+
+type UsersList struct {
+	UsersModel
+	OrganizationPostName string `json:"organization_post_name"`
+}

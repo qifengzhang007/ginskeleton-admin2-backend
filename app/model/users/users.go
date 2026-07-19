@@ -20,15 +20,16 @@ func CreateUserFactory(sqlType string) *UsersModel {
 
 type UsersModel struct {
 	model.BaseModel
-	UserName    string `gorm:"column:user_name" json:"user_name"`
-	Pass        string `json:"pass"`
-	Phone       string `json:"phone"`
-	RealName    string `gorm:"column:real_name" json:"real_name"`
-	Status      int    `json:"status"`
-	Avatar      string `gorm:"column:avatar" json:"avatar"`
-	LoginTimes  int    `json:"login_times"`
-	Remark      string `json:"remark"`
-	LastLoginIp string `gorm:"column:last_login_ip" json:"last_login_ip"`
+	UserName                 string `gorm:"column:user_name" json:"user_name"`
+	Pass                     string `json:"pass"`
+	Phone                    string `json:"phone"`
+	RealName                 string `gorm:"column:real_name" json:"real_name"`
+	Status                   int    `json:"status"`
+	FrAuthOrganizationPostId int    `json:"fr_auth_organization_post_id"`
+	Avatar                   string `gorm:"column:avatar" json:"avatar"`
+	LoginTimes               int    `json:"login_times"`
+	Remark                   string `json:"remark"`
+	LastLoginIp              string `gorm:"column:last_login_ip" json:"last_login_ip"`
 }
 
 // 表名
@@ -219,25 +220,36 @@ func (u *UsersModel) PostList(nameKeyWords, orgPostName string, limitStart, limi
 }
 
 // 根据关键词查询用户表的条数
-func (u *UsersModel) getCounts(userName string) (counts int64) {
-	sql := "select  count(*) as counts from tb_users WHERE  ( user_name like ? or real_name like  ?) "
-	if _ = u.Raw(sql, "%"+userName+"%", "%"+userName+"%").First(&counts); counts > 0 {
+func (u *UsersModel) getCounts(userName, belongOrgName string) (counts int64) {
+	sql := `
+			SELECT  count(*) as counts from tb_users  a 
+			LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id  
+			WHERE  
+			    ( a.user_name like ? or a.real_name like  ?)
+			AND 
+			    (b.title  like   ?)
+		`
+	if _ = u.Raw(sql, "%"+userName+"%", "%"+userName+"%", "%"+belongOrgName+"%").First(&counts); counts > 0 {
 		return counts
-	} else {
-		return 0
 	}
+	return 0
 }
 
 // 查询（根据关键词模糊查询）
-func (u *UsersModel) List(userName string, limitStart, limitItems int) (totalCounts int64, list []UsersModel) {
-	totalCounts = u.getCounts(userName)
+func (u *UsersModel) List(userName, belongOrgName string, limitStart, limitItems int) (totalCounts int64, list []UsersList) {
+	totalCounts = u.getCounts(userName, belongOrgName)
 	if totalCounts > 0 {
 		sql := `
 			SELECT  a.id, a.user_name, a.real_name,a.avatar, a.phone, a.status,a.last_login_ip,a.remark,a.login_times,
-			created_at,updated_at  
-			FROM  tb_users a WHERE  ( user_name LIKE ? OR real_name LIKE  ?) LIMIT ?,?
+			 a.fr_auth_organization_post_id,b.title as organization_post_name ,a.created_at,a.updated_at  
+			FROM  tb_users a LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id 
+			WHERE 
+			( a.user_name LIKE ? OR a.real_name LIKE  ?) 
+			AND 
+			(b.title  like   ?)
+			LIMIT ?,?
 			`
-		if res := u.Raw(sql, "%"+userName+"%", "%"+userName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
+		if res := u.Debug().Raw(sql, "%"+userName+"%", "%"+userName+"%", "%"+belongOrgName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
 			return totalCounts, list
 		} else {
 			return totalCounts, nil
@@ -299,7 +311,7 @@ func (u *UsersModel) UpdateData(c *gin.Context) bool {
 		// omit 忽略指定字段
 		if len(tmp.Pass) > 0 {
 			if u.OauthResetToken(tmp.Id, tmp.Pass, tmp.LastLoginIp) {
-				if res := u.Debug().Omit("CreatedAt").Save(&tmp); res.Error == nil {
+				if res := u.Omit("CreatedAt").Save(&tmp); res.Error == nil {
 					return true
 				} else {
 					variable.ZapLog.Error("UsersModel 数据更更新出错", zap.Error(res.Error))
@@ -346,7 +358,7 @@ func (u *UsersModel) deleteDataHook(id int) {
 
 // 权限分配查询（包含用户岗位信息）
 func (u *UsersModel) ListWithPost(userName string, limitStart, limitItems int) (totalCounts int64, list []AnalysisiUserList) {
-	totalCounts = u.getCounts(userName)
+	totalCounts = u.getCounts(userName, "")
 	if totalCounts > 0 {
 		sql := `
 		SELECT  a.id, a.user_name, a.real_name, 
