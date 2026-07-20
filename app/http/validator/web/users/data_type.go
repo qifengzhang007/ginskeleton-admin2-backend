@@ -12,11 +12,11 @@ type BaseField struct {
 }
 
 type Id struct {
-	Id float64 `form:"id" json:"id" binding:"required,min=1"` // 注意：gin框架数字的存储形式都是 float64
+	Id float64 `form:"id" json:"id" binding:"required,min=1"`
 }
 
 type MenuId struct {
-	MenuId float64 `form:"menu_id" json:"menu_id" binding:"required,min=1"` // 注意：gin框架数字的存储形式都是 float64
+	MenuId float64 `form:"menu_id" json:"menu_id" binding:"required,min=1"`
 }
 
 type UserName struct {
