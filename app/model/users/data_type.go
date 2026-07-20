@@ -39,7 +39,6 @@ type TokenToRedis struct {
 // 用户基本信息
 type UserInfo struct {
 	UsersModel
-	FkAuthOrganizationPostId   int    `json:"fk_auth_organization_post_id"`
 	FkAuthOrganizationPostName string `json:"fk_auth_organization_post_name"`
 	Token                      string `json:"token"`
 	Status                     int    `json:"status"`
