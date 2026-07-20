@@ -227,7 +227,7 @@ func (u *UsersModel) getCounts(userName, belongOrgName string) (counts int64) {
 			WHERE  
 			    ( a.user_name like ? or a.real_name like  ?)
 			AND 
-			    (b.title  like   ?)
+			    (IFNULL(b.title,'')   like   ?)
 		`
 	if _ = u.Raw(sql, "%"+userName+"%", "%"+userName+"%", "%"+belongOrgName+"%").First(&counts); counts > 0 {
 		return counts
@@ -246,7 +246,7 @@ func (u *UsersModel) List(userName, belongOrgName string, limitStart, limitItems
 			WHERE 
 			( a.user_name LIKE ? OR a.real_name LIKE  ?) 
 			AND 
-			(b.title  like   ?)
+			(IFNULL(b.title,'')   like   ?)
 			LIMIT ?,?
 			`
 		if res := u.Debug().Raw(sql, "%"+userName+"%", "%"+userName+"%", "%"+belongOrgName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
