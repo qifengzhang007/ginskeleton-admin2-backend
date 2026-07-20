@@ -115,9 +115,9 @@ func (u *UsersModel) OauthRefreshToken(userId, expiresAt int64, oldToken, newTok
 func (u *UsersModel) OauthResetToken(userId int64, newPass, clientIp string) bool {
 	//如果用户新旧密码一致，直接返回true，不需要处理
 	userItem, err := u.ShowOneItem(userId)
-	if userItem != nil && err == nil && userItem.Pass == newPass {
+	if err == nil && userItem.Pass == newPass {
 		return true
-	} else if userItem != nil {
+	} else if err == nil && userItem.Pass != newPass {
 		maxOnlineUsers := variable.ConfigYml.GetInt("Token.JwtTokenOnlineUsers")
 		sql := "UPDATE  tb_auth_access_tokens  SET  revoked=1,updated_at=NOW(),action_name='ResetPass',client_ip=?  WHERE  fr_user_id=? AND revoked=0 ORDER BY id DESC LIMIT ?  "
 		if u.Exec(sql, clientIp, userId, maxOnlineUsers).Error == nil {
@@ -174,14 +174,20 @@ func (u *UsersModel) SetTokenInvalid(userId int) bool {
 }
 
 // 根据用户ID查询一条信息
-func (u *UsersModel) ShowOneItem(userId int64) (*UsersModel, error) {
-	sql := "SELECT  a.id, a.user_name,a.real_name, a.login_times,a.phone, a.avatar,a.status,a.login_times,a.remark,a.created_at,a.updated_at FROM  tb_users  a  WHERE a.status=1 and   a.id=? LIMIT 1"
-	result := u.Raw(sql, userId).First(u)
-	if result.Error == nil {
-		return u, nil
-	} else {
-		return nil, result.Error
+func (u *UsersModel) ShowOneItem(userId int64) (item UsersList, err error) {
+	sql := `
+	SELECT  a.id, a.user_name,a.real_name, a.login_times,a.phone, a.avatar,a.status,a.login_times,
+	a.remark,a.created_at,a.updated_at ,a.fr_auth_organization_post_id,b.title AS organization_post_name
+	FROM  tb_users  a  LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id    
+	WHERE 
+	a.status=1 and   a.id=? 
+	LIMIT 1
+	`
+	result := u.Raw(sql, userId).First(&item)
+	if err = result.Error; err == nil {
+		return item, nil
 	}
+	return
 }
 
 // 根据关键词查询用户表的条数

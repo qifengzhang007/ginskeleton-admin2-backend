@@ -27,18 +27,16 @@ func (u *UsersCurd) Register(userName, pass, userIp string) bool {
 	return u.userModel.Register(userName, pass, userIp)
 }
 
-type userWithMenus struct {
-	users.UsersModel
+type UserWithMenus struct {
+	users.UsersList
 	Menus []modeAuth.AuthSystemMenuTree `json:"menus"`
 }
 
 // 获取用户信息并处理业务逻辑
-func (u *UsersCurd) FindUserInfo(userId int64) *userWithMenus {
-	var data = &userWithMenus{}
-	var user *users.UsersModel = nil
-	user, _ = u.userModel.ShowOneItem(userId)
-	data.UsersModel = *user
-	orgIds := u.getUserAllOrgIds(user.Id)
+func (u *UsersCurd) FindUserInfo(userId int64) *UserWithMenus {
+	var data = &UserWithMenus{}
+	data.UsersList, _ = u.userModel.ShowOneItem(userId)
+	orgIds := u.getUserAllOrgIds(data.UsersList.Id)
 	//根据岗位ID获取拥有的菜单ID,去重
 	menuIdModel := modeAuth.CreateAuthPostMountHasMenuModelFactory("").GetByIds(orgIds)
 	menuIdArray := []int{}
