@@ -418,10 +418,10 @@ func (u *UsersModel) GetUserInfo(userId int64) (info UserInfo) {
 	sql := `
 		SELECT
 		a.id, a.real_name,a.user_name,a.phone,a.login_times,a.avatar,a.status,
-		a.fr_auth_organization_post,c.title  AS   fr_auth_organization_post_name,b.is_system_manage
+		a.fr_auth_organization_post_id,c.title  AS   fr_auth_organization_post_name,b.is_system_manage
 		FROM  tb_users   a  
 		LEFT JOIN  tb_auth_post_members  b    ON  a.id=b.fr_user_id
-		LEFT JOIN  tb_auth_organization_post  c    ON  a.fr_auth_organization_post=c.id
+		LEFT JOIN  tb_auth_organization_post  c    ON  a.fr_auth_organization_post_id=c.id
 		WHERE
 		a.id=? 
 		ORDER  BY b.is_system_manage  DESC
