@@ -3,9 +3,10 @@ package auth
 import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/model"
-	"go.uber.org/zap"
 	"strconv"
 	"strings"
+
+	"go.uber.org/zap"
 )
 
 func CreateAuthMenuAssignFactory(sqlType string) *AuthMenuAssignModel {
@@ -30,7 +31,7 @@ func (a *AuthMenuAssignModel) GetSystemMenuButtonList() (counts int64, data []Au
 			SELECT 
 			@row_number:=@row_number+1 as  auto_key, IFNULL( c.id,0)+? AS button_id,
 			IFNULL( b.fr_auth_system_menu_id,0) AS fr_auth_system_menu_id,
-			IFNULL(c.cn_name,'') AS button_name,
+			COALESCE(NULLIF(b.button_alias_name,''),IFNULL(c.cn_name,''))  AS button_name,
 			'button' AS node_type,
 			0  AS  expand,
 			0 AS sort
@@ -88,7 +89,7 @@ func (a *AuthMenuAssignModel) GetAssignedMenuButtonList(orgPostId int) (counts i
 }
 
 // 给组织机构（部门、岗位）分配菜单权限
-func (a *AuthMenuAssignModel) AssginAuthForOrg(orgId, systemMenuButtonId, systemMenuFid int, nodeType string) (assignRes bool) {
+func (a *AuthMenuAssignModel) AssginAuthForOrg(orgId, systemMenuButtonId, systemMenuFid int, nodeType, title string) (assignRes bool) {
 
 	// 权限分配模块
 	// 如果在前端界面一次性批量勾线上百条节点同时分配，前端会并发提交，后台sql执行时可能会遇见死锁状态发生（insert into 时发生了死锁）
@@ -124,12 +125,12 @@ func (a *AuthMenuAssignModel) AssginAuthForOrg(orgId, systemMenuButtonId, system
 		var temId int
 		if res := a.Raw(sql, orgId, systemMenuFid).First(&temId); res.Error == nil {
 			sql = `
-					INSERT  INTO tb_auth_post_mount_has_menu_button(fr_auth_post_mount_has_menu_id,fr_auth_button_cn_en_id)
-					SELECT ?,? FROM  DUAL  WHERE   NOT EXISTS(SELECT 1 FROM tb_auth_post_mount_has_menu_button a  force index(idx_menu_button)  WHERE  a.fr_auth_post_mount_has_menu_id=? AND a.fr_auth_button_cn_en_id=? FOR UPDATE)
+					INSERT  INTO tb_auth_post_mount_has_menu_button(fr_auth_post_mount_has_menu_id,fr_auth_button_cn_en_id,button_alias_name)
+					SELECT ?,?,? FROM  DUAL  WHERE   NOT EXISTS(SELECT 1 FROM tb_auth_post_mount_has_menu_button a  force index(idx_menu_button)  WHERE  a.fr_auth_post_mount_has_menu_id=? AND a.fr_auth_button_cn_en_id=? FOR UPDATE)
 					`
 			if buttonId > 0 {
 			label1:
-				if res = a.Exec(sql, temId, buttonId, temId, buttonId); res.Error == nil {
+				if res = a.Exec(sql, temId, buttonId, title, temId, buttonId); res.Error == nil {
 					// 3.继续分配接口的访问权限(casbin_rules写入相关数据)
 					var lastID int
 					sql = "SELECT id  FROM tb_auth_post_mount_has_menu_button where  fr_auth_post_mount_has_menu_id=?  AND fr_auth_button_cn_en_id=?"

@@ -97,19 +97,19 @@ func (a *AuthSystemMenuButtonModel) UpdateData(menuEdit data_type.MenuEdit) bool
 		} else {
 			// 如果 id 为 0 表示修改的过程中新增了数据
 			sql := `
-				INSERT   INTO tb_auth_system_menu_button(fr_auth_system_menu_id,fr_auth_button_cn_en_id,request_url,request_method,status,remark,created_at,updated_at)
-				SELECT ?,?,?,?,1,?,?,? FROM  DUAL  WHERE  NOT  EXISTS(
+				INSERT   INTO tb_auth_system_menu_button(fr_auth_system_menu_id,fr_auth_button_cn_en_id,button_alias_name,request_url,request_method,status,remark,created_at,updated_at)
+				SELECT ?,?,?,?,?,1,?,?,? FROM  DUAL  WHERE  NOT  EXISTS(
 				SELECT 1 FROM  tb_auth_system_menu_button a WHERE  a.fr_auth_system_menu_id=?  AND  a.fr_auth_button_cn_en_id=? AND  a.status=1  FOR  UPDATE
 				)
 			`
-			if res := a.Exec(sql, item.FrAuthSystemMenuId, item.FrAuthButtonCnEnId, item.RequestUrl, item.RequestMethod, item.Remark, item.CreatedAt, item.UpdatedAt, item.FrAuthSystemMenuId, item.FrAuthButtonCnEnId); res.Error != nil {
+			if res := a.Exec(sql, item.FrAuthSystemMenuId, item.FrAuthButtonCnEnId, item.ButtonAliasName, item.RequestUrl, item.RequestMethod, item.Remark, item.CreatedAt, item.UpdatedAt, item.FrAuthSystemMenuId, item.FrAuthButtonCnEnId); res.Error != nil {
 				variable.ZapLog.Error("修改界面ID未生成，新增了数据，执行sql出错：", zap.Error(res.Error))
 				return false
 			} else {
 				sql = `
-					UPDATE tb_auth_system_menu_button  SET  request_url=?,request_method=?,remark=?  WHERE  fr_auth_system_menu_id=? AND fr_auth_button_cn_en_id=?
+					UPDATE tb_auth_system_menu_button  SET button_alias_name=?,request_url=?,request_method=?,remark=?  WHERE  fr_auth_system_menu_id=? AND fr_auth_button_cn_en_id=?
 				`
-				if res = a.Exec(sql, item.RequestUrl, item.RequestMethod, item.Remark, item.FrAuthSystemMenuId, item.FrAuthButtonCnEnId); res.Error != nil {
+				if res = a.Exec(sql, item.ButtonAliasName, item.RequestUrl, item.RequestMethod, item.Remark, item.FrAuthSystemMenuId, item.FrAuthButtonCnEnId); res.Error != nil {
 					variable.ZapLog.Error("修改界面ID未生成，针对已输入文本继续做了修改，执行sql出错：", zap.Error(res.Error))
 					return false
 				}
@@ -150,7 +150,7 @@ func (a *AuthSystemMenuButtonModel) InsertMap(data map[string]interface{}) bool 
 // 根据菜单ID获取按钮信息
 func (a *AuthSystemMenuButtonModel) MenuButton(menuId int) (data []SystemMenuButtonList) {
 	sql := `
-		SELECT a.fr_auth_button_cn_en_id,a.fr_auth_system_menu_id, a.id,a.remark, a.request_url, a.request_method, a.status, b.cn_name as button_name 
+		SELECT a.fr_auth_button_cn_en_id,a.button_alias_name,a.fr_auth_system_menu_id, a.id,a.remark, a.request_url, a.request_method, a.status, b.cn_name as button_name 
 		FROM tb_auth_system_menu_button a left join tb_auth_button_cn_en b on a.fr_auth_button_cn_en_id = b.id WHERE a.fr_auth_system_menu_id = ?
 	`
 	a.Raw(sql, menuId).Scan(&data)

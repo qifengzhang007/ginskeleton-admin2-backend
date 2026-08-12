@@ -47,7 +47,9 @@ func (a *AuthSystemMenuModel) List(limitStart int, limit int, fid int, title str
 		sql := `
 			SELECT   a.id,  a.fid,  a.icon,  a.title,  a.name,  a.path,  a.component, a.status,a.remark ,a.sort,a.is_out_page,a.node_level,
 			IFNULL(b.fr_auth_system_menu_id ,0) AS fr_auth_system_menu_id,
-			IFNULL(c.id,0)  AS button_id,IFNULL(c.cn_name,'')  AS   button_name, IFNULL(c.color,'') AS  button_color 
+			IFNULL(c.id,0)  AS button_id,
+			COALESCE(NULLIF(b.button_alias_name,''),IFNULL(c.cn_name,''))  AS   button_name, 
+			IFNULL(c.color,'') AS  button_color 
 			FROM   tb_auth_system_menu a  LEFT JOIN  tb_auth_system_menu_button  b ON  a.id =b.fr_auth_system_menu_id
 			LEFT  JOIN  tb_auth_button_cn_en  c  ON  c.id=b.fr_auth_button_cn_en_id
 			WHERE a.id  IN(

@@ -41,7 +41,7 @@ func (a *SystemMenuAssignController) AssignAuthToOrg(context *gin.Context) {
 
 	if menuList, ok := context.MustGet("auth_assign_menu_list").(data_type.MenuButtonList); ok {
 		for _, item := range menuList {
-			res := menuAssignFac.AssginAuthForOrg(int(item.OrgPostId), int(item.SystemMenuButtonId), int(item.SystemMenuFid), item.NodeType)
+			res := menuAssignFac.AssginAuthForOrg(int(item.OrgPostId), int(item.SystemMenuButtonId), int(item.SystemMenuFid), item.NodeType, item.Title)
 			if !res {
 				response.Fail(context, consts.AuthAssginFailCode, consts.AuthAssginFailMsg, "")
 				return
@@ -51,7 +51,7 @@ func (a *SystemMenuAssignController) AssignAuthToOrg(context *gin.Context) {
 
 	if buttonList, ok := context.MustGet("auth_assign_button_list").(data_type.MenuButtonList); ok {
 		for _, item := range buttonList {
-			res := menuAssignFac.AssginAuthForOrg(int(item.OrgPostId), int(item.SystemMenuButtonId), int(item.SystemMenuFid), item.NodeType)
+			res := menuAssignFac.AssginAuthForOrg(int(item.OrgPostId), int(item.SystemMenuButtonId), int(item.SystemMenuFid), item.NodeType, item.Title)
 			if !res {
 				response.Fail(context, consts.AuthAssginFailCode, consts.AuthAssginFailMsg, "")
 				return
