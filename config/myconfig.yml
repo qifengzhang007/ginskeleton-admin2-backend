@@ -1,0 +1,6 @@
+# 自定义配置文件
+# 获取示例：	val := variable.MyConfigYml.GetString("Project.Name")
+Project:
+  Name: "XXX 系统"
+  Version: "1.0.0"
+  Release: "yyyy-mm-dd"
