@@ -68,7 +68,7 @@ func (a *AuthMenuAssignModel) GetAssignedMenuButtonList(orgPostId int) (counts i
 			@row_number:=@row_number+1 as auto_key,
 			IFNULL(c.id,0)   AS  post_mount_has_menu_button_id,
 			a.fr_auth_system_menu_id,
-			IFNULL(d.cn_name,'')  AS  button_name,
+			COALESCE(NULLIF(c.button_alias_name,''),IFNULL(d.cn_name,'') ) AS button_name,
 			'button' AS node_type,
 			0 AS expand, a.fr_auth_orgnization_post_id  AS org_post_id,
 			a.id  AS  auth_post_mount_has_menu_id  ,0 AS  sort1,  d.id  AS sort2

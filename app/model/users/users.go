@@ -255,7 +255,7 @@ func (u *UsersModel) List(userName, belongOrgName string, limitStart, limitItems
 			(IFNULL(b.title,'')   like   ?)
 			LIMIT ?,?
 			`
-		if res := u.Debug().Raw(sql, "%"+userName+"%", "%"+userName+"%", "%"+belongOrgName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
+		if res := u.Raw(sql, "%"+userName+"%", "%"+userName+"%", "%"+belongOrgName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
 			return totalCounts, list
 		} else {
 			return totalCounts, nil

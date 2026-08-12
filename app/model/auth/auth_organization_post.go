@@ -52,7 +52,7 @@ func (a *AuthOrganizationPostModel) GetOrgListByOrgNames(orgName string) (data [
 	`
 
 	var dataTmp []AuthOrganizationPostTree
-	if a.Debug().Raw(sql, strings.Split(ids, ",")).Scan(&dataTmp).Error == nil {
+	if a.Raw(sql, strings.Split(ids, ",")).Scan(&dataTmp).Error == nil {
 		if err = sql_res_to_tree.CreateSqlResFormatFactory().ScanToTreeData(dataTmp, &data); err == nil {
 			return data, ids, nil
 		} else {
