@@ -58,10 +58,10 @@ func (w *WfApproveActionCtrl) WfRecall(ctx *gin.Context) {
 		response.Fail(ctx, consts.WfApproveActionFailCode, "结束节点 - 不允许操作", "")
 		return
 	}
-	if nodeType == "custom-start" {
-		response.Fail(ctx, consts.WfApproveActionFailCode, "开始节点 - 不允许操作", "")
-		return
-	}
+	// if nodeType == "custom-start" {
+	// 	response.Fail(ctx, consts.WfApproveActionFailCode, "开始节点 - 不允许操作", "")
+	// 	return
+	// }
 
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 	if int(backTo) == 0 {

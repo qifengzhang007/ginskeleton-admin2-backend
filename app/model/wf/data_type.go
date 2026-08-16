@@ -105,3 +105,6 @@ type JoinApproveUsers struct {
 	RealNames      string `json:"real_names"`
 	FkJoinUsersIds string `json:"fk_join_users_ids"`
 }
+
+// 删除流程时 - 出错信息
+const DelWfByApproveNoErr = "删除指定流程编号的所有数据出错，请联系管理员排查日志"

@@ -88,15 +88,6 @@ func (w *WfApproveActionModel) WfSaveCurrentStepV2(ctx *gin.Context) (err error)
 			if err != nil {
 				return errors.New("保存流程出错，请联系管理员排查后台日志")
 			}
-			// 5. 根据 pageCode 更新业务表中的字段
-			if tmp.PageCode == "budgetCreateEditForm" {
-				// 预算填报表单
-				sql = "update  tb_budget_fill  set   approve_no=?,  approve_cur_node='approve-start'   where    uuid=?"
-				err = w.Exec(sql, wfApproveNo, tmp.FormIdUuid).Error
-				if err != nil {
-					return errors.New("保存流程出错，请联系管理员排查后台日志")
-				}
-			}
 
 		} else {
 			// 保存时，存在流程编号，简单更新一下意见即可
@@ -153,18 +144,24 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		tmpApproveActionParams.ApproveAction.AdditionUserIds = strings.TrimRight(tmpApproveActionParams.ApproveAction.AdditionUserIds, ",")
 
 		if tmpApproveActionParams.ApproveAction.WfApproveNo == "" || tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId == 0 {
-			// 首次生成流程编号
-			wfApproveNo = CreateWfNoRecordModel("").GetWfNo(tmpApproveActionParams.ApproveAction.PageCode)
-			tmpApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
+			// 优先复用数据库已经存在的流程信息(同一个表单已经停留在开始节点、且状态为进行中的流程)
+			// 场景：首次提交时，后续逻辑一旦中途出错(接口返回失败)，由于整个操作没有事务，开始节点已经写入数据库，
+			//	但是流程编号回写业务表单的动作不会执行，前端拿不到流程编号，用户再次提交时编号仍然为空，
+			//	如果直接生成新编号，就会插入第二个开始节点，出现 fid=0 重复的脏数据(同一个表单出现多个流程编号)
+			if !w.reuseExistsApproveInfo(&tmpApproveActionParams) {
+				// 首次生成流程编号
+				wfApproveNo = CreateWfNoRecordModel("").GetWfNo(tmpApproveActionParams.ApproveAction.PageCode)
+				tmpApproveActionParams.ApproveAction.WfApproveNo = wfApproveNo
 
-			if err, currentLastId = w.insertStartNode(tmpApproveActionParams); err != nil {
-				return err
-			} else {
-				// 首次插入开始节点到当前步骤表 - 成功后，设置当前步骤id
-				tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId = currentLastId
-				//  开始节点 记录当前流程的图数据 CurrentWfGraphData
-				if err = w.insertCurrentWfGraphData(tmpApproveActionParams); err != nil {
+				if err, currentLastId = w.insertStartNode(tmpApproveActionParams); err != nil {
 					return err
+				} else {
+					// 首次插入开始节点到当前步骤表 - 成功后，设置当前步骤id
+					tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId = currentLastId
+					//  开始节点 记录当前流程的图数据 CurrentWfGraphData
+					if err = w.insertCurrentWfGraphData(tmpApproveActionParams); err != nil {
+						return err
+					}
 				}
 			}
 		}
@@ -187,18 +184,20 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if tmpApproveActionParams.ApproveAction.WfAction == "wfNext" && tmpApproveActionParams.ApproveAction.WfNodeType == "custom-stop" {
 				return errors.New("结束节点 - 无法继续提交")
 			}
+			// 查找当前审批步骤未审批的参与人信息、人数
+			curStepJoinUserInfoList, counts := w.getCurStepJoinUserInfo(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId)
+			noApproveUserCounts = counts
+
 			// 处理多人并审、多人串申的复杂场景
 			// ApproveMethod 审批方式：
 			// 1-单人单审，2-多人单审  单审场景不需要特殊处理
 			// 3-多人并审，4-多人串审  // 需要特殊处理
-
 			if tmpApproveActionParams.ApproveAction.WfAction == "wfNext" &&
 				(tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) {
 				// 1. 当前节点人操作行为 = 下一步(提交) + 多人并审(ApproveMethod=3)
 				// 2. 首先检查下一步node参数是否已经在当前步骤存在，如果存在说明当前人不是第一个审批，那么只需要更新审核人表中的状态
 				// 3. 如果存在，同时当前人已经是最后一个审批人，那么更新参与人表状态 - 程序继续下一步
-				curStepJoinUserInfoList, counts := w.getCurStepJoinUserInfo(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId)
-				noApproveUserCounts = counts
+
 				// len(list)  == 0 表示第一次提交，不需要处理
 				// > 0 表示并审节点已经存在，需要逐个审批
 				if len(curStepJoinUserInfoList) > 0 {
@@ -207,11 +206,14 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 						// 3. 如果存在，同时当前人已经是最后一个审批人，那么更新参与人表状态 - 程序继续下一步
 						if item.FkJoinUsersId == userId {
 							curUserIsJoinUser = true
-							// 更新当前步骤参与审批人表状态为已审批
-							_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
-							// 记录步骤到历史表, 当 noApproveUserCounts = 1 说明是最后一个审批人，历史记录在后端的代码统一记录
-							if noApproveUserCounts > 1 {
-								_ = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(item.WfApproveStepCurrentJoinUsersId))
+							// 已经审批过(首次提交失败后的重复提交场景)不再重复更新状态、重复记录历史
+							if item.Status == 0 {
+								// 更新当前步骤参与审批人表状态为已审批
+								_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
+								// 记录步骤到历史表, 当 noApproveUserCounts = 1 说明是最后一个审批人，历史记录在后端的代码统一记录
+								if noApproveUserCounts > 1 {
+									_ = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(item.WfApproveStepCurrentJoinUsersId))
+								}
 							}
 						}
 					}
@@ -263,13 +265,19 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			}
 
 			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
-			if (tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) &&
-				noApproveUserCounts == 1 {
-				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
-					return err
-				}
-			} else if tmpApproveActionParams.ApproveAction.ApproveMethod == 1 || tmpApproveActionParams.ApproveAction.ApproveMethod == 2 {
-				// 单人单审、 或者多人单审，这种一次性审批，本身就是最后一个审批人
+			// if (tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) &&
+			// 	noApproveUserCounts == 1 {
+			// 	if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
+			// 		return err
+			// 	}
+			// } else if tmpApproveActionParams.ApproveAction.ApproveMethod == 1 || tmpApproveActionParams.ApproveAction.ApproveMethod == 2 {
+			// 	// 单人单审、 或者多人单审，这种一次性审批，本身就是最后一个审批人
+			// 	if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
+			// 		return err
+			// 	}
+			// }
+			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
+			if noApproveUserCounts == 1 {
 				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
 					return err
 				}
@@ -285,20 +293,25 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 	return nil
 }
 
-// 获取当前步骤参与审批的人员与审批结果信息
+// 获取当前步骤参与审批的人员与审批结果信息(返回当前步骤全部参与人，包含已审批、待审批)
+// @counts 表示其中待审批(status=0)的人员数量
 func (w *WfApproveActionModel) getCurStepJoinUserInfo(wfApprovestepCurrentId int) (list []WfApproveCurrentStepJoinUser, counts int) {
 	sql := `
-	select   a.id,a.fid,  
+	select   a.id,a.fid,
 	b.id  as   wf_approve_step_current_join_users_id,  b.fk_join_users_id, b.wf_priority, b.status
 	from     tb_wf_approve_step_current  a  ,  tb_wf_approve_step_current_join_users  b
-	where  
+	where
 	a.id=b.fk_wf_approve_step_current_id
 	and a.id=?
-	and  b.status=0
 	order   by  b.wf_priority  desc
 	`
 	_ = w.Raw(sql, wfApprovestepCurrentId).Find(&list)
-	return list, len(list)
+	for _, item := range list {
+		if item.Status == 0 {
+			counts++
+		}
+	}
+	return list, counts
 }
 
 // 更新当前步骤参与审批人表状态
@@ -446,7 +459,7 @@ func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds
 
 // 执行后台sql表达式
 // @ApproveActionParams  请求参数
-// @isOnlyExecNodeLeaveEvent 是否只执行node的离开事件sql表达式，真 =执行，假 =不执行(只执行type!=wfLeave 的sql表达式)
+// @isOnlyExecNodeLeaveEvent 是否只执行node节点的离开事件sql表达式，真 =执行，假 =不执行(只执行type!=wfLeave 的sql表达式)
 // 备注： 离开事件是在前面的全部逻辑执行完毕，最后调用的，因此sql也是在最后被执行的
 func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams, isOnlyExecNodeLeaveEvent bool) (err error) {
 	for _, item := range ApproveActionParams.SqlExpr {
@@ -576,7 +589,7 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 		}
 		sql := `
 	INSERT INTO tb_wf_approve_step_history (fk_wf_approve_step_current_id,wf_approve_no,wf_node_type,wf_node_id,wf_cur_node_title,is_view,fk_approve_user_id,approve_method,approve_action,approve_ideas,start_datetime,mention_user_ids)
-	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.updated_at,?
+	SELECT   a.id,a.wf_approve_no,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,1,?,a.approve_method,?,?,a.created_at,?
 	FROM   tb_wf_approve_step_current  a   
 	WHERE  a.id=? 
 	ORDER  BY  a.id  ASC
@@ -707,6 +720,53 @@ func (w *WfApproveActionModel) insertNodeLineStatusParams(ApproveActionParams da
 				return errors.New("更新审批流程节点、连线的操作状态参数出错，请联系管理员排查日志")
 			}
 		}
+	}
+	return nil
+}
+
+// 删除指定流程编号的所有数据
+func (w *WfApproveActionModel) DelWfByApproveNo(wfApproveNo string) (err error) {
+	// 1、删除当前步骤关联的用户数据
+	sql := `
+		delete from   tb_wf_approve_step_current_join_users   where   fk_wf_approve_step_current_id  in(
+			SELECT b.id  from   tb_wf_approve_step_current  b  where   b.wf_approve_no=? 
+			)
+		`
+	err = w.Exec(sql, wfApproveNo).Error
+	if err != nil {
+		return errors.New(DelWfByApproveNoErr)
+	}
+	// 2、删除当前步骤信息
+	sql = `
+		delete from   tb_wf_approve_step_current   where   wf_approve_no=? 
+		`
+	err = w.Exec(sql, wfApproveNo).Error
+	if err != nil {
+		return errors.New(DelWfByApproveNoErr)
+	}
+	// 3、删除历史步骤信息
+	sql = `
+		delete from   tb_wf_approve_step_history    where   wf_approve_no=? 
+		`
+	err = w.Exec(sql, wfApproveNo).Error
+	if err != nil {
+		return errors.New(DelWfByApproveNoErr)
+	}
+	// 4、删除流程编号起草时绑定的流程图数据
+	sql = `
+		delete from   tb_wf_approve_step_current_rela_full_graph    where   wf_approve_no=? 
+		`
+	err = w.Exec(sql, wfApproveNo).Error
+	if err != nil {
+		return errors.New(DelWfByApproveNoErr)
+	}
+	// 5、删除流程审批时记录的节点、连线的操作状态参数
+	sql = `
+		delete from   tb_wf_approve_node_line_status_params   where   approve_no=? 
+		`
+	err = w.Exec(sql, wfApproveNo).Error
+	if err != nil {
+		return errors.New(DelWfByApproveNoErr)
 	}
 	return nil
 }
