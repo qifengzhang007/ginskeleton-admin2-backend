@@ -137,6 +137,7 @@ func (w *WfApproveActionModel) updateCurrentApproveStepStatus(currentApproveStep
 func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err error) {
 	tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
 	if isOk {
+
 		var currentLastId = 0       // 当前步骤表插入数据后最新id
 		var noApproveUserCounts = 0 // 当前步骤未审批的人员数量
 		var wfApproveNo string      // 工作流编号，发起人首次提交的流程没有编号，需要后台生成
@@ -455,44 +456,6 @@ func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds
 	sql := `SELECT IFNULL(GROUP_CONCAT(id  ORDER BY  wf_priority  DESC  SEPARATOR ','),'')  AS  join_users_ids FROM tb_users  where   find_in_set(id,?)`
 	_ = w.Raw(sql, finalJoinApproveUserIds).First(&joinApproveUserIds)
 	return
-}
-
-// 执行后台sql表达式
-// @ApproveActionParams  请求参数
-// @isOnlyExecNodeLeaveEvent 是否只执行node节点的离开事件sql表达式，真 =执行，假 =不执行(只执行type!=wfLeave 的sql表达式)
-// 备注： 离开事件是在前面的全部逻辑执行完毕，最后调用的，因此sql也是在最后被执行的
-func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams, isOnlyExecNodeLeaveEvent bool) (err error) {
-	for _, item := range ApproveActionParams.SqlExpr {
-
-		if isOnlyExecNodeLeaveEvent {
-			//  只执行node的离开事件的sql表达式
-			if item.Type == "wfLeave" {
-				sqlSplit := strings.Split(item.SqlCodeReplaced, ";")
-				for _, sql := range sqlSplit {
-					if len(sql) > 5 {
-						//fmt.Println("调试 wfLeave-event-sql：", sql)
-						if err = w.Exec(sql).Error; err != nil {
-							return errors.New("后台执行sql表达式出错(event-type=wfLeave)，请联系管理员排查日志")
-						}
-					}
-				}
-			}
-		} else {
-			//  不执行node的离开事件的sql表达式
-			if item.Type != "wfLeave" {
-				sqlSplit := strings.Split(item.SqlCodeReplaced, ";")
-				for _, sql := range sqlSplit {
-					if len(sql) > 5 {
-						if err = w.Exec(sql).Error; err != nil {
-							return errors.New("后台执行sql表达式出错(event-type!=wfLeave)，请联系管理员排查日志")
-						}
-					}
-				}
-			}
-		}
-
-	}
-	return nil
 }
 
 // 将下一个审批节点信息记录到 - 当前步骤记录

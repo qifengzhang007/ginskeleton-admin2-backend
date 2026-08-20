@@ -5,6 +5,7 @@ import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/controller/captcha"
 	"ginskeleton/app/http/controller/web"
+	"ginskeleton/app/http/controller/web/wf_ctrl"
 	"ginskeleton/app/http/middleware/authorization"
 	"ginskeleton/app/http/middleware/cors"
 	validatorFactory "ginskeleton/app/http/validator/core/factory"
@@ -61,6 +62,9 @@ func InitWebRouter() *gin.Engine {
 	//处理静态资源
 	router.Static("/public", "./public") //  定义静态资源路由与实际目录映射关系
 
+	// 创建一个调试路由
+	router.GET("/debug", wf_ctrl.Debug)
+
 	// 创建一个验证码路由
 	verifyCode := router.Group("captcha")
 	{
@@ -70,13 +74,13 @@ func InitWebRouter() *gin.Engine {
 		verifyCode.GET("/:captcha_id/:captcha_value", (&captcha.Captcha{}).CheckCode) // 校验验证码
 	}
 	//  创建一个后端接口路由组
-	backend := router.Group("/admin/")
+	backend := router.Group("admin")
 	{
 		// 创建一个websocket,如果ws需要账号密码登录才能使用，就写在需要鉴权的分组，这里暂定是开放式的，不需要严格鉴权，我们简单验证一下token值
 		backend.GET("ws", validatorFactory.Create(consts.ValidatorPrefix+"WebsocketConnect"))
 
 		//  【不需要token】中间件验证的路由  用户注册、登录
-		noAuth := backend.Group("users/") //authorization.CheckCasbinAuth()
+		noAuth := backend.Group("users") //authorization.CheckCasbinAuth()
 		{
 			// 关于路由的第二个参数用法说明
 			// 1.编写一个表单参数验证器结构体，参见代码：   app/http/validator/web/users/register.go
@@ -87,7 +91,7 @@ func InitWebRouter() *gin.Engine {
 		}
 
 		// 刷新token
-		refreshToken := backend.Group("users/")
+		refreshToken := backend.Group("users")
 		{
 			// 刷新token，当过期的token在允许失效的延长时间范围内，用旧token换取新token
 			refreshToken.Use(authorization.RefreshTokenConditionCheck()).POST("refreshtoken", validatorFactory.Create(consts.ValidatorPrefix+"RefreshToken"))
@@ -97,7 +101,7 @@ func InitWebRouter() *gin.Engine {
 		backend.Use(authorization.CheckTokenAuth(), authorization.CheckCasbinAuth())
 		{
 			// 用户组路由
-			users := backend.Group("users/")
+			users := backend.Group("users")
 			{
 				// 查询 ，这里的验证器直接从容器获取，是因为程序启动时，将验证器注册在了容器，具体代码位置：App\Http\Validator\Web\Users\xxx
 				users.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"UserList"))
@@ -115,12 +119,12 @@ func InitWebRouter() *gin.Engine {
 				users.GET("has_view_button_list", validatorFactory.Create(consts.ValidatorPrefix+"ViewButtonList"))
 			}
 			//文件上传公共路由
-			uploadFiles := backend.Group("upload/")
+			uploadFiles := backend.Group("upload")
 			{
 				uploadFiles.POST("files", validatorFactory.Create(consts.ValidatorPrefix+"UploadFiles"))
 			}
 			// 组织机构、岗位
-			authOrganizationPost := backend.Group("organization/")
+			authOrganizationPost := backend.Group("organization")
 			{
 				authOrganizationPost.GET("get_by_fid", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByFid"))
 				authOrganizationPost.GET("get_org_list_by_names", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostListByNames"))
@@ -130,7 +134,7 @@ func InitWebRouter() *gin.Engine {
 				authOrganizationPost.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostDestroy"))
 			}
 			// 岗位成员
-			postMembers := backend.Group("post_members/")
+			postMembers := backend.Group("post_members")
 			{
 				postMembers.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersList"))
 				postMembers.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersCreate"))
@@ -141,13 +145,13 @@ func InitWebRouter() *gin.Engine {
 			}
 
 			// 按钮公共模块
-			buttonCnEn := backend.Group("button_cn_en/")
+			buttonCnEn := backend.Group("button_cn_en")
 			{
 				buttonCnEn.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"ButtonCnEnList"))
 			}
 
 			// 系统菜单
-			systemMenuList := backend.Group("system_menu/")
+			systemMenuList := backend.Group("system_menu")
 			{
 				systemMenuList.GET("get_by_fid", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuGetByFid"))
 				systemMenuList.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuList"))
@@ -168,7 +172,7 @@ func InitWebRouter() *gin.Engine {
 				systemMenuList.GET("assgined_list", validatorFactory.Create(consts.ValidatorPrefix+"AssginedSystemMenuList"))
 			}
 			// 权限分析
-			authAnalysis := backend.Group("auth_analysis/")
+			authAnalysis := backend.Group("auth_analysis")
 			{
 				authAnalysis.GET("user_list_with_post", validatorFactory.Create(consts.ValidatorPrefix+"UserListWithPost"))
 				authAnalysis.GET("has_auth_list", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByUserId"))
@@ -176,7 +180,7 @@ func InitWebRouter() *gin.Engine {
 				authAnalysis.POST("moc_other_user", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
 			}
 			// 按钮模块
-			button := backend.Group("button/")
+			button := backend.Group("button")
 			{
 				// 查询
 				button.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"ButtonList"))
@@ -188,7 +192,7 @@ func InitWebRouter() *gin.Engine {
 				button.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"ButtonDestroy"))
 			}
 			// 省份城市
-			provinceCity := backend.Group("province_city/")
+			provinceCity := backend.Group("province_city")
 			{
 				// 查询
 				provinceCity.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"ProvinceCityList"))

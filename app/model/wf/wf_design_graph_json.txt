@@ -1,0 +1,109 @@
+//以下json是前端js序列化后的json，其中有部分是map[key]value形式，生成的json没有明显的键。
+/*
+{
+	"nodes": [
+		{
+			"id": "c64ffef9-4f42-4e68-81c1-70f0ddfabde9",
+			"type": "custom-start",
+			"x": 497,
+			"y": 111,
+			"properties": {
+				"bizType": "start",
+				"linesPre": [],
+				"linesNext": [
+					"polyline23c95688-b266-4b99-9c82-e90a4a5826ad"
+				],
+				"nodesPre": [],
+				"nodesNext": [
+					{
+						"nodeId": "d6891bd7-379d-4839-824e-f1c5bdd77bc8",
+						"nodeType": "custom-approve",
+						"nodeName": "初审"
+					}
+				],
+				"status": "default",
+				"style": {
+					"stroke": "#535353"
+				},
+				"width": 60,
+				"height": 60
+			},
+			"text": {
+				"x": 497,
+				"y": 151,
+				"value": "开始"
+			}
+		},
+		{
+			"id": "d6891bd7-379d-4839-824e-f1c5bdd77bc8",
+			"type": "custom-approve",
+			"x": 497,
+			"y": 345,
+			"properties": {
+				"bizType": "approve",
+				"linesPre": [
+					"polyline23c95688-b266-4b99-9c82-e90a4a5826ad"
+				],
+				"linesNext": [
+					"polyline285f83e9-d1f8-4c4b-abbc-4d5b5604d118"
+				],
+				"nodesPre": [
+					{
+						"nodeId": "c64ffef9-4f42-4e68-81c1-70f0ddfabde9",
+						"nodeType": "custom-start"
+					}
+				],
+				"nodesNext": [
+					{
+						"nodeId": "10d19e2d-45be-4257-abf0-8144551da3dd",
+						"nodeType": "custom-stop",
+						"nodeName": "结束"
+					}
+				],
+				"status": "default",
+				"style": {
+					"stroke": "#535353"
+				},
+				"width": 130,
+				"height": 70
+			},
+			"text": {
+				"x": 497,
+				"y": 345,
+				"value": "初审"
+			}
+		},
+		{
+			"id": "10d19e2d-45be-4257-abf0-8144551da3dd",
+			"type": "custom-stop",
+			"x": 497,
+			"y": 549,
+			"properties": {
+				"bizType": "stop",
+				"linesPre": [
+					"polyline285f83e9-d1f8-4c4b-abbc-4d5b5604d118"
+				],
+				"linesNext": [],
+				"nodesPre": [
+					{
+						"nodeId": "d6891bd7-379d-4839-824e-f1c5bdd77bc8",
+						"nodeType": "custom-approve"
+					}
+				],
+				"nodesNext": [],
+				"status": "default",
+				"style": {
+					"stroke": "#535353"
+				},
+				"width": 60,
+				"height": 60
+			},
+			"text": {
+				"x": 497,
+				"y": 589,
+				"value": "结束"
+			}
+		}
+	]
+}
+*/
