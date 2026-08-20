@@ -32,6 +32,7 @@ type ApproveActionParams struct {
 		JsCode          string `json:"jsCode"`
 		SqlCode         string `json:"sqlCode"`
 		SqlCodeReplaced string `json:"sqlCodeReplaced"`
+		EleId           string `json:"eleId"` // 事件绑定的元素id（节点id 或 连接线id，连接线id以 polyline 开头）
 	} `json:"sql_expr"`
 	// 下一个节点信息处理
 	NextNodeApproveParams struct {

@@ -24,12 +24,12 @@ type LeaveRequest struct {
 
 // 1.请假列表
 func (s *LeaveRequest) List(context *gin.Context) {
-	keyWords := context.GetString(consts.ValidatorPrefix + "key_words")
+	title := context.GetString(consts.ValidatorPrefix + "title")
 	page := context.GetFloat64(consts.ValidatorPrefix + "page")
 	limit := context.GetFloat64(consts.ValidatorPrefix + "limit")
 	limitStart := (page - 1) * limit
 
-	totalCounts, showList := business_rela_wf.CreateLeaveRequestFactory("").List(0, keyWords, int(limitStart), int(limit))
+	totalCounts, showList := business_rela_wf.CreateLeaveRequestFactory("").List(0, title, int(limitStart), int(limit))
 	if totalCounts > 0 && showList != nil {
 		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": showList})
 	} else {

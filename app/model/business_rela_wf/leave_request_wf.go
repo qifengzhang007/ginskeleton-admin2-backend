@@ -50,7 +50,7 @@ func (l *LeaveRequestModel) getCounts(keyWords string) (counts int64) {
 
 // 查询（根据关键词模糊查询）
 // @ id>0 ，根据id只查询一条记录，id=0时，根据参数中设置的条件查询多条记录
-func (l *LeaveRequestModel) List(id int, keyWords string, limitStart, limitItems int) (totalCounts int64, list []LeaveRequestModelList) {
+func (l *LeaveRequestModel) List(id int, title string, limitStart, limitItems int) (totalCounts int64, list []LeaveRequestModelList) {
 	// 需要查询单条  + 多条件查询，sql查询公共部分提取出来
 	sql := `
 			SELECT a.id, cast(a.id as  char) as  form_id_uuid, a.title,a.type,
@@ -73,14 +73,14 @@ func (l *LeaveRequestModel) List(id int, keyWords string, limitStart, limitItems
 		}
 	} else {
 		// 当id=0时，根据其他条件查询列表数据
-		totalCounts = l.getCounts(keyWords)
+		totalCounts = l.getCounts(title)
 		if totalCounts > 0 {
 			sql += ` 
 			WHERE (a.title LIKE ? OR a.reason LIKE ?) 
 			ORDER BY  a.id DESC
 			LIMIT ?,?
 		`
-			if res := l.Raw(sql, "%"+keyWords+"%", "%"+keyWords+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
+			if res := l.Raw(sql, "%"+title+"%", "%"+title+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
 				return totalCounts, list
 			}
 		}

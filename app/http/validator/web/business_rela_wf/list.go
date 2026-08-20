@@ -6,11 +6,12 @@ import (
 	"ginskeleton/app/http/validator/core/data_transfer"
 	"ginskeleton/app/http/validator/web/auth/common_data_type"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
 type LeaveRequestList struct {
-	KeyWords string `form:"key_words" json:"key_words"` // 选填，页面值>0
+	Title string `form:"title" json:"title"` // 选填，页面值>0
 	common_data_type.Page
 }
 
