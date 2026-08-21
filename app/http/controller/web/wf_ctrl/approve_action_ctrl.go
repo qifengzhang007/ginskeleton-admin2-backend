@@ -2,8 +2,6 @@ package wf_ctrl
 
 import (
 	"ginskeleton/app/global/consts"
-	"ginskeleton/app/global/variable"
-	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"ginskeleton/app/model/business_rela_wf"
 	"ginskeleton/app/model/wf"
 	"ginskeleton/app/utils/cur_userinfo"
@@ -32,12 +30,12 @@ func (w *WfApproveActionCtrl) GetCurrentStepInfo(ctx *gin.Context) {
 func (w *WfApproveActionCtrl) HandlerAction(ctx *gin.Context) {
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 
-	tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
-	if isOk {
-		graph, eleEvent, _ := wf.GetWfDesignGraphAndEleEventAllData(tmpApproveActionParams.CurrentWfGraphData.WfGraph, tmpApproveActionParams.CurrentWfGraphData.WfNodeSet)
-		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 999, "graph": graph, "eleEcent": eleEvent})
-		return
-	}
+	// tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
+	// if isOk {
+	// 	graph, eleEvent, _ := wf.GetWfDesignGraphAndEleEventAllData(tmpApproveActionParams.CurrentWfGraphData.WfGraph, tmpApproveActionParams.CurrentWfGraphData.WfNodeSet)
+	// 	response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 999, "graph": graph, "eleEcent": eleEvent})
+	// 	return
+	// }
 
 	if err := wf.CreateWfApproveActionFactory("").WfAction(ctx, userId); err != nil {
 		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")

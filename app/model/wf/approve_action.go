@@ -2,6 +2,7 @@ package wf
 
 import (
 	"errors"
+	"fmt"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"ginskeleton/app/model"
@@ -177,12 +178,12 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		//针对不同的操作类型，执行不同的逻辑
 		switch tmpApproveActionParams.ApproveAction.WfAction {
 		// 提交操作
-		case "wfNext", "wfBack":
+		case "wfNext", "wfNextAfter", "wfBack":
 			// 如果是退回操作 + 当前节点时开始节点，不允许退回
 			if tmpApproveActionParams.ApproveAction.WfAction == "wfBack" && tmpApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
 				return errors.New("开始节点 - 无法继续退回")
 			}
-			if tmpApproveActionParams.ApproveAction.WfAction == "wfNext" && tmpApproveActionParams.ApproveAction.WfNodeType == "custom-stop" {
+			if (tmpApproveActionParams.ApproveAction.WfAction == "wfNext" || tmpApproveActionParams.ApproveAction.WfAction == "wfNextAfter") && tmpApproveActionParams.ApproveAction.WfNodeType == "custom-stop" {
 				return errors.New("结束节点 - 无法继续提交")
 			}
 			// 查找当前审批步骤未审批的参与人信息、人数
@@ -193,14 +194,14 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			// ApproveMethod 审批方式：
 			// 1-单人单审，2-多人单审  单审场景不需要特殊处理
 			// 3-多人并审，4-多人串审  // 需要特殊处理
-			if tmpApproveActionParams.ApproveAction.WfAction == "wfNext" &&
+			if (tmpApproveActionParams.ApproveAction.WfAction == "wfNext" || tmpApproveActionParams.ApproveAction.WfAction == "wfNextAfter") &&
 				(tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) {
 				// 1. 当前节点人操作行为 = 下一步(提交) + 多人并审(ApproveMethod=3)
 				// 2. 首先检查下一步node参数是否已经在当前步骤存在，如果存在说明当前人不是第一个审批，那么只需要更新审核人表中的状态
 				// 3. 如果存在，同时当前人已经是最后一个审批人，那么更新参与人表状态 - 程序继续下一步
 
 				// len(list)  == 0 表示第一次提交，不需要处理
-				// > 0 表示并审节点已经存在，需要逐个审批
+				// > 0 表示并审、串申的节点已经存在，需要逐个审批
 				if len(curStepJoinUserInfoList) > 0 {
 					var curUserIsJoinUser bool
 					for _, item := range curStepJoinUserInfoList {
@@ -222,14 +223,16 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 					if !curUserIsJoinUser {
 						return errors.New("您不在当前节点审批人列表中，不允许执行审批操作")
 					}
-					// 执行后台sql表达式 - 串申、并审每次操作都要执行sql表达式
-					if err = w.execSqlExpr(tmpApproveActionParams, false); err != nil {
-						return err
-					}
+
 					// 最后检查是否所有审批人都已审批
 					// 如果没有就返回nil 等带其他人继续审批
 					if !w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
-						// 4. 如果存在，同时当前人已经是最后一个审批人，那么更新参与人表状态 - 程序继续下一步
+						// 当并审、串申节点还有人没有审批完毕，当前流程就会在此处直接返回nil，需要执行每个人的提交操作相关的sql事件
+						// 执行后台sql表达式 - 串申、并审每次操作都要执行sql表达式
+						// 提交动作执行的sql事件： wfNext(不包含wfNextAfter动作)、wfNextAfter(包含wfNext动作)
+						if err = w.execSqlExprDispatch(tmpApproveActionParams); err != nil {
+							return err
+						}
 						return nil
 					}
 				}
@@ -238,10 +241,11 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			// 1.将最终审批用户记录在当前步骤审批表
 			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(tmpApproveActionParams)
 			if finalJoinApproveUserIds == "" {
-				return errors.New("下(前)一个节点: " + tmpApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人不能为空,请联系管理员设置")
+				return errors.New("下一个节点: " + tmpApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人没有设置,请联系管理员设置")
 			}
-			// 2.执行后台sql表达式
-			if err = w.execSqlExpr(tmpApproveActionParams, false); err != nil {
+			// 提交动作最后一次事件 - wfNext(不包含wfNextAfter动作)、wfNextAfter(包含wfNext动作)
+			// 2.执行后台sql表达式(仅仅包含wfNext、wfNextAfter)，不包括节点离开事件
+			if err = w.execSqlExprDispatch(tmpApproveActionParams); err != nil {
 				return err
 			}
 			if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, finalJoinApproveUserIds); err != nil {
@@ -264,22 +268,11 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(currentLastId)); err != nil {
 				return err
 			}
-
 			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
-			// if (tmpApproveActionParams.ApproveAction.ApproveMethod == 3 || tmpApproveActionParams.ApproveAction.ApproveMethod == 4) &&
-			// 	noApproveUserCounts == 1 {
-			// 	if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
-			// 		return err
-			// 	}
-			// } else if tmpApproveActionParams.ApproveAction.ApproveMethod == 1 || tmpApproveActionParams.ApproveAction.ApproveMethod == 2 {
-			// 	// 单人单审、 或者多人单审，这种一次性审批，本身就是最后一个审批人
-			// 	if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
-			// 		return err
-			// 	}
-			// }
-			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
+			fmt.Println("noApproveUserCounts:", noApproveUserCounts)
 			if noApproveUserCounts == 1 {
-				if err = w.execSqlExpr(tmpApproveActionParams, true); err != nil {
+				//最后一个审批人，执行节点的离开事件 ——> 节点的连接线事件
+				if err = w.execSqlExprDispatchForLeave(tmpApproveActionParams); err != nil {
 					return err
 				}
 			}
