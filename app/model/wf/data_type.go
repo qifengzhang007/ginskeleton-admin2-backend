@@ -18,6 +18,7 @@ type WfSaveCurrentStep struct {
 	WfNo             string `form:"wf_no" json:"wf_no"`
 	WfName           string `form:"wf_name" json:"wf_name"`
 	PageCode         string `form:"page_code" json:"page_code"`
+	SqlCode          string `json:"sql_code"`
 }
 
 type WfDesignInfoList struct {

@@ -4,13 +4,14 @@ import (
 	"errors"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"strconv"
+	"strings"
 )
 
 // AdditionApproveUsers 加签(前置)
 // @wfApproveStepCurrentId 当前步骤表 id
 // @curApproveUserId 当前审核人员id
 // @additionUserIds 加签时提交的用户userids
-func (w *WfApproveActionModel) AdditionApproveUsers(wfApproveStepCurrentId, curApproveUserId int64, additionUserIds, approveIdeas string) error {
+func (w *WfApproveActionModel) AdditionApproveUsers(wfApproveStepCurrentId, curApproveUserId int64, additionUserIds, approveIdeas, sqlCode string) error {
 	var curUserPriority int64
 	sql := `
 		SELECT  a.wf_priority FROM  tb_wf_approve_step_current_join_users a WHERE  a.fk_wf_approve_step_current_id=?  AND   a.fk_join_users_id=?  limit  1
@@ -60,6 +61,14 @@ func (w *WfApproveActionModel) AdditionApproveUsers(wfApproveStepCurrentId, curA
 	`
 	if w.Exec(sql, curApproveUserId, approveIdeas, wfApproveStepCurrentId).Error != nil {
 		return errors.New("加签后 记录相关信息到历史表出错, 请联系管理员检查后台日志")
+	}
+
+	for tmpSql := range strings.SplitSeq(sqlCode, ";") {
+		if len(tmpSql) > 5 {
+			if w.Exec(tmpSql).Error != nil {
+				return errors.New("加签前置动作 - 绑定的sql执行出错,请联系管理员检查后台日志")
+			}
+		}
 	}
 	return nil
 }

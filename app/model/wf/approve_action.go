@@ -41,7 +41,7 @@ func (w *WfApproveActionModel) WfSaveCurrentStepV2(ctx *gin.Context) (err error)
 		  from    dual  where   not  exists (
 		select  1  from  tb_wf_approve_step_current a  where a.wf_approve_no=?  and  wf_cur_node_id=?
 		)
-	`
+			`
 			//1. 未提交流程 ，直接保存，需要生成流程编号
 			wfApproveNo := CreateWfNoRecordModel("").GetWfNo(tmp.PageCode)
 			err = w.Exec(sql, tmp.WfApproveTitle, tmp.WfCommitUserInfo, wfApproveNo, tmp.WfVersion, tmp.FormIdUuid, tmp.WfNodeType, tmp.WfNodeId, tmp.WfNodeTitle,
@@ -92,7 +92,18 @@ func (w *WfApproveActionModel) WfSaveCurrentStepV2(ctx *gin.Context) (err error)
 
 		} else {
 			// 保存时，存在流程编号，简单更新一下意见即可
-			return w.wfSaveCurrentStep(tmp.WfApproveNo, tmp.PageCode, tmp.WfNodeId, tmp.WfApproveIdeas)
+			err = w.wfSaveCurrentStep(tmp.WfApproveNo, tmp.PageCode, tmp.WfNodeId, tmp.WfApproveIdeas)
+			if err != nil {
+				return errors.New("保存流程出错，请联系管理员排查后台日志")
+			}
+		}
+
+		for tmpSql := range strings.SplitSeq(tmp.SqlCode, ";") {
+			if len(tmpSql) > 5 {
+				if w.Exec(tmpSql).Error != nil {
+					return errors.New("当期节点 - 绑定的保存sql执行出错,请联系管理员检查后台日志")
+				}
+			}
 		}
 	}
 
@@ -169,9 +180,13 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		}
 
 		// 提交流程时 - 可能存在加签(后置)的情况 - 需要在逻辑执行前处理相关的审批方式
-		if len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 && tmpApproveActionParams.ApproveAction.WfAction == "wfNext" {
-			// 存在加签(后置)
-			tmpApproveActionParams = w.commitAfterAddApproveUser(tmpApproveActionParams, userId)
+		if tmpApproveActionParams.ApproveAction.WfAction == "wfNextAfter" {
+			if len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 {
+				// 存在加签(后置)
+				tmpApproveActionParams = w.commitAfterAddApproveUser(tmpApproveActionParams, userId)
+			} else {
+				return errors.New("提交流程(加签后置) - 加签人为空，请选择加签人")
+			}
 		}
 
 		//variable.ZapLog.Sugar().Infof("审批动作参数：%+v", tmpApproveActionParams)
@@ -203,11 +218,11 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				// len(list)  == 0 表示第一次提交，不需要处理
 				// > 0 表示并审、串申的节点已经存在，需要逐个审批
 				if len(curStepJoinUserInfoList) > 0 {
-					var curUserIsJoinUser bool
+					var curUserIsJoinApprove bool // 当前登录用户是否参与审批
 					for _, item := range curStepJoinUserInfoList {
 						// 3. 如果存在，同时当前人已经是最后一个审批人，那么更新参与人表状态 - 程序继续下一步
 						if item.FkJoinUsersId == userId {
-							curUserIsJoinUser = true
+							curUserIsJoinApprove = true
 							// 已经审批过(首次提交失败后的重复提交场景)不再重复更新状态、重复记录历史
 							if item.Status == 0 {
 								// 更新当前步骤参与审批人表状态为已审批
@@ -220,7 +235,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 						}
 					}
 					// 当前提交用户不是参与当前步骤的审批人(例如：admin等，不允许继续操作)
-					if !curUserIsJoinUser {
+					if !curUserIsJoinApprove {
 						return errors.New("您不在当前节点审批人列表中，不允许执行审批操作")
 					}
 
@@ -233,6 +248,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 						if err = w.execSqlExprDispatch(tmpApproveActionParams); err != nil {
 							return err
 						}
+						w.handlerWfActionRelaBusinessLogic(tmpApproveActionParams)
 						return nil
 					}
 				}
@@ -289,6 +305,8 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 
 // 获取当前步骤参与审批的人员与审批结果信息(返回当前步骤全部参与人，包含已审批、待审批)
 // @counts 表示其中待审批(status=0)的人员数量
+// return @list 表示当前步骤参与审批的所有人信息
+// return @counts 表示当前步骤参与审批，但是还没有审批的人员数量
 func (w *WfApproveActionModel) getCurStepJoinUserInfo(wfApprovestepCurrentId int) (list []WfApproveCurrentStepJoinUser, counts int) {
 	sql := `
 	select   a.id,a.fid,

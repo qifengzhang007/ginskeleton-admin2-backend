@@ -30,12 +30,12 @@ func (w *WfApproveActionCtrl) GetCurrentStepInfo(ctx *gin.Context) {
 func (w *WfApproveActionCtrl) HandlerAction(ctx *gin.Context) {
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 
-	// tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
-	// if isOk {
-	// 	graph, eleEvent, _ := wf.GetWfDesignGraphAndEleEventAllData(tmpApproveActionParams.CurrentWfGraphData.WfGraph, tmpApproveActionParams.CurrentWfGraphData.WfNodeSet)
-	// 	response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 999, "graph": graph, "eleEcent": eleEvent})
-	// 	return
-	// }
+	//tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
+	//if isOk {
+	//	graph, eleEvent, _ := wf.GetWfDesignGraphAndEleEventAllData(tmpApproveActionParams.CurrentWfGraphData.WfGraph, tmpApproveActionParams.CurrentWfGraphData.WfNodeSet)
+	//	response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 999, "graph": graph, "eleEcent": eleEvent})
+	//	return
+	//}
 
 	if err := wf.CreateWfApproveActionFactory("").WfAction(ctx, userId); err != nil {
 		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
@@ -93,8 +93,9 @@ func (w *WfApproveActionCtrl) AdditionApproveUsers(ctx *gin.Context) {
 	var wfApproveStepCurrentId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
 	var additionUserIds = ctx.GetString(consts.ValidatorPrefix + "addition_user_ids")
 	var approveIdeas = ctx.GetString(consts.ValidatorPrefix + "wf_approve_ideas")
+	var sqlCode = ctx.GetString(consts.ValidatorPrefix + "sql_code")
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
-	if err := wf.CreateWfApproveActionFactory("").AdditionApproveUsers(int64(wfApproveStepCurrentId), userId, additionUserIds, approveIdeas); err != nil {
+	if err := wf.CreateWfApproveActionFactory("").AdditionApproveUsers(int64(wfApproveStepCurrentId), userId, additionUserIds, approveIdeas, sqlCode); err != nil {
 		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 		return
 	}
