@@ -11,7 +11,7 @@ import (
 // @ApproveActionParams 流程操作参数
 // @lastId  返回插入后的当前表id
 func (w *WfApproveActionModel) insertStartNode(ApproveActionParams data_type.ApproveActionParams) (err error, lastId int) {
-	if ApproveActionParams.ApproveAction.WfAction == "wfNext" && ApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
+	if (ApproveActionParams.ApproveAction.WfAction == "wfNext" || ApproveActionParams.ApproveAction.WfAction == "wfNextAfter") && ApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
 		// 加签(后置)审批人 + 发起人 合并后去重，避免出现 3,3 这样的重复值
 		approveFinalUsers := strings.TrimLeft(ApproveActionParams.ApproveAction.AdditionUserIds+","+strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId), ",")
 		if tmpUsers := w.sortAndDeduplicateUserIds(approveFinalUsers); tmpUsers != "" {

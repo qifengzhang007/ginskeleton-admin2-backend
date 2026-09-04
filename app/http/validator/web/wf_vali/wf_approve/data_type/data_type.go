@@ -97,6 +97,7 @@ type WfSaveCurrentStep struct {
 	WfNo             string `binding:"required" form:"wf_no"  json:"wf_no"`
 	WfName           string `binding:"required"  form:"wf_name"  json:"wf_name"`
 	PageCode         string `binding:"required" form:"page_code"  json:"page_code"`
+	SqlCode          string `form:"sql_code" json:"sql_code"`
 }
 
 // 撤回一步
@@ -115,6 +116,7 @@ type AdditionApproveUser struct {
 	WfApproveNo            string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
 	AdditionUserIds        string `form:"addition_user_ids" json:"addition_user_ids"`
 	ApproveIdeas           string `form:"wf_approve_ideas" json:"wf_approve_ideas"`
+	SqlCode                string `form:"sql_code"  json:"sql_code"`
 }
 
 type WfNotify struct {
