@@ -64,6 +64,23 @@ func (w *WfDesignInfoModel) One(id int) (item WfDesignInfoModel) {
 	return
 }
 
+// 查询单条-通过流程编码查询
+func (w *WfDesignInfoModel) OneByPageCode(wfPageCode string) (item WfDesignInfoModel) {
+	sql := `
+		SELECT   
+		a.*  ,b.real_name  AS   fk_add_user_name
+		FROM  tb_wf_design_info  a
+		LEFT  JOIN  tb_users  b ON  a.fk_add_user_id=b.id  
+		WHERE  
+		a.page_code = ?
+		and a.status=1
+		ORDER BY a.wf_version  DESC
+		limit 1
+	`
+	_ = w.Raw(sql, wfPageCode).First(&item)
+	return
+}
+
 // 新增
 func (w *WfDesignInfoModel) InsertData(ctx *gin.Context) bool {
 	var tmpM WfDesignInfoModel

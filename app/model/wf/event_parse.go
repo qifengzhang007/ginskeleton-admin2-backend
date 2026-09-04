@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"ginskeleton/app/global/variable"
 	"sort"
+	"strings"
 
 	"go.uber.org/zap"
 )
@@ -37,6 +38,72 @@ func GetWfDesignGraphAndEleEventAllData(wfDesignJson, wfEleEventJson string) (wf
 		}
 	}
 	return
+}
+
+// 根据当前审批节点id，结合流程设计图、事件设计系统，解析出当前审批节点的所有sql事件(wfNext、wfBack、wfLeave)、当前节点连接线(prevLine、nextLine)的所有sql事件
+// 目前主要用于定时节点使用 - 后端解析流程图、驱动流程执行(前进、后退)
+// @param wfAction 审批操作类型(wfNext、wfBack)
+// @param nodeId 审批节点id
+// @param wfDesignGraph 工作流设计图
+// @param wfEleEvent 工作流元素绑定事件
+// @return []ApproveNodeBindSql 审批节点的所有sql事件
+func GetAllSqlEventByNodeId(wfAction, nodeId string, wfDesignGraph ApproveNodes, wfEleEvent WfEleBindEvent) (res []ApproveNodeBindSql) {
+	// 以提交动(wfNext)作为例：
+	// 1、根据审批节点直接找到绑定的sql事件(wfNext、wfLeave)
+	for _, item := range wfEleEvent.WfNodeSet.NodeEventSet {
+		if strings.HasSuffix(item.NodeID, nodeId) {
+			for _, item2 := range item.Events {
+				if wfAction == "wfNext" {
+					if item2.Type == "wfNext" {
+						if item2.IsActive && len(item2.SqlCode) > 5 {
+							res = append(res, ApproveNodeBindSql{
+								NodeId:    item.NodeID,
+								EventType: item2.Type,
+								SqlCode:   item2.SqlCode,
+							})
+						}
+					}
+					if item2.Type == "wfLeave" {
+						if item2.IsActive && len(item2.SqlCode) > 5 {
+							res = append(res, ApproveNodeBindSql{
+								NodeId:    item.NodeID,
+								EventType: item2.Type,
+								SqlCode:   item2.SqlCode,
+							})
+						}
+					}
+				} else if wfAction == "wfBack" {
+					if item2.Type == "wfBack" {
+						if item2.IsActive && len(item2.SqlCode) > 5 {
+							res = append(res, ApproveNodeBindSql{
+								NodeId:    item.NodeID,
+								EventType: item2.Type,
+								SqlCode:   item2.SqlCode,
+							})
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return res
+}
+
+// 2、审批节点的连接线(nextLine) - sql事件(wfNext)
+func GetApproveNodeLinesByNodeId(wfAction, nodeId string, wfDesignGraph ApproveNodes) (lineType string, res []string) {
+	for _, item := range wfDesignGraph.Nodes {
+		if item.ID == nodeId {
+			if wfAction == "wfNext" {
+				lineType = "linesNext"
+				res = append(res, item.Properties.LinesNext...)
+			} else if wfAction == "wfBack" {
+				lineType = "linesPre"
+				res = append(res, item.Properties.LinesPre...)
+			}
+		}
+	}
+	return lineType, res
 }
 
 // 1、解析出前端流程图信息为后端结构体
@@ -86,6 +153,18 @@ func ParseWfElementEvent(wfEleEventJson string) (wfEleEvent WfEleBindEvent, err 
 	if err := json.Unmarshal([]byte(wfEleEventJson), &wfEleEvent); err != nil {
 		variable.ZapLog.Error("解析前端元素绑定事件为后端结构体失败", zap.Error(err))
 		return wfEleEvent, err
+	}
+	return
+}
+
+// 3. 根据当前节点id - 解析出下一个审批节点信息
+func GetNextApproveNodeInfo(nodeId string, wfDesignGraph ApproveNodes) (nextNode PreOrNextNode) {
+	for _, item := range wfDesignGraph.Nodes {
+		if item.ID == nodeId {
+			if len(item.Properties.LinesNext) > 0 {
+				nextNode = item.Properties.NodesNext[0]
+			}
+		}
 	}
 	return
 }

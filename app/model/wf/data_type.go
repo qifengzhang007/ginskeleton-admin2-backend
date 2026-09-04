@@ -108,3 +108,26 @@ type JoinApproveUsers struct {
 
 // 删除流程时 - 出错信息
 const DelWfByApproveNoErr = "删除指定流程编号的所有数据出错，请联系管理员排查日志"
+
+// 节点绑定的sql事件
+type ApproveNodeBindSql struct {
+	NodeId    string `json:"node_id"`
+	EventType string `json:"event_type"`
+	SqlCode   string `json:"sql_code"`
+}
+
+// 定时节点-数据列表
+type TimerNode struct {
+	Id                int64  `json:"id"`
+	Fid               int64  `json:"fid"`
+	WfTitle           string `json:"wf_title"`
+	WfSubTitle        string `json:"wf_sub_title"`
+	WfApproveNo       string `json:"wf_approve_no"`
+	WfPageCode        string `json:"wf_page_code"`
+	FormIdUuid        string `json:"form_id_uuid"`
+	WfNodeType        string `json:"wf_node_type"`
+	WfCurNodeId       string `json:"wf_cur_node_id"`
+	WfCurNodeTitle    string `json:"wf_cur_node_title"`
+	ApproveMethod     int    `json:"approve_method"`
+	ApproveMethodName string `json:"approve_method_name"`
+}
