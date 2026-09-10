@@ -386,7 +386,68 @@ func (w *WfApproveActionModel) getUsersByHisStep(ApproveActionParams data_type.A
 	return
 }
 
-// 查找下一个节点的审批人ids
+// ApproveUsersParams 审批节点参与人解析的统一入参
+// 交互式审批( getNextNodeApproveUserIds )、定时节点( GetNextApproveNodeInfoByLineId )共用同一套找人逻辑，入参统一收敛到该结构
+type ApproveUsersParams struct {
+	SetUserList       []NodeUserItem // 指定的用户列表，支持占位用户 wf-commit-username(执行时替换为流程发起人)
+	SetPostList       []NodePostItem // 指定的岗位列表
+	FindUserBySqlExpr string         // 找人的sql表达式(表达式中的变量必须已经替换完成)
+	ExcludeUsers      []NodeUserItem // 排除的用户列表
+	WfCommitUserId    int            // 流程发起人id，用于替换占位用户 wf-commit-username
+}
+
+// collectApproveUserIds 按照三个渠道汇总审批节点参与人，剔除排除用户后，返回排序+去重的审批人ids
+// 渠道：1.指定用户(占位用户 wf-commit-username 自动替换为流程发起人)  2.指定岗位  3.sql表达式
+func (w *WfApproveActionModel) collectApproveUserIds(params ApproveUsersParams) (finalJoinApproveUserIds string) {
+	var nextNodeJoinUserList []NodeJoinUsers
+	// 1.指定的用户，占位用户 wf-commit-username 替换为流程发起人
+	for _, item := range params.SetUserList {
+		if item.UserName == "wf-commit-username" && item.Id == 0 {
+			if params.WfCommitUserId > 0 {
+				nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
+					Id:       params.WfCommitUserId,
+					UserName: "wf-commit-username",
+					RealName: "流程发起人(自动解析)",
+				})
+			} else {
+				variable.ZapLog.Error("审批节点配置了占位用户 wf-commit-username(流程发起人)，但是未解析到发起人id，该占位用户已跳过")
+			}
+		} else {
+			nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
+				Id:       item.Id,
+				UserName: item.UserName,
+				RealName: item.RealName,
+			})
+		}
+	}
+	// 2.指定的岗位(按岗位找人)
+	postIds := ""
+	for _, item := range params.SetPostList {
+		postIds += strconv.Itoa(item.Id) + ","
+	}
+	nextNodeJoinUserList = append(nextNodeJoinUserList, w.getUsersByPostIds(postIds)...)
+	// 3.sql表达式找人
+	nextNodeJoinUserList = append(nextNodeJoinUserList, w.getUsersBySqlExpr(params.FindUserBySqlExpr)...)
+	// 4.剔除配置的排除用户
+	for _, item := range nextNodeJoinUserList {
+		shouldExclude := false
+		for _, excludeUser := range params.ExcludeUsers {
+			if excludeUser.Id == item.Id {
+				shouldExclude = true
+				break
+			}
+		}
+		if !shouldExclude {
+			finalJoinApproveUserIds += strconv.Itoa(item.Id) + ","
+		}
+	}
+	finalJoinApproveUserIds = strings.TrimRight(finalJoinApproveUserIds, ",")
+	finalJoinApproveUserIds = strings.TrimLeft(finalJoinApproveUserIds, ",")
+	// 5.按照 tb_users.wf_priority 排序 + 去重
+	return w.sortAndDeduplicateUserIds(finalJoinApproveUserIds)
+}
+
+// 查找下一个节点的审批人ids(交互式审批场景，参数来自前端提交)
 func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams data_type.ApproveActionParams) (finalJoinApproveUserIds string) {
 	// 首先判断是否为开始节点,如果是退回操作，那么开始节点的审批人就是发起人
 	if ApproveActionParams.ApproveAction.WfAction == "wfBack" {
@@ -394,72 +455,21 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 			return w.getUsersByHisStep(ApproveActionParams)
 		}
 	}
-	var nextNodeJoinUserList []NodeJoinUsers
-	// 首先处理下一个节点参与人 - 必须保证下一个节点参与人不能为空
-	if len(ApproveActionParams.NextNodeApproveParams.ApproveSetUserList) > 0 {
-		for _, item := range ApproveActionParams.NextNodeApproveParams.ApproveSetUserList {
-			if item.UserName == "wf-commit-username" && item.Id == 0 {
-				nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
-					Id:       ApproveActionParams.ApproveAction.WfCommitUserId,
-					UserName: "wf-commit-username",
-					RealName: "流程发起人(自动解析)",
-				})
-			} else {
-				nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
-					Id:       item.Id,
-					UserName: item.UserName,
-					RealName: item.RealName,
-				})
-			}
-
-		}
+	// 前端提交的匿名结构体 - 转换为统一的审批人解析入参
+	params := ApproveUsersParams{
+		FindUserBySqlExpr: ApproveActionParams.NextNodeApproveParams.ApproveFindUserBySqlExprReplaced,
+		WfCommitUserId:    ApproveActionParams.ApproveAction.WfCommitUserId,
 	}
-	// 通过角色(岗位找人)
-	var postIds = ""
+	for _, item := range ApproveActionParams.NextNodeApproveParams.ApproveSetUserList {
+		params.SetUserList = append(params.SetUserList, NodeUserItem{Id: item.Id, UserName: item.UserName, RealName: item.RealName})
+	}
 	for _, item := range ApproveActionParams.NextNodeApproveParams.ApproveSetPostList {
-		postIds += strconv.Itoa(item.Id) + ","
+		params.SetPostList = append(params.SetPostList, NodePostItem{Id: item.Id, Name: item.Title})
 	}
-	postRelaUsers := w.getUsersByPostIds(postIds)
-	for _, item := range postRelaUsers {
-		nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
-			Id:       item.Id,
-			UserName: item.UserName,
-			RealName: item.RealName,
-		})
+	for _, item := range ApproveActionParams.NextNodeApproveParams.ExcludeUsers {
+		params.ExcludeUsers = append(params.ExcludeUsers, NodeUserItem{Id: item.Id, UserName: item.UserName, RealName: item.RealName})
 	}
-	// 通过sql表达式找人
-	postRelaUsers = w.getUsersBySqlExpr(ApproveActionParams.NextNodeApproveParams.ApproveFindUserBySqlExprReplaced)
-	for _, item := range postRelaUsers {
-		nextNodeJoinUserList = append(nextNodeJoinUserList, NodeJoinUsers{
-			Id:       item.Id,
-			UserName: item.UserName,
-			RealName: item.RealName,
-		})
-	}
-	// 最后删除配置项中的排除用户
-	if len(ApproveActionParams.NextNodeApproveParams.ExcludeUsers) == 0 {
-		// 如果排除用户列表为空，直接添加所有用户
-		for _, item := range nextNodeJoinUserList {
-			finalJoinApproveUserIds += strconv.Itoa(item.Id) + ","
-		}
-	} else {
-		// 如果排除用户列表不为空，进行排除逻辑
-		for _, item := range nextNodeJoinUserList {
-			shouldExclude := false
-			for _, excludeUser := range ApproveActionParams.NextNodeApproveParams.ExcludeUsers {
-				if excludeUser.Id == item.Id {
-					shouldExclude = true
-					break
-				}
-			}
-			if !shouldExclude {
-				finalJoinApproveUserIds += strconv.Itoa(item.Id) + ","
-			}
-		}
-	}
-	finalJoinApproveUserIds = strings.TrimRight(finalJoinApproveUserIds, ",")
-	finalJoinApproveUserIds = strings.TrimLeft(finalJoinApproveUserIds, ",")
-	return w.sortAndDeduplicateUserIds(finalJoinApproveUserIds)
+	return w.collectApproveUserIds(params)
 }
 
 // 将审批节点参与人的userid进行排序 + 去重

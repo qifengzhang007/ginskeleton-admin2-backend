@@ -13,6 +13,7 @@ func Debug(ctx *gin.Context) {
 	// designItem := wf.CreateWfDesignInfoFactory("").One(11)
 
 	// graph, eleEvent, _ := wf.GetWfDesignGraphAndEleEventAllData(designItem.WfGraph, designItem.WfNodeSet)
+	// response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 2, "graph": graph, "eleEvent": eleEvent})
 
 	// // 获取当前审批节点以及连接线上绑定的事件
 	// sqlEvent := wf.GetAllSqlEcentByNodeId("wfNext", "00290430-e8af-45f4-b715-52c3787c6869", graph, eleEvent)
@@ -28,7 +29,5 @@ func Debug(ctx *gin.Context) {
 	// 	lineSqlEvent2 := wf.GetAllSqlEcentByNodeId("wfBack", item, graph, eleEvent)
 	// 	sqlEvent2 = append(sqlEvent2, lineSqlEvent2...)
 	// }
-
-	// response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 2, "wf_action": "wfNext", "sqlNextEvent": sqlEvent, "sqlBackEvent": sqlEvent2})
 
 }

@@ -8,6 +8,7 @@ import (
 	"ginskeleton/app/http/validator/web/auth/analysis"
 	"ginskeleton/app/http/validator/web/auth/button"
 	"ginskeleton/app/http/validator/web/auth/button_en_cn"
+	"ginskeleton/app/http/validator/web/auth/operate_log"
 	"ginskeleton/app/http/validator/web/auth/org_post"
 	"ginskeleton/app/http/validator/web/auth/post_members"
 	"ginskeleton/app/http/validator/web/auth/system_menu"
@@ -85,6 +86,12 @@ func WebRegisterValidator() {
 	{
 		key = consts.ValidatorPrefix + "ButtonCnEnList"
 		containers.Set(key, button_en_cn.ButtonCnEnList{})
+	}
+
+	// 操作审计日志
+	{
+		key = consts.ValidatorPrefix + "OperateLogList"
+		containers.Set(key, operate_log.OperateLogList{})
 	}
 
 	// 系统菜单相关的全部接口验证器

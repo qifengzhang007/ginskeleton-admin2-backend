@@ -8,6 +8,7 @@ import (
 	"ginskeleton/app/http/controller/web/wf_ctrl"
 	"ginskeleton/app/http/middleware/authorization"
 	"ginskeleton/app/http/middleware/cors"
+	"ginskeleton/app/http/middleware/operate_log"
 	validatorFactory "ginskeleton/app/http/validator/core/factory"
 	"ginskeleton/app/utils/gin_release"
 	"net/http"
@@ -105,12 +106,12 @@ func InitWebRouter() *gin.Engine {
 			{
 				// 查询 ，这里的验证器直接从容器获取，是因为程序启动时，将验证器注册在了容器，具体代码位置：App\Http\Validator\Web\Users\xxx
 				users.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"UserList"))
-				// 新增
-				users.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"UserCreate"))
-				// 更新
-				users.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit"))
-				// 删除
-				users.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"UserDestroy"))
+				// 新增 + 开启操作审计日志
+				users.POST("create", operate_log.RecordOperate(), validatorFactory.Create(consts.ValidatorPrefix+"UserCreate"))
+				// 更新 + 开启操作审计日志
+				users.POST("edit", operate_log.RecordOperate(), validatorFactory.Create(consts.ValidatorPrefix+"UserEdit"))
+				// 删除 + 开启操作审计日志
+				users.POST("destroy", operate_log.RecordOperate(), validatorFactory.Create(consts.ValidatorPrefix+"UserDestroy"))
 				// 用户获取动态菜单
 				users.GET("info", (&web.Users{}).UserInfo)
 				users.GET("personal_info", (&web.Users{}).GetPersonalInfo)                              // 每个用户获取属于自己的账号信息
@@ -205,7 +206,12 @@ func InitWebRouter() *gin.Engine {
 				// 根据id查询子级数据
 				provinceCity.GET("get_sublist", validatorFactory.Create(consts.ValidatorPrefix+"ProvinceCitySubList"))
 			}
-
+			// 操作审计日志
+			operateLog := backend.Group("operate_log")
+			{
+				// 查询（支持关键词模糊匹配：用户账号、url、form、body 参数）
+				operateLog.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"OperateLogList"))
+			}
 			// 工作流模板设计 - 相关的路由
 			wfDesign := backend.Group("wf_design")
 			{
