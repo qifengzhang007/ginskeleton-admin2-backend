@@ -24,9 +24,19 @@ func (w *WfApproveStepHisModel) TableName() string {
 	return "tb_wf_approve_step_history"
 }
 
+// 流程抄送给其他人
 func (w *WfApproveStepHisModel) WfFinishNotice(wfApproveNo, wfNodeId, mention_user_ids string, wfApproveStepCurrentId int64) bool {
 	sql := `
 	update  tb_wf_approve_step_history set mention_user_ids=concat(mention_user_ids,',',? ) where   wf_approve_no=?  and     fk_wf_approve_step_current_id=?  and  wf_node_id=?
 	`
 	return w.Exec(sql, mention_user_ids, wfApproveNo, wfApproveStepCurrentId, wfNodeId).Error == nil
+}
+
+// 流程抄送以后记录接收人的阅读情况
+// tudo  2026 09 11
+func (w *WfApproveStepHisModel) ReadedNotice(wfApproveNo string, mentionUserId int64) bool {
+	sql := `
+	 
+	`
+	return w.Exec(sql, wfApproveNo, mentionUserId).Error == nil
 }
