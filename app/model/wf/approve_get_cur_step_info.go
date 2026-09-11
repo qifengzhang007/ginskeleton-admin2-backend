@@ -1,12 +1,20 @@
 package wf
 
+import (
+	"strconv"
+	"strings"
+)
+
 // 1.根据审批流程id查询当前审批信息
 // @approveNo 为空时，表示开始审批节点 - 需要返回表单绑定的流程设计表数据
-func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string) (wfCurApproveStep WfCurApproveStepInfo) {
-	var item WfStepItem
+// @userId 当前登录用户id，多分支并审时用于从多条待办中筛选出属于当前登录人的待办
+func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string, userId int64) (wfCurApproveStep WfCurApproveStepInfo) {
+	// 当前流程的所有待办：单线审批时只有一条；多分支并审时可能有多条
+	var items []WfStepItem
 	sql := ""
 	if approveNo == "" {
 		// 首先获取当前步骤信息
+		var item WfStepItem
 		sql = `
 		SELECT  a.*,b.real_name  AS   fk_add_user_name,? as  wf_approve_no
 		FROM   tb_wf_design_info a  LEFT  JOIN  tb_users  b ON  a.fk_add_user_id=b.id
@@ -20,8 +28,9 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		item.WfCurNodeId = ""
 		item.ApproveMethod = 1
 		wfCurApproveStep.ApproveActionParams = []ApproveActionParams{}
+		items = append(items, item)
 	} else {
-		// 首先获取当前步骤信息
+		// 首先获取当前步骤信息（多分支并审时可能存在多条待办）
 		sql = `
 		SELECT  
 		a.id as  wf_approve_step_current_id, a.form_id_uuid,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,a.approve_ideas,
@@ -34,14 +43,16 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
         AND d.fk_join_users_id=c.id AND  d.status=0
 		AND a.wf_approve_no=b.wf_approve_no  
 		AND a.wf_approve_no=?  AND  a.wf_version=b.wf_version
+		GROUP  BY a.id
 		ORDER BY a.id  ASC 
-		LIMIT  1
 		`
-		w.Raw(sql, approveNo).First(&item)
-		// 补充当前审批节点的审批人
-		unFinishApproveUsers := w.getApproveUserRealNameByCurStepId(int64(item.ApproveMethod), item.WfApproveStepCurrentId)
-		item.ApproveFinalUsers = unFinishApproveUsers.FkJoinUsersIds
-		item.ApproveFinalUsersRealName = unFinishApproveUsers.RealNames
+		w.Raw(sql, approveNo).Find(&items)
+		// 循环补充每条待办的审批人信息
+		for i := range items {
+			unFinishApproveUsers := w.getApproveUserRealNameByCurStepId(int64(items[i].ApproveMethod), items[i].WfApproveStepCurrentId)
+			items[i].ApproveFinalUsers = unFinishApproveUsers.FkJoinUsersIds
+			items[i].ApproveFinalUsersRealName = unFinishApproveUsers.RealNames
+		}
 		// 查询审批动作操作参数
 		sql = `
 		SELECT  approve_no,	node_type,ele_id,status  FROM  tb_wf_approve_node_line_status_params  WHERE  approve_no=?
@@ -65,29 +76,39 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string)
 		`
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}
-	// 给历史步骤添加当前审批节点信息
-	if item.WfNodeType != "custom-stop" {
-		tmpApproveActionName := "待审批"
-		if item.WfStatus == 999 {
-			tmpApproveActionName = "审批已中止"
+	// 给历史步骤添加当前审批节点信息（多分支并审时需追加多条）
+	for i := range items {
+		item := items[i]
+		if item.WfNodeType != "custom-stop" {
+			tmpApproveActionName := "待审批"
+			if item.WfStatus == 999 {
+				tmpApproveActionName = "审批已中止"
+			}
+			wfCurApproveStep.HistoryApproveStepDetail = append(wfCurApproveStep.HistoryApproveStepDetail, historyApproveStep{
+				WfNodeType:        item.WfNodeType,
+				NodeTitle:         item.WfCurNodeTitle,
+				WfNodeId:          item.WfCurNodeId,
+				FkApproveUserId:   0,                              // 对于当前步骤来说，该字段无效
+				RealName:          item.ApproveFinalUsersRealName, //待审批人姓名列表
+				ApproveIdeas:      item.ApproveIdeas,
+				ApproveMethodName: item.ApproveMethodName,
+				ApproveAction:     "-", //  当前步骤的标记
+				ApproveActionName: tmpApproveActionName,
+				StartDatetime:     "-",
+				CreatedAt:         "-",
+				WfStatus:          item.WfStatus,
+			})
 		}
-		wfCurApproveStep.HistoryApproveStepDetail = append(wfCurApproveStep.HistoryApproveStepDetail, historyApproveStep{
-			WfNodeType:        item.WfNodeType,
-			NodeTitle:         item.WfCurNodeTitle,
-			WfNodeId:          item.WfCurNodeId,
-			FkApproveUserId:   0,                              // 对于当前步骤来说，该字段无效
-			RealName:          item.ApproveFinalUsersRealName, //待审批人姓名列表
-			ApproveIdeas:      item.ApproveIdeas,
-			ApproveMethodName: item.ApproveMethodName,
-			ApproveAction:     "-", //  当前步骤的标记
-			ApproveActionName: tmpApproveActionName,
-			StartDatetime:     "-",
-			CreatedAt:         "-",
-			WfStatus:          item.WfStatus,
-		})
+		// 从多条待办中筛选出属于当前登录人的待办
+		if userId > 0 && strings.Contains(","+item.ApproveFinalUsers+",", ","+strconv.FormatInt(userId, 10)+",") {
+			wfCurApproveStep.WfStepItem = item
+		}
+	}
+	// 未匹配到当前登录人的待办时（例如管理员查看流程）,兜底取第一条待办
+	if wfCurApproveStep.WfStepItem.Id == 0 && len(items) > 0 {
+		wfCurApproveStep.WfStepItem = items[0]
 	}
 
-	wfCurApproveStep.WfStepItem = item
 	return
 }
 

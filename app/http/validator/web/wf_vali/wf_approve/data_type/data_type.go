@@ -1,5 +1,33 @@
 package data_type
 
+// 下一个审批节点的参数结构
+// 单目标提交(next_node_approve_params) 与 分支多目标提交(next_node_approve_params_list) 共用
+type NextNodeApproveParamsItem struct {
+	WfApproveNo string `json:"wf_approve_no"`
+	WfNodeType  string `binding:"required" json:"wf_node_type"`
+	WfNodeId    string `binding:"required" json:"wf_node_id"`
+	WfNodeTitle string `binding:"required" json:"wf_node_title"`
+	//MentionUserIds     string `json:"mention_user_ids"`
+	FkWfDesignInfoId   int `json:"fk_wf_design_info_id"`
+	ApproveMethod      int `binding:"required" json:"approve_method"`
+	ApproveSetUserList []struct {
+		Id       int    `json:"id"`
+		UserName string `json:"user_name"`
+		RealName string `json:"real_name"`
+	} `json:"approve_set_user_list"`
+	ApproveSetPostList []struct {
+		Id    int    `json:"id"`
+		Title string `json:"title"`
+	} `json:"approve_set_post_list"`
+	ApproveFindUserBySqlExpr         string `json:"approve_find_user_by_sql_expr"`
+	ApproveFindUserBySqlExprReplaced string `json:"approve_find_user_by_sql_expr_replaced"`
+	ExcludeUsers                     []struct {
+		Id       int    `json:"id"`
+		UserName string `json:"user_name"`
+		RealName string `json:"real_name"`
+	} `json:"exclude_users"`
+}
+
 // 审批动作 - 数据类型
 type ApproveActionParams struct {
 	// 审批动作参数
@@ -35,32 +63,11 @@ type ApproveActionParams struct {
 		EleId           string `json:"eleId"` // 事件绑定的元素id（节点id 或 连接线id，连接线id以 polyline 开头）
 	} `json:"sql_expr"`
 	// 下一个节点信息处理
-	NextNodeApproveParams struct {
-		WfApproveNo string `json:"wf_approve_no"`
-		WfNodeType  string `binding:"required" json:"wf_node_type"`
-		WfNodeId    string `binding:"required" json:"wf_node_id"`
-		WfNodeTitle string `binding:"required" json:"wf_node_title"`
-		//MentionUserIds     string `json:"mention_user_ids"`
-		FkWfDesignInfoId   int `json:"fk_wf_design_info_id"`
-		ApproveMethod      int `binding:"required" json:"approve_method"`
-		ApproveSetUserList []struct {
-			Id       int    `json:"id"`
-			UserName string `json:"user_name"`
-			RealName string `json:"real_name"`
-		} `json:"approve_set_user_list"`
-		ApproveSetPostList []struct {
-			Id    int    `json:"id"`
-			Title string `json:"title"`
-		} `json:"approve_set_post_list"`
-		ApproveFindUserBySqlExpr         string `json:"approve_find_user_by_sql_expr"`
-		ApproveFindUserBySqlExprReplaced string `json:"approve_find_user_by_sql_expr_replaced"`
-		ExcludeUsers                     []struct {
-			Id       int    `json:"id"`
-			UserName string `json:"user_name"`
-			RealName string `json:"real_name"`
-		} `json:"exclude_users"`
-	} `json:"next_node_approve_params"`
-	CurrentWfGraphData struct {
+	NextNodeApproveParams NextNodeApproveParamsItem `json:"next_node_approve_params"`
+	// 分支节点(custom-diverge)全量分叉时，一次提交多个目标节点；每个目标在同一流程内各创建一条进行中的当前步骤
+	// 未提供该列表时，退化为单目标 NextNodeApproveParams(保持原有行为)
+	NextNodeApproveParamsList []NextNodeApproveParamsItem `json:"next_node_approve_params_list"`
+	CurrentWfGraphData        struct {
 		WfGraph   string `binding:"required"  json:"wf_graph"`
 		WfNodeSet string `binding:"required"  json:"wf_node_set"`
 	} `json:"current_wf_graph_data"`

@@ -255,22 +255,44 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			}
 
 			// 1.将最终审批用户记录在当前步骤审批表
-			finalJoinApproveUserIds := w.getNextNodeApproveUserIds(tmpApproveActionParams)
-			if finalJoinApproveUserIds == "" {
-				return errors.New("下一个节点: " + tmpApproveActionParams.NextNodeApproveParams.WfNodeTitle + " 的审批人没有设置,请联系管理员设置")
+			// 分支节点(custom-diverge)为无条件全量分叉：前端会通过 next_node_approve_params_list 一次提交多个目标节点，
+			// 需要在同一个流程内为每个目标各创建一条进行中的当前步骤；未提供列表时退化为单目标，保持原有行为
+			nextTargetList := tmpApproveActionParams.NextNodeApproveParamsList
+			if len(nextTargetList) == 0 {
+				nextTargetList = []data_type.NextNodeApproveParamsItem{tmpApproveActionParams.NextNodeApproveParams}
+			}
+			// 先逐个解析目标节点的审批人，任一目标没有配置审批人都直接中断(整个提交回滚前的前置校验)
+			type nextTargetApproveUser struct {
+				target              data_type.NextNodeApproveParamsItem
+				finalApproveUserIds string
+			}
+			nextTargetApproveUsers := make([]nextTargetApproveUser, 0, len(nextTargetList))
+			for _, nextTarget := range nextTargetList {
+				tmpApproveActionParams.NextNodeApproveParams = nextTarget
+				finalJoinApproveUserIds := w.getNextNodeApproveUserIds(tmpApproveActionParams)
+				if finalJoinApproveUserIds == "" {
+					return errors.New("下一个节点: " + nextTarget.WfNodeTitle + " 的审批人没有设置,请联系管理员设置")
+				}
+				nextTargetApproveUsers = append(nextTargetApproveUsers, nextTargetApproveUser{target: nextTarget, finalApproveUserIds: finalJoinApproveUserIds})
 			}
 			// 提交动作最后一次事件 - wfNext(不包含wfNextAfter动作)、wfNextAfter(包含wfNext动作)
-			// 2.执行后台sql表达式(仅仅包含wfNext、wfNextAfter)，不包括节点离开事件
+			// 2.执行后台sql表达式(仅仅包含wfNext、wfNextAfter)，不包括节点离开事件(整个提交只执行一次)
 			if err = w.execSqlExprDispatch(tmpApproveActionParams); err != nil {
 				return err
 			}
-			if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, finalJoinApproveUserIds); err != nil {
-				return err
+			// 3.逐个目标在当前步骤表中创建进行中的步骤，并记录参与审批人
+			for _, item := range nextTargetApproveUsers {
+				tmpApproveActionParams.NextNodeApproveParams = item.target
+				if err, currentLastId = w.insertCurrentApproveStep(tmpApproveActionParams, item.finalApproveUserIds); err != nil {
+					return err
+				}
+				// 下一个节点参与审批人记录在当前步骤审批表中
+				if err = w.insertCurrentApproveUser(currentLastId, item.finalApproveUserIds); err != nil {
+					return err
+				}
 			}
-			// 下一个节点参与审批人记录在当前步骤审批表中
-			if err = w.insertCurrentApproveUser(currentLastId, finalJoinApproveUserIds); err != nil {
-				return err
-			}
+			// 历史记录、结束节点判断使用提交主体对应的目标；多目标时保留最后一个目标
+			tmpApproveActionParams.NextNodeApproveParams = nextTargetList[len(nextTargetList)-1]
 
 			// 4.记录审批流程节点、连线的操作状态参数
 			if err = w.insertNodeLineStatusParams(tmpApproveActionParams); err != nil {

@@ -5,6 +5,7 @@ import (
 	"ginskeleton/app/model/users"
 	"ginskeleton/app/service/auth_post_members"
 	"ginskeleton/app/utils/response"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -15,12 +16,12 @@ type AuthAnalysis struct {
 
 // 查询用户信息(带岗位)
 func (a *AuthAnalysis) ListWithPost(context *gin.Context) {
-	userName := context.GetString(consts.ValidatorPrefix + "user_name")
+	realName := context.GetString(consts.ValidatorPrefix + "real_name")
 	page := context.GetFloat64(consts.ValidatorPrefix + "page")
 	limit := context.GetFloat64(consts.ValidatorPrefix + "limit")
 	limitStart := (page - 1) * limit
 
-	totalCounts, showList := users.CreateUserFactory("").ListWithPost(userName, int(limitStart), int(limit))
+	totalCounts, showList := users.CreateUserFactory("").ListWithPost(realName, int(limitStart), int(limit))
 	if totalCounts > 0 && showList != nil {
 		response.Success(context, consts.CurdStatusOkMsg, gin.H{"count": totalCounts, "data": showList})
 	} else {

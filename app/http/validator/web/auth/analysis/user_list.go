@@ -10,7 +10,7 @@ import (
 )
 
 type UserListWithPost struct {
-	UserName string `form:"real_name" json:"user_name" `
+	UserName string `form:"real_name" json:"real_name" `
 	common_data_type.Page
 }
 

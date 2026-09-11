@@ -363,8 +363,8 @@ func (u *UsersModel) deleteDataHook(id int) {
 }
 
 // 权限分配查询（包含用户岗位信息）
-func (u *UsersModel) ListWithPost(userName string, limitStart, limitItems int) (totalCounts int64, list []AnalysisiUserList) {
-	totalCounts = u.getCounts(userName, "")
+func (u *UsersModel) ListWithPost(realName string, limitStart, limitItems int) (totalCounts int64, list []AnalysisiUserList) {
+	totalCounts = u.getCounts(realName, "")
 	if totalCounts > 0 {
 		sql := `
 		SELECT  a.id, a.user_name, a.real_name, 
@@ -375,7 +375,7 @@ func (u *UsersModel) ListWithPost(userName string, limitStart, limitItems int) (
 		))   post_name 
 		FROM  tb_users a WHERE  ( user_name LIKE ? OR real_name LIKE  ?) LIMIT ?,?
 			`
-		if res := u.Raw(sql, "%"+userName+"%", "%"+userName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
+		if res := u.Raw(sql, "%"+realName+"%", "%"+realName+"%", limitStart, limitItems).Find(&list); res.RowsAffected > 0 {
 			return totalCounts, list
 		} else {
 			return totalCounts, nil
