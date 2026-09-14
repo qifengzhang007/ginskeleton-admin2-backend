@@ -35,9 +35,9 @@ func (w *WfManageCtrl) MyWaitList(ctx *gin.Context) {
 
 	var limit = ctx.GetFloat64(consts.ValidatorPrefix + "limit")
 	var limitStart = (ctx.GetFloat64(consts.ValidatorPrefix+"page") - 1) * limit
-	M2 := wf.CreateWfManageModelFactory("")
+	M := wf.CreateWfManageModelFactory("")
 	// 只获取我的待办列表数据
-	if counts, list := M2.List(userId, "", "", "1,4", int(limitStart), int(limit)); counts > 0 {
+	if counts, list := M.List(userId, "", "", "1,4", int(limitStart), int(limit)); counts > 0 {
 		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": counts, "data": list})
 	} else {
 		response.Fail(ctx, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")

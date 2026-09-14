@@ -209,6 +209,8 @@ func WebRegisterValidator() {
 
 		key = consts.ValidatorPrefix + "WfFiinishNotice"
 		containers.Set(key, wf_approve.WfFinishNotice{})
+		key = consts.ValidatorPrefix + "WfReadMentionMsg"
+		containers.Set(key, wf_approve.WfReadMentionMsg{})
 		key = consts.ValidatorPrefix + "WfWfAbort"
 		containers.Set(key, wf_approve.WfAbort{})
 		key = consts.ValidatorPrefix + "WfGetBusinessOneItem"

@@ -121,6 +121,19 @@ func (w *WfApproveActionCtrl) WfFiinishNotice(ctx *gin.Context) {
 
 }
 
+// 阅读流程 - 只需要流程编号，将该流程编号下属于当前用户的知会消息全部置为已读
+func (w *WfApproveActionCtrl) ReadMentionMsg(ctx *gin.Context) {
+	var wfApproveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
+	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
+
+	if wf.CreateWfApproveStepHisFactory("").ReadedNotice(wfApproveNo, userId) {
+		response.Success(ctx, consts.CurdStatusOkMsg, nil)
+		return
+	}
+	response.Fail(ctx, consts.WfApproveActionFailCode, "知会消息置已读失败，请联系管理员.", "")
+
+}
+
 // 中止流程
 func (w *WfApproveActionCtrl) WfAbort(ctx *gin.Context) {
 	var wfApproveCurStepId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_cur_step_id")

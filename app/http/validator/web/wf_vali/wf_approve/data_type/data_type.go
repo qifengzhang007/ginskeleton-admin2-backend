@@ -132,3 +132,8 @@ type WfNotify struct {
 	WfNodeId               string  `binding:"required" form:"wf_node_id" json:"wf_node_id"`
 	MentionUserIds         string  `binding:"required" form:"mention_user_ids" json:"mention_user_ids"`
 }
+
+// 阅读流程时，将该流程编号下属于当前用户的知会消息全部置为已读，只需要流程编号一个参数
+// type WfReadMentionMsg struct {
+// 	WfApproveNo string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
+// }

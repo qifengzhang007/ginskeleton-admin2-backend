@@ -636,6 +636,9 @@ func (w *WfApproveActionModel) insertApproveStepHistory(ApproveActionParams data
 			return errors.New("写入历史步骤信息后，更新审批人基本信息出错，请联系管理员排查日志")
 		}
 
+		// 本次提交的知会/抄送人，写入未读消息记录
+		CreateWfApproveStepHisMentionMsgFactory("").SyncMentionUnread(ApproveActionParams.ApproveAction.WfApproveNo, int64(lastId), ApproveActionParams.ApproveAction.MentionUserIds)
+
 		// 如果下一步是结束节点 - 那么同时将下一步的审批人也记录到历史表中
 		if ApproveActionParams.NextNodeApproveParams.WfNodeType == "custom-stop" {
 			// 多人并审、串申 - 如果所有参与人没有审批完成，就不能将结束节点也记录到历史表中

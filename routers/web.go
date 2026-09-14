@@ -236,6 +236,8 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.POST("cur_step_add_approve_user", validatorFactory.Create(consts.ValidatorPrefix+"AdditionApproveUsers"))
 				// 工作流完成 - 抄送流程
 				wfApprove.POST("wf_finish_notify", validatorFactory.Create(consts.ValidatorPrefix+"WfFiinishNotice"))
+				// 阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号)
+				wfApprove.POST("read_mention_msg", validatorFactory.Create(consts.ValidatorPrefix+"WfReadMentionMsg"))
 				// 中止流程
 				wfApprove.POST("wf_abort", validatorFactory.Create(consts.ValidatorPrefix+"WfWfAbort"))
 

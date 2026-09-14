@@ -205,6 +205,12 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 	if err = w.Exec(sql, approveUserId, approveIdeas, mentionUserIds, currentApproveStepId).Error; err != nil {
 		return errors.New(approveNo + " - 流程退回发起人，历史记录写入出错")
 	}
+	// 本次退回时知会/抄送的人，写入未读消息记录
+	var lastHistoryId int64
+	_ = w.Raw("select  last_insert_id()  as  lastHistoryId").First(&lastHistoryId)
+	if lastHistoryId > 0 {
+		CreateWfApproveStepHisMentionMsgFactory("").SyncMentionUnread(approveNo, lastHistoryId, mentionUserIds)
+	}
 
 	return nil
 }
