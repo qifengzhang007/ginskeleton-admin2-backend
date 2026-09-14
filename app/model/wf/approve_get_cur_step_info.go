@@ -38,7 +38,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		b.*,a.approve_final_users ,c.id as  fk_add_user_id,c.real_name  AS   fk_add_user_name,a.status  AS  wf_status
 		FROM   tb_wf_approve_step_current  a , tb_wf_approve_step_current_rela_full_graph b  , tb_users  c , tb_wf_approve_step_current_join_users d
 		WHERE 
-		a.status in(1,999)
+		a.status in(1,999) 
 		AND a.id=d.fk_wf_approve_step_current_id
         AND d.fk_join_users_id=c.id AND  d.status=0
 		AND a.wf_approve_no=b.wf_approve_no  
@@ -67,7 +67,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 			when 'wfFinish'     then  '审批结束'    when 'wfBackToStart' then  '退回发起人' 
 			when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '提交+加签(后置)'  else '未知' end) AS   approve_action_name,
 			a.start_datetime,a.created_at,
-			( SELECT   IFNULL(GROUP_CONCAT('@',c.real_name   order  by c.id  SEPARATOR ', ' ),'')  FROM   tb_users  c    WHERE    FIND_IN_SET( c.id, a.mention_user_ids ) ) as  mention_users
+			( SELECT   IFNULL(GROUP_CONCAT(CONCAT('@',c.real_name,'/',IF(EXISTS( SELECT  1  FROM  tb_wf_approve_step_his_mention_mgs  m  WHERE  m.fk_wf_approve_step_history_id=a.id  AND  m.fk_users_id=c.id  AND  m.is_read=1 ),'已读','未读'))  order  by c.id  SEPARATOR ', ' ),'')  FROM   tb_users  c    WHERE    FIND_IN_SET( c.id, a.mention_user_ids ) ) as  mention_users
 			FROM  tb_wf_approve_step_history a ,  tb_users  b  
 			WHERE   
 			a.fk_approve_user_id=b.id
