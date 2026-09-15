@@ -4,6 +4,7 @@ import (
 	"errors"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -72,7 +73,7 @@ func (w *WfApproveActionModel) GetCurrentStepJoinUsersByStepId(currentStepId int
 // 处理逻辑(假设原来在审批节点A，干预到审批节点B)：
 // 1、将本流程当前进行中(status=1)的审批节点(节点A)状态修改为已审批(status=0)，节点A的审批人记录(包含已审、未审状态)全部保留，不做任何修改、删除；
 // 2、将审批节点B的状态修改为进行中(status=1)，同时更新审批方式(approve_method)、最终审批人(approve_final_users)，两个值均由前端用户提交的参数决定；
-// 3、审批节点B的相关审批人使用前端提交的人员覆盖：先删除B节点旧的审批人记录，再插入前端指定的审批人(未审批状态)。
+// 3、审批节点B的相关审批人使用前端提交的人员覆盖：先删除B节点旧的审批人记录，再插入前端指定的审批人，审批状态(status)也由前端提交的参数决定。
 // @userId 当前登录用户id，即执行干预操作的管理员id，主要用于记录操作日志
 func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err error) {
 	tmpParams, isOk := ctx.MustGet(variable.SystemWfInterventionParamsKey).(data_type.InterventionParams)
@@ -80,13 +81,15 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 		return errors.New("流程干预参数解析失败，请检查提交的参数")
 	}
 
-	// 1.审批人参数处理：去空格与首尾逗号，再按照 tb_users.wf_priority 排序+去重
-	tmpParams.ApproveFinalUsers = strings.ReplaceAll(strings.TrimSpace(tmpParams.ApproveFinalUsers), " ", "")
-	tmpParams.ApproveFinalUsers = strings.Trim(tmpParams.ApproveFinalUsers, ",")
-	if tmpParams.ApproveFinalUsers == "" {
+	// 1.审批人参数处理：提取审批人id拼接为英文逗号分隔的字符串，再按照 tb_users.wf_priority 排序+去重
+	if len(tmpParams.JoinApproveFinalUsers) == 0 {
 		return errors.New("干预后的审批人不能为空，请重新指定审批人")
 	}
-	finalApproveUserIds := w.sortAndDeduplicateUserIds(tmpParams.ApproveFinalUsers)
+	tmpUserIds := make([]string, 0, len(tmpParams.JoinApproveFinalUsers))
+	for _, item := range tmpParams.JoinApproveFinalUsers {
+		tmpUserIds = append(tmpUserIds, strconv.Itoa(item.UserId))
+	}
+	finalApproveUserIds := w.sortAndDeduplicateUserIds(strings.Join(tmpUserIds, ","))
 	if finalApproveUserIds == "" {
 		return errors.New("指定的审批人在系统中不存在，请重新选择审批人")
 	}
@@ -97,19 +100,19 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 		WfNodeType  string
 	}
 	sql := `SELECT wf_approve_no,wf_node_type FROM tb_wf_approve_step_current WHERE id=?`
-	if err = w.Raw(sql, tmpParams.WfApproveStepCurrentId).First(&stepInfo).Error; err != nil || stepInfo.WfNodeType == "" {
+	if err = w.Raw(sql, tmpParams.TargetStepId).First(&stepInfo).Error; err != nil || stepInfo.WfNodeType == "" {
 		return errors.New("被干预的审批步骤不存在，请刷新页面后重试")
 	}
-	if stepInfo.WfNodeType == "custom-start" || stepInfo.WfNodeType == "custom-stop" {
-		return errors.New("开始节点、结束节点不允许干预")
-	}
+	// if stepInfo.WfNodeType == "custom-start" || stepInfo.WfNodeType == "custom-stop" {
+	// 	return errors.New("开始节点、结束节点不允许干预")
+	// }
 
 	// 3.将本流程当前进行中(status=1)的审批节点(例如节点A)状态修改为已审批(status=0)
 	//   注意：原节点的审批人记录(包含已审、未审状态)全部保留，不做任何修改、删除
 	sql = `
 	UPDATE tb_wf_approve_step_current
 	SET status=0,updated_at=NOW()
-	WHERE wf_approve_no=? AND status=1
+	WHERE wf_approve_no=? AND status=1 
 	`
 	if err = w.Exec(sql, stepInfo.WfApproveNo).Error; err != nil {
 		return errors.New("更新原审批节点状态出错，请联系管理员排查日志")
@@ -121,21 +124,52 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 	SET approve_method=?,approve_final_users=?,status=1,updated_at=NOW()
 	WHERE id=?
 	`
-	if err = w.Exec(sql, tmpParams.ApproveMethod, finalApproveUserIds, tmpParams.WfApproveStepCurrentId).Error; err != nil {
+	if err = w.Exec(sql, tmpParams.ApproveMethod, finalApproveUserIds, tmpParams.TargetStepId).Error; err != nil {
 		return errors.New("更新当前审批步骤信息出错，请联系管理员排查日志")
 	}
 
 	// 5.审批节点B的相关审批人使用前端提交的人员覆盖：先删除旧的审批人记录
 	sql = `DELETE FROM tb_wf_approve_step_current_join_users WHERE fk_wf_approve_step_current_id=?`
-	if err = w.Exec(sql, tmpParams.WfApproveStepCurrentId).Error; err != nil {
+	if err = w.Exec(sql, tmpParams.TargetStepId).Error; err != nil {
 		return errors.New("重置当前步骤审批人信息出错，请联系管理员排查日志")
 	}
-	// 6.插入前端指定的审批人(未审批状态)，复用 insertCurrentApproveUser
-	if err = w.insertCurrentApproveUser(tmpParams.WfApproveStepCurrentId, finalApproveUserIds); err != nil {
+	// 6.插入前端指定的审批人，审批状态(status)由前端提交的参数决定
+	if err = w.insertCurrentApproveUserForIntervention(tmpParams.TargetStepId, finalApproveUserIds, tmpParams.JoinApproveFinalUsers); err != nil {
 		return errors.New("保存当前步骤审批人信息出错，请联系管理员排查日志")
 	}
 
 	variable.ZapLog.Sugar().Infof("流程干预：步骤id=%d,节点类型=%s,操作人=%d,审批方式=%d,最终审批人=%s",
-		tmpParams.WfApproveStepCurrentId, stepInfo.WfNodeType, userId, tmpParams.ApproveMethod, finalApproveUserIds)
+		tmpParams.TargetStepId, stepInfo.WfNodeType, userId, tmpParams.ApproveMethod, finalApproveUserIds)
+	return nil
+}
+
+// 保存当前步骤审批人(流程干预专用)
+// 与 insertCurrentApproveUser 的区别：审批人的审核状态不再统一按未审核插入，而是保留前端提交的审批状态(status)
+// @currentApproveStepId 当前审批步骤表 tb_wf_approve_step_current 的id
+// @finalNodeJoinUserIds 排序去重后的审批人id串，例如：1,13
+// @joinUsers 前端提交的审批人列表(审批人id+审批状态)
+func (w *WfApproveActionModel) insertCurrentApproveUserForIntervention(currentApproveStepId int, finalNodeJoinUserIds string, joinUsers []data_type.WfStepJoinUsers) (err error) {
+	// 审批人id => 前端指定的审批状态
+	userStatusMap := make(map[int]int, len(joinUsers))
+	for _, item := range joinUsers {
+		userStatusMap[item.UserId] = item.Status
+	}
+
+	// 按照 tb_users.wf_priority 排序获取最终审批人(与 insertCurrentApproveUser 保持一致)
+	tmpApproveUserList := []NodeJoinUsers{}
+	sql := `SELECT a.id,a.user_name,a.real_name FROM tb_users a WHERE FIND_IN_SET(a.id,?) ORDER BY a.wf_priority DESC`
+	if err = w.Raw(sql, finalNodeJoinUserIds).Find(&tmpApproveUserList).Error; err != nil {
+		return
+	}
+	sql = `
+	INSERT INTO tb_wf_approve_step_current_join_users (fk_wf_approve_step_current_id,fk_join_users_id,status)
+	VALUES (?,?,?)
+	`
+	for _, item := range tmpApproveUserList {
+		if err = w.Exec(sql, currentApproveStepId, item.Id, userStatusMap[item.Id]).Error; err != nil {
+			return
+		}
+	}
+
 	return nil
 }

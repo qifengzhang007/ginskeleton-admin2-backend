@@ -135,12 +135,13 @@ type WfNotify struct {
 
 // 流程干预确认 - json整体提交参数(参考 ApproveActionParams 的整体提交方式)
 type InterventionParams struct {
-	WfApproveStepCurrentId int    `binding:"required" json:"wf_approve_step_current_id"`  // 被干预的当前审批步骤表 tb_wf_approve_step_current 的id
-	ApproveMethod          int    `binding:"required,min=1,max=4" json:"approve_method"` // 干预后重新指定的审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
-	ApproveFinalUsers      string `binding:"required" json:"approve_final_users"`       // 干预后重新指定的最终审批人ids，英文逗号分隔，例如：1,2,3
+	TargetStepId          int               `binding:"required" json:"target_step_id"`             // 跳转到的目标审批步骤ID
+	ApproveMethod         int               `binding:"required,min=1,max=4" json:"approve_method"` // 干预后重新指定的审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+	JoinApproveFinalUsers []WfStepJoinUsers `binding:"required" json:"join_approve_users_id"`      // 干预后重新指定的审批人列表，每项包含审批人id与审批状态
 }
 
-// 阅读流程时，将该流程编号下属于当前用户的知会消息全部置为已读，只需要流程编号一个参数
-// type WfReadMentionMsg struct {
-// 	WfApproveNo string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`
-// }
+// 流程干预 - 重新指定的审批人项(审批人id+审批状态)
+type WfStepJoinUsers struct {
+	UserId int `binding:"required,min=1" form:"user_id" json:"user_id"`
+	Status int `binding:"omitempty,oneof=0 1" form:"status" json:"status"` // 0=未审核，1=已审核
+}
