@@ -216,6 +216,14 @@ func WebRegisterValidator() {
 		key = consts.ValidatorPrefix + "WfGetBusinessOneItem"
 		containers.Set(key, wf_approve.GetBusinessOneItem{})
 
+		// 流程干预相关：查询可被干预的审批节点、查询选中步骤审批人、干预确认(json整体提交)
+		key = consts.ValidatorPrefix + "WfInterventionSteps"
+		containers.Set(key, wf_approve.GetWfApproveStepsByApproveNo{})
+		key = consts.ValidatorPrefix + "WfInterventionStepJoinUsers"
+		containers.Set(key, wf_approve.GetCurrentStepJoinUsers{})
+		key = consts.ValidatorPrefix + "WfInterventionConfirm"
+		containers.Set(key, wf_approve.Intervention{})
+
 		//
 		key = consts.ValidatorPrefix + "WfManageList"
 		containers.Set(key, wf_manage.List{})

@@ -118,6 +118,38 @@ type ApproveNodeBindSql struct {
 	Sort      int    `json:"sort"`
 }
 
+// 流程干预 - 可被干预的审批节点列表项(tb_wf_approve_step_current)
+type WfInterventionStepItem struct {
+	Id                        int64  `json:"id"`
+	Fid                       int64  `json:"fid"`
+	WfTitle                   string `json:"wf_title"`
+	WfSubTitle                string `json:"wf_sub_title"`
+	WfApproveNo               string `json:"wf_approve_no"`
+	WfVersion                 string `json:"wf_version"`
+	FormIdUuid                string `json:"form_id_uuid"`
+	WfNodeType                string `json:"wf_node_type"`
+	WfCurNodeId               string `json:"wf_cur_node_id"`
+	WfCurNodeTitle            string `json:"wf_cur_node_title"`
+	ApproveMethod             int    `json:"approve_method"`
+	ApproveMethodName         string `json:"approve_method_name"`
+	ApproveFinalUsers         string `json:"approve_final_users"`
+	ApproveFinalUsersRealName string `json:"approve_final_users_real_name"`
+	Status                    int    `json:"status"`
+	CreatedAt                 string `json:"created_at"` // 时间日期直接按照字符串处理即可
+	UpdatedAt                 string `json:"updated_at"`
+}
+
+// 流程干预 - 当前步骤审批人列表项(tb_wf_approve_step_current_join_users 关联 tb_users)
+type WfInterventionStepJoinUserItem struct {
+	Id                       int64  `json:"id"`
+	FkWfApproveStepCurrentId int64  `json:"fk_wf_approve_step_current_id"`
+	FkJoinUsersId            int64  `json:"fk_join_users_id"`
+	WfPriority               int64  `json:"wf_priority"`
+	Status                   int64  `json:"status"` // 0=未审核，1=已审核
+	UserName                 string `json:"user_name"`
+	RealName                 string `json:"real_name"`
+}
+
 // 定时节点-数据列表
 type TimerNode struct {
 	Id                 int64  `json:"id"`

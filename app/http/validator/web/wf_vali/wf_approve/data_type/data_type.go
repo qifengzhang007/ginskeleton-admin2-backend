@@ -133,6 +133,13 @@ type WfNotify struct {
 	MentionUserIds         string  `binding:"required" form:"mention_user_ids" json:"mention_user_ids"`
 }
 
+// 流程干预确认 - json整体提交参数(参考 ApproveActionParams 的整体提交方式)
+type InterventionParams struct {
+	WfApproveStepCurrentId int    `binding:"required" json:"wf_approve_step_current_id"`  // 被干预的当前审批步骤表 tb_wf_approve_step_current 的id
+	ApproveMethod          int    `binding:"required,min=1,max=4" json:"approve_method"` // 干预后重新指定的审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+	ApproveFinalUsers      string `binding:"required" json:"approve_final_users"`       // 干预后重新指定的最终审批人ids，英文逗号分隔，例如：1,2,3
+}
+
 // 阅读流程时，将该流程编号下属于当前用户的知会消息全部置为已读，只需要流程编号一个参数
 // type WfReadMentionMsg struct {
 // 	WfApproveNo string `binding:"required" form:"wf_approve_no" json:"wf_approve_no"`

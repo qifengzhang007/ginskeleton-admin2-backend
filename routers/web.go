@@ -240,6 +240,12 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.POST("read_mention_msg", validatorFactory.Create(consts.ValidatorPrefix+"WfReadMentionMsg"))
 				// 中止流程
 				wfApprove.POST("wf_abort", validatorFactory.Create(consts.ValidatorPrefix+"WfWfAbort"))
+				// 流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点
+				wfApprove.GET("intervention_steps", validatorFactory.Create(consts.ValidatorPrefix+"WfInterventionSteps"))
+				// 流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息
+				wfApprove.GET("intervention_step_join_users", validatorFactory.Create(consts.ValidatorPrefix+"WfInterventionStepJoinUsers"))
+				// 流程干预 - 干预确认(参数使用json方式一次性提交)
+				wfApprove.POST("intervention_confirm", validatorFactory.Create(consts.ValidatorPrefix+"WfInterventionConfirm"))
 
 			}
 			// 工作流管理

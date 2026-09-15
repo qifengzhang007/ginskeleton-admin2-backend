@@ -167,3 +167,36 @@ func (w *WfApproveActionCtrl) GetBusinessOneItem(ctx *gin.Context) {
 
 	response.Fail(ctx, consts.CurdSelectFailCode, "formPageCode:"+pageCode+" 没有实现单条业务数据查询功能，请必须实现，否则无法追踪流程.", "")
 }
+
+// 1.流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点
+func (w *WfApproveActionCtrl) GetWfApproveStepsByApproveNo(ctx *gin.Context) {
+	var approveNo = ctx.GetString(consts.ValidatorPrefix + "approve_no")
+	list := wf.CreateWfApproveActionFactory("").GetWfApproveStepsByApproveNo(approveNo)
+	if len(list) > 0 {
+		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": len(list), "data": list})
+	} else {
+		response.Fail(ctx, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+	}
+}
+
+// 2.流程干预 - 根据前端选中步骤的id，查询该步骤已有的审批人信息、审批状态等
+func (w *WfApproveActionCtrl) GetCurrentStepJoinUsers(ctx *gin.Context) {
+	var currentStepId = ctx.GetFloat64(consts.ValidatorPrefix + "wf_approve_step_current_id")
+	list := wf.CreateWfApproveActionFactory("").GetCurrentStepJoinUsersByStepId(int(currentStepId))
+	if len(list) > 0 {
+		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": len(list), "data": list})
+	} else {
+		response.Fail(ctx, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")
+	}
+}
+
+// 3.流程干预 - 干预确认(参数使用json方式一次性提交，参考 HandlerAction 的整体提交方式)
+func (w *WfApproveActionCtrl) Intervention(ctx *gin.Context) {
+	// 当前登录用户id，即执行干预操作的管理员id
+	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
+	if err := wf.CreateWfApproveActionFactory("").Intervention(ctx, userId); err != nil {
+		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
+		return
+	}
+	response.Success(ctx, consts.CurdStatusOkMsg, nil)
+}
