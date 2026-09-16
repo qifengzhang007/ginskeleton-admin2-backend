@@ -59,5 +59,6 @@ type UserAllPostList struct {
 
 type UsersList struct {
 	UsersModel
+	WfProxyUserName      string `json:"wf_proxy_user_name"`
 	OrganizationPostName string `json:"organization_post_name"`
 }

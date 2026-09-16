@@ -28,6 +28,8 @@ type UsersModel struct {
 	FrAuthOrganizationPostId int    `json:"fr_auth_organization_post_id"`
 	Avatar                   string `gorm:"column:avatar" json:"avatar"`
 	LoginTimes               int    `json:"login_times"`
+	WfPriority               int    `json:"wf_priority"`
+	WfProxyUserId            int    `json:"wf_proxy_user_id"`
 	Remark                   string `json:"remark"`
 	LastLoginIp              string `gorm:"column:last_login_ip" json:"last_login_ip"`
 }
@@ -247,8 +249,11 @@ func (u *UsersModel) List(userName, belongOrgName string, limitStart, limitItems
 	if totalCounts > 0 {
 		sql := `
 			SELECT  a.id, a.user_name, a.real_name,a.avatar, a.phone, a.status,a.last_login_ip,a.remark,a.login_times,
-			 a.fr_auth_organization_post_id,b.title as organization_post_name ,a.created_at,a.updated_at  
-			FROM  tb_users a LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id 
+			 a.fr_auth_organization_post_id,b.title as organization_post_name ,
+			 a.wf_priority,a.wf_proxy_user_id,c.real_name as wf_proxy_user_name,a.created_at,a.updated_at  
+			FROM  tb_users a 
+			LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id 
+			LEFT JOIN tb_users c ON  a.wf_proxy_user_id=c.id 
 			WHERE 
 			( a.user_name LIKE ? OR a.real_name LIKE  ?) 
 			AND 
