@@ -86,10 +86,11 @@ type WfCurApproveStepInfo struct {
 
 // 节点审批人列表
 type NodeJoinUsers struct {
-	Id         int    `json:"id"`
-	UserName   string `json:"user_name"`
-	RealName   string `json:"real_name"`
-	WfPriority int    `json:"wf_priority"`
+	Id          int    `json:"id"`
+	UserName    string `json:"user_name"`
+	RealName    string `json:"real_name"`
+	WfPriority  int    `json:"wf_priority"`
+	ProxyUserId int    `json:"proxy_user_id"` // 原始审批人设置的流程代理人id，0 表示没有设置代理人
 }
 
 // 当前步骤表与审批人关联表

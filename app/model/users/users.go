@@ -29,6 +29,7 @@ type UsersModel struct {
 	Avatar                   string `gorm:"column:avatar" json:"avatar"`
 	LoginTimes               int    `json:"login_times"`
 	WfPriority               int    `json:"wf_priority"`
+	WfPreProxyUserId         int    `json:"wf_pre_proxy_user_id"  gorm:"-"`
 	WfProxyUserId            int    `json:"wf_proxy_user_id"`
 	Remark                   string `json:"remark"`
 	LastLoginIp              string `gorm:"column:last_login_ip" json:"last_login_ip"`
@@ -326,6 +327,8 @@ func (u *UsersModel) UpdateData(c *gin.Context) bool {
 		if len(tmp.Pass) > 0 {
 			if u.OauthResetToken(tmp.Id, tmp.Pass, tmp.LastLoginIp) {
 				if res := u.Omit("CreatedAt").Save(&tmp); res.Error == nil {
+					// 可能存在设置流程代理人 - 需要调用以下函数更新流程代理人（tmp.Id 即原始流程审批人）
+					go u.SetWfProxyUsers(int(tmp.Id), tmp.WfPreProxyUserId, tmp.WfProxyUserId)
 					return true
 				} else {
 					variable.ZapLog.Error("UsersModel 数据更更新出错", zap.Error(res.Error))
@@ -333,6 +336,8 @@ func (u *UsersModel) UpdateData(c *gin.Context) bool {
 			}
 		} else {
 			if res := u.Omit("CreatedAt", "Pass").Save(&tmp); res.Error == nil {
+				// 可能存在设置流程代理人 - 需要调用以下函数（tmp.Id 即原始流程审批人）
+				go u.SetWfProxyUsers(int(tmp.Id), tmp.WfPreProxyUserId, tmp.WfProxyUserId)
 				return true
 			} else {
 				variable.ZapLog.Error("UsersModel 数据更更新出错", zap.Error(res.Error))

@@ -566,27 +566,37 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int, finalNodeJoinUserIds string) (err error) {
 	tmpApproveUserList := []NodeJoinUsers{}
 	// 结合用户表设置的流程审批代理人，查询待审批的用户列表
+	// 注意：这里按「原始审批人」逐条返回，不做去重合并，目的是让每条明细行都能独立记录自己的代理来源，
+	// 否则多个原始审批人由同一个代理人代理时会被合并成一行，导致取消代理时无法还原
 	sql := `
-			SELECT DISTINCT
-			COALESCE(b.id, a.id)                            AS id,
-			COALESCE(NULLIF(b.user_name, ''), a.user_name)  AS user_name,
-			COALESCE(NULLIF(b.real_name, ''), a.real_name)  AS real_name,
-			COALESCE(b.wf_priority, a.wf_priority)          AS wf_priority
+			SELECT
+			a.id                                              AS id,
+			a.wf_proxy_user_id                                AS proxy_user_id,
+			COALESCE(NULLIF(b.user_name, ''), a.user_name)    AS user_name,
+			COALESCE(NULLIF(b.real_name, ''), a.real_name)    AS real_name,
+			COALESCE(b.wf_priority, a.wf_priority)            AS wf_priority
 			FROM tb_users a
 			LEFT JOIN tb_users b ON a.wf_proxy_user_id = b.id
 			WHERE FIND_IN_SET(a.id, ?)
-			ORDER BY wf_priority DESC, id ASC;
+			ORDER BY COALESCE(b.wf_priority, a.wf_priority) DESC, COALESCE(b.id, a.id) ASC;
 	`
 	err = w.Raw(sql, finalNodeJoinUserIds).Find(&tmpApproveUserList).Error
 	if err != nil {
 		return
 	}
+	// 用户设置了流程代理人：审批人替换为代理人，同时标记代理关系(cur_join_user_is_proxy)并记录人员流转(;原始用户id>代理人id)，
+	// 流转记录供后续取消/变更代理人时回溯定位明细行使用
 	sql = `
-	INSERT INTO tb_wf_approve_step_current_join_users (fk_wf_approve_step_current_id,fk_join_users_id)
-	VALUES (?,?)
+	INSERT INTO tb_wf_approve_step_current_join_users (fk_wf_approve_step_current_id,fk_join_users_id,cur_join_user_is_proxy,remark)
+	VALUES (?,?,?,?)
 	`
 	for _, item := range tmpApproveUserList {
-		err = w.Exec(sql, currentApproveStepId, item.Id).Error
+		joinUserId, curJoinUserIsProxy, remark := item.Id, 0, ""
+		if item.ProxyUserId > 0 {
+			joinUserId, curJoinUserIsProxy = item.ProxyUserId, 1
+			remark = fmt.Sprintf(";%d>%d", item.Id, item.ProxyUserId)
+		}
+		err = w.Exec(sql, currentApproveStepId, joinUserId, curJoinUserIsProxy, remark).Error
 		if err != nil {
 			return
 		}

@@ -8,6 +8,7 @@ type BaseField struct {
 	Phone                    string `form:"phone" json:"phone"`
 	Status                   *int   `form:"status" json:"status" binding:"required,min=0"`
 	WfPriority               int    `form:"wf_priority" json:"wf_priority" binding:"required,min=0"`
+	WfPreProxyUserId         int    `form:"wf_pre_proxy_user_id" json:"wf_pre_proxy_user_id"`
 	WfProxyUserId            int    `form:"wf_proxy_user_id" json:"wf_proxy_user_id"`
 	FrAuthOrganizationPostId int    `form:"fr_auth_organization_post_id" json:"fr_auth_organization_post_id"`
 	Remark                   string `form:"remark" json:"remark"`
