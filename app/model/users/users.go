@@ -179,8 +179,11 @@ func (u *UsersModel) SetTokenInvalid(userId int) bool {
 func (u *UsersModel) ShowOneItem(userId int64) (item UsersList, err error) {
 	sql := `
 	SELECT  a.id, a.user_name,a.real_name, a.login_times,a.phone, a.avatar,a.status,a.login_times,
-	a.remark,a.created_at,a.updated_at ,a.fr_auth_organization_post_id,b.title AS organization_post_name
-	FROM  tb_users  a  LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id    
+	a.remark,a.created_at,a.updated_at ,a.fr_auth_organization_post_id,b.title AS organization_post_name,
+	a.wf_priority,a.wf_proxy_user_id,c.real_name AS wf_proxy_user_name
+	FROM  tb_users  a  
+	LEFT JOIN tb_auth_organization_post b ON  a.fr_auth_organization_post_id=b.id    
+	LEFT JOIN tb_users c ON  a.wf_proxy_user_id=c.id 
 	WHERE 
 	a.status=1 and   a.id=? 
 	LIMIT 1

@@ -86,9 +86,10 @@ type WfCurApproveStepInfo struct {
 
 // 节点审批人列表
 type NodeJoinUsers struct {
-	Id       int    `json:"id"`
-	UserName string `json:"user_name"`
-	RealName string `json:"real_name"`
+	Id         int    `json:"id"`
+	UserName   string `json:"user_name"`
+	RealName   string `json:"real_name"`
+	WfPriority int    `json:"wf_priority"`
 }
 
 // 当前步骤表与审批人关联表

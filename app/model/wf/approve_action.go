@@ -496,7 +496,8 @@ func (w *WfApproveActionModel) getNextNodeApproveUserIds(ApproveActionParams dat
 
 // 将审批节点参与人的userid进行排序 + 去重
 func (w *WfApproveActionModel) sortAndDeduplicateUserIds(finalJoinApproveUserIds string) (joinApproveUserIds string) {
-	sql := `SELECT IFNULL(GROUP_CONCAT(id  ORDER BY  wf_priority  DESC  SEPARATOR ','),'')  AS  join_users_ids FROM tb_users  where   find_in_set(id,?)`
+	// 这里需要把joinApproveUserIds中的值，继续按照条件，在tb_users表查询 - 如果用户设置了代理审批，那么相关的user_id需要替换为代理人 wf_proxy_user_id
+	sql := `SELECT IFNULL(GROUP_CONCAT(distinct (case when wf_proxy_user_id>0 then wf_proxy_user_id  else id end)    ORDER BY  wf_priority  DESC  SEPARATOR ','),'')  AS  join_users_ids FROM tb_users  where   find_in_set(id,?)`
 	_ = w.Raw(sql, finalJoinApproveUserIds).First(&joinApproveUserIds)
 	return
 }
@@ -564,8 +565,18 @@ func (w *WfApproveActionModel) insertCurrentApproveStep(ApproveActionParams data
 // 保存当前步骤审批人
 func (w *WfApproveActionModel) insertCurrentApproveUser(currentApproveStepId int, finalNodeJoinUserIds string) (err error) {
 	tmpApproveUserList := []NodeJoinUsers{}
-
-	sql := "select a.id,a.user_name,a.real_name  from  tb_users  a where   FIND_IN_SET(a.id,?)  order  by  a.wf_priority  DESC"
+	// 结合用户表设置的流程审批代理人，查询待审批的用户列表
+	sql := `
+			SELECT DISTINCT
+			COALESCE(b.id, a.id)                            AS id,
+			COALESCE(NULLIF(b.user_name, ''), a.user_name)  AS user_name,
+			COALESCE(NULLIF(b.real_name, ''), a.real_name)  AS real_name,
+			COALESCE(b.wf_priority, a.wf_priority)          AS wf_priority
+			FROM tb_users a
+			LEFT JOIN tb_users b ON a.wf_proxy_user_id = b.id
+			WHERE FIND_IN_SET(a.id, ?)
+			ORDER BY wf_priority DESC, id ASC;
+	`
 	err = w.Raw(sql, finalNodeJoinUserIds).Find(&tmpApproveUserList).Error
 	if err != nil {
 		return

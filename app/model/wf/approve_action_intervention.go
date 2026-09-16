@@ -14,21 +14,6 @@ import (
 // 1、干预功能需求：
 // 1、1 根据流程审批编号 - 查询该流程可以被干预的所有审批节点，相关sql如下，
 // 1、2 干预功能具体描述——基于可以被干预的审批节点，由前端用户在节点选择，表示干预到哪个节点，二次查询接口，展示选中步骤的参与审批人信息，由前端用户自行修改干预后的审批人。
-//
-// SELECT
-// a.id,a.fid,a.wf_title,a.wf_sub_title,a.wf_approve_no,a.wf_version,a.form_id_uuid,a.wf_node_type,
-// a.wf_cur_node_id,a.wf_cur_node_title,a.approve_method,a.approve_final_users,a.status,a.created_at,a.updated_at
-//  FROM tb_wf_approve_step_current a  where    a.wf_approve_no='wf-LeaveRequestForm-2026-0000023'   order  by a.fid  asc,  a.id asc ;
-// # 查询当前步骤审批人列表——用于干预后重新指定(修改)相关的审批人，参数为表 tb_wf_approve_step_current 的id
-// select  *  from   `tb_wf_approve_step_current_join_users`  a  WHERE  a.fk_wf_approve_step_current_id=91 ;
-
-// 本次开发任务：
-//1、后端开发3个接口：
-// 1、1 根据前端传递的流程审批编号，例如：wf-LeaveRequestForm-2026-0000023 查询出本流程可用于被干预的审批节点信息。
-// 1、2 根据前端选中步骤的id，查询已有的审批人信息，审批状态等，用于前端用户指定干预后的审批人。
-// 1、3 干预确认接口——前端用户选中需要干预的步骤、指定该步骤重新参与的审批人信息，修改当前审批步骤表+对应的审批人表信息，当前步骤表tb_wf_approve_step_current，
-// 只需要修改修改、审批方式、以及最终的审批人字段：approve_final_users， 该字段由前端用户传递的参数决定。
-// 1、4 干预确认接口参数使用json方式一次性提交到后端。
 
 //	根据流程审批编号 - 查询该流程可以被干预的所有审批节点
 //
