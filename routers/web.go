@@ -226,7 +226,7 @@ func InitWebRouter() *gin.Engine {
 			{
 				// 查询工作流当前步骤信息
 				wfApprove.GET("get_cur_step_info", validatorFactory.Create(consts.ValidatorPrefix+"WfApproveGetCurStepInfo"))
-				// 处理工作流操作动作
+				// 处理工作流操作动作(正常的提交、退回到上一步等)
 				wfApprove.POST("handler_action", validatorFactory.Create(consts.ValidatorPrefix+"WfHandlerApproveAction"))
 				// 保存当前步骤审批信息
 				wfApprove.POST("save_current_step", validatorFactory.Create(consts.ValidatorPrefix+"WfSaveCurrentStep"))

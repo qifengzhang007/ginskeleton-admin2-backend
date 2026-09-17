@@ -171,7 +171,7 @@ func (w *WfApproveActionModel) execOneSqlEvent(sqlCodeReplaced, eventDesc string
 	sqlSplit := strings.Split(sqlCodeReplaced, ";")
 	for _, sql := range sqlSplit {
 		if len(sql) > 5 {
-			if err = w.Debug().Exec(sql).Error; err != nil {
+			if err = w.Exec(sql).Error; err != nil {
 				return errors.New("后台执行sql表达式出错(" + eventDesc + ")，请联系管理员排查日志")
 			}
 		}

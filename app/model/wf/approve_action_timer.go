@@ -237,7 +237,7 @@ func (w *WfApproveActionModel) HanderTimerNodeForWfNext() {
 			    SELECT 1  FROM   tb_wf_approve_step_current a WHERE  a.wf_approve_no=?  AND   a.wf_cur_node_id=?  AND  a.status=1
 			)
 			`
-			resultInsertNextStep := w.Debug().Exec(sqlInsertNextStep,
+			resultInsertNextStep := w.Exec(sqlInsertNextStep,
 				item.Id, // fid=定时节点当前步骤id
 				item.WfApproveNo, item.WfVersion, item.FormIdUuid,
 				nextNodeType, nextApproveNodeId, nextNodeTitle,

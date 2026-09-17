@@ -1,6 +1,9 @@
 package wf
 
-import "errors"
+import (
+	"encoding/json"
+	"errors"
+)
 
 // 撤回流程
 // @currentApproveStepId 流程当前表的id
@@ -119,11 +122,14 @@ func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo stri
 		var tmpId int64 // 节点对应的最新一条Id
 		sql = " SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=?  and  approve_no=?  order  by  id  desc  LIMIT 1"
 		w.Raw(sql, preStepNodeId, approveNo).First(&tmpId)
-		// id +1 可以兼容多分支节点的状态(针对无分支的流程，会保留下一个连接线，但是影响不大)
+		if tmpId <= 0 {
+			return errors.New(approveNo + " - 撤回操作失败：未找到目标节点的状态记录，请联系管理员排查日志")
+		}
+		// 目标节点之后的节点、连线状态全部删除(含目标节点的出线)，使其回到未推进状态
 		sql = `
 	delete from tb_wf_approve_node_line_status_params   WHERE id >?  and  approve_no=? 
 	`
-		if err = w.Exec(sql, tmpId+1, approveNo).Error; err != nil {
+		if err = w.Exec(sql, tmpId, approveNo).Error; err != nil {
 			return errors.New("撤回操作失败-请联系管理员排查日志")
 		}
 		sql = `
@@ -131,6 +137,10 @@ func (w *WfApproveActionModel) WfRecall(currentApproveStepId int, approveNo stri
 	`
 		if err = w.Exec(sql, tmpId).Error; err != nil {
 			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		// 同步运行态流程图的状态，避免被删除的节点、连线回落到设计态保存的过期状态
+		if err = w.syncWfGraphStatusByStatusTable(approveNo); err != nil {
+			return err
 		}
 	}
 
@@ -187,12 +197,16 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 	if err = w.Exec(sql, approveNo).Error; err != nil {
 		return errors.New(approveNo + " - 流程退回发起人，前端节点状态修改出错")
 	}
-	// 修改前端节点状态 - 非开始节点为 back
+	// 修改前端节点状态 - 非开始节点(含连线)全部重置为 default
 	sql = `
-	UPDATE  tb_wf_approve_node_line_status_params  SET  STATUS='back'   WHERE    approve_no=?  AND  node_type!='custom-start'
+	UPDATE  tb_wf_approve_node_line_status_params  SET  STATUS='default'   WHERE    approve_no=?  AND  node_type!='custom-start'
 	`
 	if err = w.Exec(sql, approveNo).Error; err != nil {
 		return errors.New(approveNo + " - 流程退回发起人，前端节点状态修改出错")
+	}
+	// 同步运行态流程图的状态，避免未记录状态表的节点、连线回落到设计态保存的过期状态
+	if err = w.syncWfGraphStatusByStatusTable(approveNo); err != nil {
+		return err
 	}
 
 	// 最后历史记录表写入记录
@@ -212,5 +226,124 @@ func (w *WfApproveActionModel) WfBackToStart(currentApproveStepId, approveUserId
 		CreateWfApproveStepHisMentionMsgFactory("").SyncMentionUnread(approveNo, lastHistoryId, mentionUserIds)
 	}
 
+	return nil
+}
+
+// 前端渲染流程图时的状态与颜色对应关系，撤回、退回时需要与状态一并重置，
+// 否则节点会保留上一次流转时的颜色，出现视觉残留。该映射须与前端保持一致。
+var wfNodeStatusStrokeMap = map[string]string{
+	"passed":  "#2984fa",   // 已通过 - 蓝色
+	"passing": "#fa1f02ff", // 进行中 - 红色
+	"default": "#535353",   // 未推进 - 灰色
+}
+
+// 依据节点/连线状态表(tb_wf_approve_node_line_status_params)重算运行态流程图
+// (tb_wf_approve_step_current_rela_full_graph.wf_graph)中所有节点、连线的状态与颜色，
+// 保证前端渲染与实际审批状态完全一致，不会回落到设计态保存的过期状态。
+// 规则：状态表中存在的元素使用状态表中的状态，状态表中不存在的元素一律重置为 default。
+// 只改写 nodes[].properties.status、nodes[].properties.style.stroke 与 edges[].properties.status，
+// 其余字段(包括前端后续新增的字段)一律原样保留，避免流程图结构信息丢失。
+func (w *WfApproveActionModel) syncWfGraphStatusByStatusTable(approveNo string) (err error) {
+	var statusList []struct {
+		EleId  string
+		Status string
+	}
+	sql := `
+	SELECT  ele_id,status  FROM  tb_wf_approve_node_line_status_params  WHERE  approve_no=?  ORDER  BY  id  ASC
+	`
+	if err = w.Raw(sql, approveNo).Find(&statusList).Error; err != nil {
+		return errors.New("撤回操作失败-请联系管理员排查日志")
+	}
+	eleStatusMap := make(map[string]string, len(statusList))
+	for _, item := range statusList {
+		if item.EleId == "" {
+			continue
+		}
+		eleStatusMap[item.EleId] = item.Status
+	}
+
+	var wfGraph string
+	sql = `
+	SELECT  wf_graph  FROM  tb_wf_approve_step_current_rela_full_graph  WHERE  wf_approve_no=?  LIMIT  1
+	`
+	if err = w.Raw(sql, approveNo).First(&wfGraph).Error; err != nil {
+		return errors.New("撤回操作失败-请联系管理员排查日志")
+	}
+	if wfGraph == "" {
+		return nil
+	}
+	// 使用 json.RawMessage 解析，只改写 status，其余结构原样保留
+	graphMap := make(map[string]json.RawMessage)
+	if err = json.Unmarshal([]byte(wfGraph), &graphMap); err != nil {
+		return errors.New("撤回操作失败-请联系管理员排查日志")
+	}
+	for _, eleKey := range []string{"nodes", "edges"} {
+		rawEles, exists := graphMap[eleKey]
+		if !exists {
+			continue
+		}
+		var eles []map[string]json.RawMessage
+		if err = json.Unmarshal(rawEles, &eles); err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+		for i := range eles {
+			var eleId string
+			_ = json.Unmarshal(eles[i]["id"], &eleId)
+			eleStatus := eleStatusMap[eleId]
+			if eleStatus == "" {
+				eleStatus = "default"
+			}
+			properties := make(map[string]json.RawMessage)
+			if rawProperties, ok := eles[i]["properties"]; ok {
+				if err = json.Unmarshal(rawProperties, &properties); err != nil {
+					return errors.New("撤回操作失败-请联系管理员排查日志")
+				}
+			}
+			if properties == nil { // 兼容 properties 为 null 的元素，避免后续赋值 panic
+				properties = make(map[string]json.RawMessage)
+			}
+			if properties["status"], err = json.Marshal(eleStatus); err != nil {
+				return errors.New("撤回操作失败-请联系管理员排查日志")
+			}
+			// 节点颜色跟随状态一并重置；连线(edges)没有颜色字段，无需处理
+			if eleKey == "nodes" {
+				stroke, exists := wfNodeStatusStrokeMap[eleStatus]
+				if !exists {
+					stroke = wfNodeStatusStrokeMap["default"]
+				}
+				style := make(map[string]json.RawMessage)
+				if rawStyle, ok := properties["style"]; ok {
+					if err = json.Unmarshal(rawStyle, &style); err != nil {
+						return errors.New("撤回操作失败-请联系管理员排查日志")
+					}
+				}
+				if style == nil {
+					style = make(map[string]json.RawMessage)
+				}
+				if style["stroke"], err = json.Marshal(stroke); err != nil {
+					return errors.New("撤回操作失败-请联系管理员排查日志")
+				}
+				if properties["style"], err = json.Marshal(style); err != nil {
+					return errors.New("撤回操作失败-请联系管理员排查日志")
+				}
+			}
+			if eles[i]["properties"], err = json.Marshal(properties); err != nil {
+				return errors.New("撤回操作失败-请联系管理员排查日志")
+			}
+		}
+		if graphMap[eleKey], err = json.Marshal(eles); err != nil {
+			return errors.New("撤回操作失败-请联系管理员排查日志")
+		}
+	}
+	var newWfGraph []byte
+	if newWfGraph, err = json.Marshal(graphMap); err != nil {
+		return errors.New("撤回操作失败-请联系管理员排查日志")
+	}
+	sql = `
+	UPDATE  tb_wf_approve_step_current_rela_full_graph  SET  wf_graph=?,updated_at=NOW()  WHERE  wf_approve_no=?
+	`
+	if err = w.Exec(sql, string(newWfGraph), approveNo).Error; err != nil {
+		return errors.New("撤回操作失败-请联系管理员排查日志")
+	}
 	return nil
 }

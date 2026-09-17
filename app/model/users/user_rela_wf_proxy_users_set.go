@@ -1,7 +1,6 @@
 package users
 
 import (
-	"fmt"
 	"ginskeleton/app/model/wf"
 )
 
@@ -17,7 +16,7 @@ import (
 // @param: wfProxyUserId 最新的流程代理人id，0 表示取消代理人（还原为原始审批人）
 // @return: 是否成功
 func (u *UsersModel) SetWfProxyUsers(userId, wfPreProxyUserId, wfProxyUserId int) bool {
-	fmt.Println("原始用户ID：", userId, "上一次设置的代理人ID：", wfPreProxyUserId, "最新的代理人ID：", wfProxyUserId)
+	// fmt.Println("原始用户ID：", userId, "上一次设置的代理人ID：", wfPreProxyUserId, "最新的代理人ID：", wfProxyUserId)
 	// 参数边界校验：userId 必须为有效的原始审批人；代理人id不能为负数；自己不能代理自己
 	if userId <= 0 || wfProxyUserId < 0 || userId == wfProxyUserId {
 		return false
