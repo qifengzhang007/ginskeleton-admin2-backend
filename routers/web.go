@@ -104,7 +104,7 @@ func InitWebRouter() *gin.Engine {
 			// 用户组路由
 			users := backend.Group("users")
 			{
-				// 查询 ，这里的验证器直接从容器获取，是因为程序启动时，将验证器注册在了容器，具体代码位置：App\Http\Validator\Web\Users\xxx
+				// 查询 ，这里的验证器直接从容器获取，是因为程序启动时，将验证器注册在了容器，具体代码位置：app\http\validator\common\register_validator\web_register_validator.go
 				users.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"UserList"))
 				// 新增 + 开启操作审计日志
 				users.POST("create", operate_log.RecordOperate(), validatorFactory.Create(consts.ValidatorPrefix+"UserCreate"))
