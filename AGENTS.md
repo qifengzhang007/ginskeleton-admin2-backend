@@ -89,7 +89,7 @@ users.POST("/edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit")) 
 users.DELETE("/destroy", validatorFactory.Create(consts.ValidatorPrefix+"UserDestroy"))  // 定义用户删除接口
 ↓ ↓ ↓ 
 // 其中 validatorFactory.Create(consts.ValidatorPrefix+"UserList") 是从容器中获取一个验证器函数，用于验证用户列表接口的请求参数。
-// 验证器注册的相关代代码文件： app\http\validator\common\register_validator\web_register_validator.go
+// 请求参数验证器注册的相关代代码文件： app\http\validator\common\register_validator\web_register_validator.go
 key = consts.ValidatorPrefix + "UserList"
 containers.Set(key, users.List{})
 key = consts.ValidatorPrefix + "UserCreate"
@@ -99,14 +99,14 @@ containers.Set(key, users.Edit{})
 key = consts.ValidatorPrefix + "UserDestroy"
 containers.Set(key, users.Destroy{})
 ↓ ↓ ↓ 
-验证器校验语法文件：
+请求参数验证器校验语法文件：
 app\http\validator\web\users\list.go  // 被注册为 consts.ValidatorPrefix+"UserList"
 app\http\validator\web\users\create.go  // 被注册为 consts.ValidatorPrefix+"UserCreate"
 app\http\validator\web\users\edit.go  // 被注册为 consts.ValidatorPrefix+"UserEdit"
 app\http\validator\web\users\destroy.go  // 被注册为 consts.ValidatorPrefix+"UserDestroy"
 
 ↓ ↓ ↓ 
-验证器校验通过后，调用控制器函数：
+请求参数验证器校验通过后，调用控制器函数：
 app\http\controller\web\users_controller.go
 ↓ ↓ ↓ 
 调用控制器函数收集参数，继续调用 model 层的 curd 操作，将数据持久化到数据库中。
