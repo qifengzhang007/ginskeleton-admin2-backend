@@ -21,7 +21,14 @@
 |   |   |   |-- cors // cors、跨域中间件
 |   |   |   |-- my_jwt // jwt 、token生成、校验等中间件
 |   |   |   |-- operate_log // 操作审计日志中间件，自动记录用户操作日志
-|   |   `-- validator
+|   |   `-- validator   // 接口请求参数验证器目录，用于校验用户请求参数是否符合要求
+|   |   |   |-- api // 对应路由 routes/api.go 中的接口
+|   |   |   |-- core // 参数验证器核心，实现数据绑定在上下文、约定所有参数验证器必须实现相同的接口函数。
+|   |   |   |-- common // 公共验证器目录，用于校验公共参数是否符合要求
+|   |   |   |   |-- register_validator // 将验证器函数注册在容器中，api、web 接口的验证器函数共用系统公共容器,api、web 分组中的接口参数相同，可以公用验证器 
+|   |   |   |   |   |-- api_register_validator.go // 将api接口类的验证器函数注册在容器中
+|   |   |   |   |   |-- web_register_validator.go // 将web接口类的验证器函数注册在容器中
+|   |   |   |-- web // 对应路由 routes/web.go 中的接口
 |   |-- grpc		// 开发grpc相关的目录
 |   |   |-- client    // 开发 grpc 客户端
 |   |   |-- server    // 开发 grpc 服务端
