@@ -75,7 +75,7 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
   1、创建业务model层代码，请按照示例：app\model\xxxx\curd.go 、data_type.go(定义需要的复杂数据类型)。
   curd 接口函数基本都是固定的，推荐使用使用的函数名：
   counts  // 根据查询参数统计数据记录总数
-  List  // 根据查询参数、分页参数查询数据列表
+  List  // 根据查询参数(查询参数请弹出对话框推荐一些字段，让用户自行指定)、分页参数查询数据列表
   InsertData // 新增数据
   UpdateData // 更新数据
   Destroy  //(需要支持按照表ids批量删除)，其他功能的函数都是在curd函数之外根据实际需求不断扩展即可。
