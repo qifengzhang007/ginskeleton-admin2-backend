@@ -114,7 +114,7 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 // routes/web 分组的路由注册地址：app\http\validator\common\register_validator\web_register_validator.go
 // routes/api 分组的路由注册地址：app\http\validator\common\register_validator\api_register_validator.go
 
-// 参数字段验证器更多语法请通过 mcp context7查询：https://www.yuque.com/xiaofensinixidaouxiang/bkfhct/av4hoe
+// 参数字段验证器更多语法请通过 mcp context7查询：https://www.yuque.com/xiaofensinixidaouxiang/bkfhct/av4hoe、github.com/go-playground/validator/v10 文档。
 
 ```
 
