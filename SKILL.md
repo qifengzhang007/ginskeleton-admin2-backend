@@ -44,7 +44,7 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
  // 创建的数据库表，引擎为 InnoDB，字符集为 utf8mb4，排序规则为 utf8mb4_unicode_ci。
   // 业务字段示例介绍
   - id  int 主键，自增，唯一标识数据记录，必须包含。
-  - fk_user_id  int 外键字段，fk_表名_id 这种格式用于关联其他表的主键字段，例如：fk_user_id 关联用户表(tb_users)的 id 字段。
+  - fk_user_id  int 外键字段，fk_表名_id 这种格式用于关联其他表的主键字段，例如：fk_user_id 关联用户表(tb_users)的 id 字段，sql查询时，select fk_user_id,fk_user_name...其中fk_user_name 是外键字段对应的关联表中的中文名，一般是name、title等字段。
   - status  int 状态字段，默认值 1，对于status、type 等,不是外键字段，没有直接引用的其他数据表的数据，请继续追问用户是否存在有限的值(8个以内),那么在注释中说明所有有限值的意义，例如：1|正常;0|禁止...等有限的枚举值，sql查询时，select status,...后面之外，还因该追加 status_name,使用 case when 语句匹配status值，为字段 status_name 显示中文。
   - remark  varchar(512) 备注字段，必须包含。
   - created_at  datetime 创建时间，默认值 CURRENT_TIMESTAMP，必须包含。
