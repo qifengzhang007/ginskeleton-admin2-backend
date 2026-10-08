@@ -13,6 +13,7 @@ import (
 	"ginskeleton/app/http/validator/web/auth/post_members"
 	"ginskeleton/app/http/validator/web/auth/system_menu"
 	"ginskeleton/app/http/validator/web/business_rela_wf"
+	"ginskeleton/app/http/validator/web/demo_table_sub_table_vali"
 	"ginskeleton/app/http/validator/web/province_city"
 	"ginskeleton/app/http/validator/web/users"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve"
@@ -242,6 +243,22 @@ func WebRegisterValidator() {
 		containers.Set(key, business_rela_wf.LeaveRequestEdit{})
 		key = consts.ValidatorPrefix + "LeaveRequestDestroy"
 		containers.Set(key, business_rela_wf.LeaveRequestDestroy{})
+	}
+
+	//
+	// 1.主表+子表的示例验证器注册
+	{
+		key = consts.ValidatorPrefix + "EmployeeLevelList"
+		containers.Set(key, demo_table_sub_table_vali.List{})
+		key = consts.ValidatorPrefix + "EmployeeLevelCreate"
+		containers.Set(key, demo_table_sub_table_vali.Create{})
+		key = consts.ValidatorPrefix + "EmployeeLevelEdit"
+		containers.Set(key, demo_table_sub_table_vali.Edit{})
+		key = consts.ValidatorPrefix + "EmployeeLevelDestroy"
+		containers.Set(key, demo_table_sub_table_vali.Destroy{})
+		// 查询子表 - 职级对应的分数分布
+		key = consts.ValidatorPrefix + "EmployeeLevelChildrenList"
+		containers.Set(key, demo_table_sub_table_vali.ChildrenList{})
 	}
 
 }

@@ -269,6 +269,22 @@ func InitWebRouter() *gin.Engine {
 				leaveRequest.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestDestroy"))
 			}
 
+			// 主表 + 子表的curd操作 - 示例
+			// 1.绩效 - 员工职级
+			// demoTbSubTb := backend.Group("demo_tb_sub_tb")
+			// {
+			// 	// 查询
+			// 	demoTbSubTb.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"EmployeeLevelList"))
+			// 	// 新增
+			// 	demoTbSubTb.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"EmployeeLevelCreate"))
+			// 	// 更新
+			// 	demoTbSubTb.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"EmployeeLevelEdit"))
+			// 	// 批量删除
+			// 	demoTbSubTb.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"EmployeeLevelDestroy"))
+			// 	// 查询子表数据 - 职级分数分布控制
+			// 	demoTbSubTb.GET("children_list", validatorFactory.Create(consts.ValidatorPrefix+"EmployeeLevelChildrenList"))
+			// }
+
 		}
 	}
 	return router

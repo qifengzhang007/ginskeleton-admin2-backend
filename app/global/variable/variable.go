@@ -50,6 +50,10 @@ var (
 	//岗位成员
 	PostMemberCreateKey = "PostMemberCreateKey"
 	PostMemberEditKey   = "PostMemberEditKey"
+
+	// 业务部分
+	EmployeeLevelKeyCreate = "employee_level_create"
+	EmployeeLevelKeyEdit   = "employee_level_edit"
 )
 
 func init() {
