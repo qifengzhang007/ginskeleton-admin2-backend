@@ -32,7 +32,7 @@ type EmployeeLevel struct {
 
 // 表名
 func (e *EmployeeLevel) TableName() string {
-	return "tb_kpi_employee_level"
+	return "tb_demo_main_table"
 }
 
 // 根据条件查询数据量
@@ -40,7 +40,7 @@ func (e *EmployeeLevel) getCounts(orgPostId int, employeeNameLevel string) (coun
 	sql := `
 	SELECT 
 	count(*) as counts
-	from  tb_kpi_employee_level  a left  join tb_auth_organization_post  b  on a.fk_auth_organization_post_id=b.id
+	from  tb_demo_main_table  a left  join tb_auth_organization_post  b  on a.fk_auth_organization_post_id=b.id
 	WHERE
 	a.name like ?
 	AND 
@@ -56,13 +56,19 @@ func (e *EmployeeLevel) List(orgPostId int, employeeNameLevel string, offset, li
 	if counts > 0 {
 		sql := `
 		SELECT 
-		a.id,a.used_type,(case a.used_type when 1 then '员工'  when 2 then '二级团队'  else  '未知' end) as used_type_name,
-		a.fk_auth_organization_post_id,b.title as  fk_auth_organization_post_name,a.name,a.period,
+		a.id,a.used_type,
+		(case a.used_type when 1 then '员工'  when 2 then '二级团队'  else  '未知' end) as used_type_name,
+		a.fk_auth_organization_post_id,b.title as  fk_auth_organization_post_name,
+		a.name,a.period,
 		(case a.period when 1 then '月度'  when 2 then '季度' when 3 then '半年度' when 4 then  '年度'  else  '未知' end) as period_name,
 		a.period_start_month,a.period_start_no,a.prority,
-		a.is_join_kpi,(case a.is_join_kpi when 1 then  '是'  else '否(仅参与评分)' end) as is_join_kpi_name,
-		a.min_score,a.max_score,a.status,(case a.status when 1 then '正常'  else '停用' end) as status_name,a.remark,a.created_at,a.updated_at
-		from  tb_kpi_employee_level  a left  join tb_auth_organization_post  b  on a.fk_auth_organization_post_id=b.id
+		a.is_join_kpi,
+		(case a.is_join_kpi when 1 then  '是'  else '否(仅参与评分)' end) as is_join_kpi_name,
+		a.min_score,a.max_score,
+		a.status,
+		(case a.status when 1 then '正常'  else '停用' end) as status_name,
+		a.remark,a.created_at,a.updated_at
+		from  tb_demo_main_table  a left  join tb_auth_organization_post  b  on a.fk_auth_organization_post_id=b.id
 		WHERE
 		a.name like ?
 		AND 
@@ -134,18 +140,18 @@ func (e *EmployeeLevel) UpdateData(ctx *gin.Context) bool {
 func (e *EmployeeLevel) DeleteData(ids string) bool {
 	if e.Where("FIND_IN_SET(id,?)", ids).Delete(e).Error == nil {
 		// 同步删除子表
-		e.Table("tb_kpi_employee_score_rank_ctrl").Where(" FIND_IN_SET(fk_employee_level_id,?)", ids).Delete(e)
+		e.Table("tb_demo_sub_table").Where(" FIND_IN_SET(fk_employee_level_id,?)", ids).Delete(e)
 		return true
 	}
 	return false
 }
 
 // 当前表的几个子表
-// 子表1—— 分数分布控制表 tb_kpi_employee_score_rank_ctrl
+// 子表1—— 分数分布控制表 tb_demo_sub_table
 // 根据主表id查询查询对应的子表明细
-// @id 表示主表id(tb_kpi_employee_level)
+// @id 表示主表id(tb_demo_main_table)
 func (e *EmployeeLevel) ListForScoreDistrCtrl(id int) (list []EmployeeScoreRankCtrl, counts int64) {
-	e.Table("tb_kpi_employee_score_rank_ctrl").Where("fk_employee_level_id=?", id).Find(&list)
+	e.Table("tb_demo_sub_table").Where("fk_employee_level_id=?", id).Find(&list)
 	counts = int64(len(list))
 	return
 }
@@ -154,16 +160,16 @@ func (e *EmployeeLevel) ListForScoreDistrCtrl(id int) (list []EmployeeScoreRankC
 func (e *EmployeeLevel) subInsertEdit(action string, data []types.ScoreDistrCtrl, delIds string) {
 	// 修改时可能存在已有记录被删除的情况，需要删除已删除的记录
 	if delIds != "" {
-		e.Table("tb_kpi_employee_score_rank_ctrl").Where("FIND_IN_SET(id,?)", delIds).Delete(e)
+		e.Table("tb_demo_sub_table").Where("FIND_IN_SET(id,?)", delIds).Delete(e)
 	}
 	if len(data) == 0 {
 		return
 	}
 	switch action {
 	case "insert":
-		e.Table("tb_kpi_employee_score_rank_ctrl").Create(&data)
+		e.Table("tb_demo_sub_table").Create(&data)
 	case "update":
-		e.Table("tb_kpi_employee_score_rank_ctrl").Omit("CreatedAt").Save(&data)
+		e.Table("tb_demo_sub_table").Omit("CreatedAt").Save(&data)
 	}
 
 }
