@@ -180,8 +180,9 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		}
 
 		// 提交流程时 - 可能存在加签(后置)的情况 - 需要在逻辑执行前处理相关的审批方式
+		var ExistsAdditionUser = len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 // 是否存在加签人员
 		if tmpApproveActionParams.ApproveAction.WfAction == "wfNextAfter" {
-			if len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 {
+			if ExistsAdditionUser {
 				// 存在加签(后置)
 				tmpApproveActionParams = w.commitAfterAddApproveUser(tmpApproveActionParams, userId)
 			} else {
@@ -225,8 +226,12 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 							curUserIsJoinApprove = true
 							// 已经审批过(首次提交失败后的重复提交场景)不再重复更新状态、重复记录历史
 							if item.Status == 0 {
-								// 更新当前步骤参与审批人表状态为已审批
-								_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
+								// 更新当前步骤参与审批人表状态为已审批,
+								// 但是当前审批人的记录不能是本人为加签人员的情况，否则自己还没有审批就直接更新为已审批了
+								if ExistsAdditionUser && item.AddSignatureUsersId == 0 {
+									_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
+								}
+
 								// 记录步骤到历史表, 当 noApproveUserCounts = 1 说明是最后一个审批人，历史记录在后端的代码统一记录
 								if noApproveUserCounts > 1 {
 									_ = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(item.WfApproveStepCurrentJoinUsersId))

@@ -94,19 +94,18 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 	// 插入加签人员
 	sql = `
 		insert   into tb_wf_approve_step_current_join_users(type,fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,add_signature_users_id)
-		SELECT 2, ?, a.id,?,?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
-		select 1  from   tb_wf_approve_step_current_join_users   b  where   a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
+		SELECT 2, ?, a.id,(case when a.id=? then a.wf_priority else a.wf_priority+?  end),?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
+		select 1  from   tb_wf_approve_step_current_join_users   b  where b.add_signature_users_id=1 AND  a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
 		)
 		`
-	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, curUserPriority-1,
+	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, approveUserId, curUserPriority,
 		approveUserId, params.ApproveAction.AdditionUserIds+","+strconv.FormatInt(approveUserId, 10),
 		params.ApproveAction.WfApproveStepCurrentId)
-
 	// 更新加签人员的优先级(可能部分用户已经存在，所以需要二次更新)
 	sql = `
-		UPDATE   tb_wf_approve_step_current_join_users   SET   wf_priority=? ,updated_at=now() WHERE   fk_wf_approve_step_current_id=?  AND FIND_IN_SET(fk_join_users_id,?)  AND   fk_join_users_id!=?
+		UPDATE   tb_wf_approve_step_current_join_users   SET   wf_priority=(case when id=? then wf_priority else  wf_priority+?  end) ,updated_at=now() WHERE   fk_wf_approve_step_current_id=?  AND FIND_IN_SET(fk_join_users_id,?)  AND   fk_join_users_id!=?
 		`
-	_ = w.Exec(sql, curUserPriority-1, params.ApproveAction.WfApproveStepCurrentId, params.ApproveAction.AdditionUserIds, approveUserId)
+	_ = w.Exec(sql, approveUserId, curUserPriority, params.ApproveAction.WfApproveStepCurrentId, params.ApproveAction.AdditionUserIds, approveUserId)
 
 	return params
 }

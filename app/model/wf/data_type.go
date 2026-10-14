@@ -101,6 +101,7 @@ type WfApproveCurrentStepJoinUser struct {
 	FkJoinUsersId                   int64 `json:"fk_join_users_id"`                      // 审批人id
 	WfPriority                      int64 `json:"wf_priority"`
 	Status                          int64 `json:"status"`
+	AddSignatureUsersId             int64 `json:"add_signature_users_id"` // 是否为加签人员
 }
 
 // 参与审批人
