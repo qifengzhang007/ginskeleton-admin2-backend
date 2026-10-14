@@ -230,6 +230,8 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 								// 但是当前审批人的记录不能是本人为加签人员的情况，否则自己还没有审批就直接更新为已审批了
 								if ExistsAdditionUser && item.AddSignatureUsersId == 0 {
 									_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
+								} else if !ExistsAdditionUser {
+									_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
 								}
 
 								// 记录步骤到历史表, 当 noApproveUserCounts = 1 说明是最后一个审批人，历史记录在后端的代码统一记录
