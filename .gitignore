@@ -4,3 +4,4 @@
 /storage/logs/*
 /storage/uploaded/*
 /public/storage
+/.vscode/changelists.json

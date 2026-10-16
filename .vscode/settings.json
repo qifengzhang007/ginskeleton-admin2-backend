@@ -1,0 +1,17 @@
+﻿{
+    "go.enableCodeLens": {
+        "runtest": true
+    },
+    "go.coverOnSave": false,
+    "go.testFlags": ["-v"],
+    "gopls": {
+        "codelenses": {
+            "generate": false,
+            "regenerate_cgo": false,
+            "run_govulncheck": false,
+            "tidy": false,
+            "upgrade_dependency": false,
+            "vendor": false
+        }
+    }
+}
