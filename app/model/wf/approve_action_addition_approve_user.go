@@ -3,7 +3,6 @@ package wf
 import (
 	"errors"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
-	"strconv"
 	"strings"
 )
 
@@ -92,6 +91,8 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 	_ = w.Raw(sql, approveUserId).First(&curUserPriority)
 
 	// 插入加签人员
+	// 注意：只有操作人显式加签了自己(AdditionUserIds 中包含操作人id)，串审链才包含操作人(发起人最终确认)；
+	// 未加签自己时不强制插入操作人记录，最后一个加签人审批完毕即触发节点离开事件
 	sql = `
 		insert   into tb_wf_approve_step_current_join_users(type,fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,add_signature_users_id)
 		SELECT 2, ?, a.id,(case when a.id=? then a.wf_priority else a.wf_priority+?  end),?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
@@ -99,7 +100,7 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 		)
 		`
 	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, approveUserId, curUserPriority,
-		approveUserId, params.ApproveAction.AdditionUserIds+","+strconv.FormatInt(approveUserId, 10),
+		approveUserId, params.ApproveAction.AdditionUserIds,
 		params.ApproveAction.WfApproveStepCurrentId)
 	// 更新加签人员的优先级(可能部分用户已经存在，所以需要二次更新)
 	sql = `

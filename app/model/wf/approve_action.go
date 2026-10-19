@@ -179,6 +179,14 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			}
 		}
 
+		// 后端加固：当前步骤id已定位时，审批方式以数据库 tb_wf_approve_step_current.approve_method 为准，
+		// 避免加签(后置)把审批方式强制改为 4(串审)后，后续轮次前端回传 approve_method=1 导致串审分支被绕过
+		if tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId > 0 {
+			if dbApproveMethod := w.getApproveMethodById(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId); dbApproveMethod > 0 {
+				tmpApproveActionParams.ApproveAction.ApproveMethod = dbApproveMethod
+			}
+		}
+
 		// 提交流程时 - 可能存在加签(后置)的情况 - 需要在逻辑执行前处理相关的审批方式
 		var ExistsAdditionUser = len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 // 是否存在加签人员
 		if tmpApproveActionParams.ApproveAction.WfAction == "wfNextAfter" {
@@ -313,9 +321,10 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(currentLastId)); err != nil {
 				return err
 			}
-			// 如果是最后一个审批人（noApproveUserCounts = 1） - 那么执行当前节点的离开事件(sql)
-			fmt.Println("noApproveUserCounts:", noApproveUserCounts)
-			if noApproveUserCounts == 1 {
+			// 当前步骤所有审批人都已审批(最后一个审批人操作) - 执行当前节点的离开事件(sql)
+			// 注意：加签(后置)会给发起人额外插入一条 add_signature_users_id>0 的记录，
+			// 导致 noApproveUserCounts 快照在最后一轮提交时 > 1，不能用 == 1 判断，这里以审批人表的实时状态为准
+			if w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
 				//最后一个审批人，执行节点的离开事件 ——> 节点的连接线事件
 				if err = w.execSqlExprDispatchForLeave(tmpApproveActionParams); err != nil {
 					return err
@@ -330,6 +339,17 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		}
 	}
 	return nil
+}
+
+// getApproveMethodById 查询当前步骤在数据库中记录的审批方式(1-单人单审，2-多人单审，3-多人并审，4-多人串审)
+// 查询不到或值为0时返回0，调用方应保持前端传参不覆盖
+func (w *WfApproveActionModel) getApproveMethodById(wfApproveStepCurrentId int) int {
+	var approveMethod int
+	sql := `
+	select  approve_method  from  tb_wf_approve_step_current  where  id=?  limit  1
+	`
+	_ = w.Raw(sql, wfApproveStepCurrentId).First(&approveMethod).Error
+	return approveMethod
 }
 
 // 获取当前步骤参与审批的人员与审批结果信息(返回当前步骤全部参与人，包含已审批、待审批)

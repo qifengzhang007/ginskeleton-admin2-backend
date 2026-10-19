@@ -22,41 +22,6 @@ import (
 // @ApproveActionParams  请求参数
 // @isOnlyExecNodeLeaveEvent 是否只执行离开节点的事件，真 =执行，假 =不执行(只执行type!=wfLeave 的sql表达式)
 // 备注： 离开事件是在前面的全部逻辑执行完毕，最后调用的，因此sql也是在最后被执行的
-// func (w *WfApproveActionModel) execSqlExpr(ApproveActionParams data_type.ApproveActionParams, isOnlyExecNodeLeaveEvent bool) (err error) {
-// 	// 提交动作(wfNext)：sql事件按照固定顺序拆分执行
-// 	// if ApproveActionParams.ApproveAction.WfAction == "wfNext" {
-// 	// 	// 执行 wfNext 函数的前2个事件
-// 	// 	err = w.execWfNextSqlExpr(ApproveActionParams)
-// 	// 	if err != nil {
-// 	// 		return err
-// 	// 	}
-// 	// 	// 顺序3：提交节点的离开动作 - sql事件
-// 	// 	if err = w.isOnlyExecNodeLeaveEvent(item.SqlCodeReplaced, "event-type=wfLeave"); err != nil {
-// 	// 		return err
-// 	// 	}
-// 	// }
-// 	// 其他动作：暂时保留原有逻辑（不区分顺序）
-// 	// for _, item := range ApproveActionParams.SqlExpr {
-
-// 	// 	if isOnlyExecNodeLeaveEvent {
-// 	// 		//  只执行node的离开事件的sql表达式
-// 	// 		if item.Type == "wfLeave" {
-// 	// 			if err = w.execOneSqlEvent(item.SqlCodeReplaced, "event-type=wfLeave"); err != nil {
-// 	// 				return err
-// 	// 			}
-// 	// 		}
-// 	// 	} else {
-// 	// 		//  执行审批节点的非离开事件的sql表达式
-// 	// 		if item.Type != "wfLeave" {
-// 	// 			if err = w.execOneSqlEvent(item.SqlCodeReplaced, "event-type!=wfLeave"); err != nil {
-// 	// 				return err
-// 	// 			}
-// 	// 		}
-// 	// 	}
-
-// 	// }
-// 	return nil
-// }
 
 // 事件执行策略调度(用于节点的提交、提交后置加签、退回动作)
 func (w *WfApproveActionModel) execSqlExprDispatch(approveActionParams data_type.ApproveActionParams) (err error) {
@@ -92,6 +57,7 @@ func (w *WfApproveActionModel) execSqlExprDispatchForLeave(approveActionParams d
 
 // 顺序1、2 在审批主逻辑之前执行（isOnlyExecNodeLeaveEvent=false）；
 func (w *WfApproveActionModel) execWfNextSqlExpr(approveActionParams data_type.ApproveActionParams) (err error) {
+	fmt.Printf("参数：%+v\v", approveActionParams.SqlExpr)
 	// 顺序1：提交节点绑定的 - sql事件（仅 wfNext，加签后置事件在顺序2单独执行，避免重复执行）
 	for _, item := range approveActionParams.SqlExpr {
 		if item.Type == "wfNext" && !strings.HasPrefix(item.EleId, "polyline") {
@@ -171,7 +137,7 @@ func (w *WfApproveActionModel) execOneSqlEvent(sqlCodeReplaced, eventDesc string
 	sqlSplit := strings.Split(sqlCodeReplaced, ";")
 	for _, sql := range sqlSplit {
 		if len(sql) > 5 {
-			if err = w.Exec(sql).Error; err != nil {
+			if err = w.Debug().Exec(sql).Error; err != nil {
 				return errors.New("后台执行sql表达式出错(" + eventDesc + ")，请联系管理员排查日志")
 			}
 		}
