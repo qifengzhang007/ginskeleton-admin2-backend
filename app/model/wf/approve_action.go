@@ -321,10 +321,18 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 			if err = w.insertApproveStepHistory(tmpApproveActionParams, int(userId), int(currentLastId)); err != nil {
 				return err
 			}
-			// 当前步骤所有审批人都已审批(最后一个审批人操作) - 执行当前节点的离开事件(sql)
-			// 注意：加签(后置)会给发起人额外插入一条 add_signature_users_id>0 的记录，
-			// 导致 noApproveUserCounts 快照在最后一轮提交时 > 1，不能用 == 1 判断，这里以审批人表的实时状态为准
-			if w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
+			// 退回(wfBack)是一次性动作：上面第5步已将当前步骤置为已审批、流程已回退到目标节点，
+			// 多人并审、串审场景下其他未审批的参与人不可能再操作该步骤，
+			// 因此退回绑定的节点事件、连接线事件必须立即执行，不能被"是否最后一个审批人"拦截，
+			// 否则并审节点上只要还有一人未审批，退回的sql事件就永远不会执行(并审节点退回sql丢失bug修复点)
+			if tmpApproveActionParams.ApproveAction.WfAction == "wfBack" {
+				if err = w.execSqlExprDispatchForLeave(tmpApproveActionParams); err != nil {
+					return err
+				}
+			} else if w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
+				// 提交场景：当前步骤所有审批人都已审批(最后一个审批人操作) - 执行当前节点的离开事件(sql)
+				// 注意：加签(后置)会给发起人额外插入一条 add_signature_users_id>0 的记录，
+				// 导致 noApproveUserCounts 快照在最后一轮提交时 > 1，不能用 == 1 判断，这里以审批人表的实时状态为准
 				//最后一个审批人，执行节点的离开事件 ——> 节点的连接线事件
 				if err = w.execSqlExprDispatchForLeave(tmpApproveActionParams); err != nil {
 					return err
