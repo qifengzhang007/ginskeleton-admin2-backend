@@ -1,7 +1,6 @@
 package routers
 
 import (
-	"fmt"
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/controller/captcha"
@@ -60,15 +59,11 @@ func InitWebRouter() *gin.Engine {
 	router.GET("/", func(context *gin.Context) {
 		context.String(http.StatusOK, "GinSkeleton-Admin-Backend")
 	})
-	router.GET("test2026", func(context *gin.Context) {
-		var abc = "测试变量-调试用"
-		fmt.Println(variable.BasePath)
-		context.String(http.StatusOK, abc)
-	})
+
 	//处理静态资源
 	router.Static("/public", "./public") //  定义静态资源路由与实际目录映射关系
 
-	// 创建一个调试路由
+	// 创建一个调试路由 - 测试定时任务-提交流畅审批中的定时节点
 	router.GET("/debug", wf_ctrl.Debug)
 
 	// 创建一个验证码路由

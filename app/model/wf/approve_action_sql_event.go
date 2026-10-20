@@ -45,7 +45,6 @@ func (w *WfApproveActionModel) execSqlExprDispatchForLeave(approveActionParams d
 	switch approveActionParams.ApproveAction.WfAction {
 	case "wfNext", "wfNextAfter":
 		// 执行 wfNext 函数的前2个事件
-		fmt.Println("节点离开事件 - 连接线事件开始执行:")
 		return w.execWfNextLeaveAndPolylineEvent(approveActionParams)
 	case "wfBack":
 		return w.execWfBackLeaveAndPolylineEvent(approveActionParams)
@@ -57,7 +56,6 @@ func (w *WfApproveActionModel) execSqlExprDispatchForLeave(approveActionParams d
 
 // 顺序1、2 在审批主逻辑之前执行（isOnlyExecNodeLeaveEvent=false）；
 func (w *WfApproveActionModel) execWfNextSqlExpr(approveActionParams data_type.ApproveActionParams) (err error) {
-	fmt.Printf("参数：%+v\v", approveActionParams.SqlExpr)
 	// 顺序1：提交节点绑定的 - sql事件（仅 wfNext，加签后置事件在顺序2单独执行，避免重复执行）
 	for _, item := range approveActionParams.SqlExpr {
 		if item.Type == "wfNext" && !strings.HasPrefix(item.EleId, "polyline") {
@@ -85,18 +83,19 @@ func (w *WfApproveActionModel) execWfNextSqlExpr(approveActionParams data_type.A
 // 3、提交节点的离开动作 - sql事件（type=wfLeave，最后一位审批人提交时才触发）
 // 注意： 离开事件只针对 wfNext、wfNextAfter 两个动作有效，其他动作不执行
 func (w *WfApproveActionModel) execWfNextLeaveAndPolylineEvent(approveActionParams data_type.ApproveActionParams) (err error) {
-	// 顺序3：提交节点的离开动作 - sql事件
+	// 顺序3：提交节点的离开动作 - sql事件（节点未绑定离开事件时跳过，但不能阻断连接线事件）
 	for _, item := range approveActionParams.SqlExpr {
 		if item.Type == "wfLeave" {
 			if err = w.execOneSqlEvent(item.SqlCodeReplaced, "event-type=wfLeave"); err != nil {
 				return err
-			} else {
-				// 离开节点sql执行为真，那么继续执行连接线上的sql语句
-				return w.execWfNextPolylineEvent(approveActionParams)
 			}
 		}
 	}
-	return nil
+	// 顺序4：提交节点连接线上的 - sql事件
+	// bug修复：原实现将连接线事件放在 wfLeave 命中分支内部（命中后 return），
+	// 导致节点未绑定离开事件、仅连接线绑定了sql事件时，循环找不到 wfLeave 直接 return nil，
+	// 连接线上的sql事件永远不会被执行
+	return w.execWfNextPolylineEvent(approveActionParams)
 }
 
 // 4、审批节点连接线上的 - sql事件（type=wfNext、wfBack 且绑定在连接线上，即 eleId 以 polyline 开头）
