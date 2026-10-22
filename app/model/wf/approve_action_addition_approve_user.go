@@ -91,12 +91,13 @@ func (w *WfApproveActionModel) commitAfterAddApproveUser(params data_type.Approv
 	_ = w.Raw(sql, approveUserId).First(&curUserPriority)
 
 	// 插入加签人员
-	// 注意：只有操作人显式加签了自己(AdditionUserIds 中包含操作人id)，串审链才包含操作人(发起人最终确认)；
-	// 未加签自己时不强制插入操作人记录，最后一个加签人审批完毕即触发节点离开事件
+	// 只插入前端明确提交的加签人；未明确加签自己时，自己不参与再次审批
+	// (明确加签自己时 FIND_IN_SET 仍会命中，自己作为加签人插入，需再次审批后流程才继续)
+	// 防重条件 add_signature_users_id!=0 表示已存在任意加签记录(该字段存执行加签操作人的userid,=0为流程正常设置的审批人)，避免同一人被重复加签
 	sql = `
 		insert   into tb_wf_approve_step_current_join_users(type,fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,add_signature_users_id)
 		SELECT 2, ?, a.id,(case when a.id=? then a.wf_priority else a.wf_priority+?  end),?  FROM   tb_users a WHERE  FIND_IN_SET(a.id,?) and   not exists(
-		select 1  from   tb_wf_approve_step_current_join_users   b  where b.add_signature_users_id=1 AND  a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
+		select 1  from   tb_wf_approve_step_current_join_users   b  where b.add_signature_users_id!=0 AND  a.id=b.fk_join_users_id  and  b.fk_wf_approve_step_current_id=?
 		)
 		`
 	_ = w.Exec(sql, params.ApproveAction.WfApproveStepCurrentId, approveUserId, curUserPriority,
