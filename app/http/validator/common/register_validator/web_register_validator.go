@@ -14,6 +14,7 @@ import (
 	"ginskeleton/app/http/validator/web/auth/system_menu"
 	"ginskeleton/app/http/validator/web/business_rela_wf"
 	"ginskeleton/app/http/validator/web/demo_table_sub_table_vali"
+	"ginskeleton/app/http/validator/web/index_wait_hand_msg_exclude_users"
 	"ginskeleton/app/http/validator/web/province_city"
 	"ginskeleton/app/http/validator/web/users"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve"
@@ -167,6 +168,18 @@ func WebRegisterValidator() {
 		containers.Set(key, button.ButtonEdit{})
 		key = consts.ValidatorPrefix + "ButtonDestroy"
 		containers.Set(key, button.ButtonDestroy{})
+	}
+
+	// 流程待办消息-首页展示时需要排除的人员
+	{
+		key = consts.ValidatorPrefix + "IndexWaitHandMsgExcludeUsersList"
+		containers.Set(key, index_wait_hand_msg_exclude_users.List{})
+		key = consts.ValidatorPrefix + "IndexWaitHandMsgExcludeUsersCreate"
+		containers.Set(key, index_wait_hand_msg_exclude_users.Create{})
+		key = consts.ValidatorPrefix + "IndexWaitHandMsgExcludeUsersEdit"
+		containers.Set(key, index_wait_hand_msg_exclude_users.Edit{})
+		key = consts.ValidatorPrefix + "IndexWaitHandMsgExcludeUsersDestroy"
+		containers.Set(key, index_wait_hand_msg_exclude_users.Destroy{})
 	}
 
 	// 省份城市(province_city)

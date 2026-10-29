@@ -1,9 +1,5 @@
 package data_type
 
-type Id struct {
-	Id float64 `form:"id" json:"id" binding:"min=1"`
-}
-
 type Fid struct {
 	Fid float64 `form:"fid"  json:"fid" binding:"min=0"`
 }

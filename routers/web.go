@@ -206,6 +206,18 @@ func InitWebRouter() *gin.Engine {
 				// 根据id查询子级数据
 				provinceCity.GET("get_sublist", validatorFactory.Create(consts.ValidatorPrefix+"ProvinceCitySubList"))
 			}
+			// 流程待办消息-首页展示时需要排除的人员
+			excludeUsers := backend.Group("index_wait_hand_msg_exclude_users")
+			{
+				// 查询
+				excludeUsers.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"IndexWaitHandMsgExcludeUsersList"))
+				// 新增 + 开启操作审计日志
+				excludeUsers.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"IndexWaitHandMsgExcludeUsersCreate"))
+				// 更新 + 开启操作审计日志
+				excludeUsers.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"IndexWaitHandMsgExcludeUsersEdit"))
+				// 删除 + 开启操作审计日志
+				excludeUsers.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"IndexWaitHandMsgExcludeUsersDestroy"))
+			}
 			// 操作审计日志
 			operateLog := backend.Group("operate_log")
 			{
