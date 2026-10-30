@@ -17,7 +17,7 @@ require (
 	github.com/gomodule/redigo v1.9.3
 	github.com/gorilla/websocket v1.5.3
 	github.com/natefinch/lumberjack v2.0.0+incompatible
-	github.com/qifengzhang007/goCurl v1.5.3
+	github.com/qifengzhang007/goCurl v1.5.6
 	github.com/qifengzhang007/sql_res_to_tree v1.0.20
 	github.com/rabbitmq/amqp091-go v1.11.0
 	github.com/spf13/cobra v1.10.1
