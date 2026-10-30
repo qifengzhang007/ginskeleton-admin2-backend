@@ -61,12 +61,12 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
   // 用户表的curd以及其他接口功能 —— app\model\users\users.go 、*.go 等文件.
 
   // 复杂场景 —— 业务表是主表、子表结构，相关的示例代码请参考：
-  // 系统菜单 —— app\model\auth\auth_system_menu.go
+  // 系统菜单 —— app\model\demo_table_sub_table\*.go
 
-  //复杂场景 —— 数据需要树形结构，相关的示例代码请参考：
+  //复杂场景 —— 数据需要树形结构+页面分成左右两个区域展示，相关的示例代码请参考：
   //省份城市表 —— app\model\province_city\province_city.go
 
-  // 复杂场景 —— 多表关联，相关的示例代码请参考：
+  // 复杂场景 —— 多表关联，当数据出现多对多，就需要中间表建立起关联关系，相关的示例代码请参考：
   // 岗位成员表 —— app\model\position_member\position_member.go
 
 
