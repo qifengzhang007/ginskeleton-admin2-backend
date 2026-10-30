@@ -59,7 +59,7 @@ func (e *TbSubTbCtrl) Destroy(ctx *gin.Context) {
 func (e *TbSubTbCtrl) ChildrenList(ctx *gin.Context) {
 	var id = ctx.GetFloat64(consts.ValidatorPrefix + "fk_employee_level_id")
 	M := demo_table_sub_table.EmployeeLevelFactory("")
-	if lists, counts := M.ListForScoreDistrCtrl(int(id)); counts > 0 {
+	if lists, counts := M.GetSubList(int(id)); counts > 0 {
 		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": counts, "data": lists})
 	} else {
 		response.Fail(ctx, consts.CurdSelectFailCode, consts.CurdSelectFailMsg, "")

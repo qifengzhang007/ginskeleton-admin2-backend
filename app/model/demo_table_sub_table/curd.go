@@ -10,6 +10,9 @@ import (
 	"go.uber.org/zap"
 )
 
+// 该文件主要功能是提供了主表、子表两个表的CRUD操作方法
+// 供其他类似业务表参考使用。
+
 func EmployeeLevelFactory(sqlType string) *EmployeeLevel {
 	return &EmployeeLevel{BaseModel: model.BaseModel{DB: model.UseDbConn(sqlType)}}
 }
@@ -146,11 +149,9 @@ func (e *EmployeeLevel) DeleteData(ids string) bool {
 	return false
 }
 
-// 当前表的几个子表
-// 子表1—— 分数分布控制表 tb_demo_sub_table
-// 根据主表id查询查询对应的子表明细
+// 根据主表id查询子表数据
 // @id 表示主表id(tb_demo_main_table)
-func (e *EmployeeLevel) ListForScoreDistrCtrl(id int) (list []EmployeeScoreRankCtrl, counts int64) {
+func (e *EmployeeLevel) GetSubList(id int) (list []EmployeeScoreRankCtrl, counts int64) {
 	e.Table("tb_demo_sub_table").Where("fk_employee_level_id=?", id).Find(&list)
 	counts = int64(len(list))
 	return
