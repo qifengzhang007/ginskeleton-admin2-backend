@@ -3,10 +3,11 @@ package auth
 import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/model"
-	"strconv"
+	"sort"
 	"strings"
 
 	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 func CreateAuthMenuAssignFactory(sqlType string) *AuthMenuAssignModel {
@@ -88,194 +89,6 @@ func (a *AuthMenuAssignModel) GetAssignedMenuButtonList(orgPostId int) (counts i
 	return 0, nil
 }
 
-// 给组织机构（部门、岗位）分配菜单权限
-func (a *AuthMenuAssignModel) AssginAuthForOrg(orgId, systemMenuButtonId, systemMenuFid int, nodeType, title string) (assignRes bool) {
-
-	// 权限分配模块
-	// 如果在前端界面一次性批量勾线上百条节点同时分配，前端会并发提交，后台sql执行时可能会遇见死锁状态发生（insert into 时发生了死锁）
-	// 这里出现死锁时，需要尝试重新执行sql 《高性能mysql》这个本书上有介绍，死锁在并发高的场景下很难避免，尝试重新执行sql是一种解决方案，其他解决方式请自行百度了解
-	var failTryTimes = 1
-
-	assignRes = true
-	sql := `INSERT  INTO tb_auth_post_mount_has_menu(fr_auth_orgnization_post_id,fr_auth_system_menu_id)
-			SELECT ?,? FROM  DUAL  WHERE   NOT EXISTS(SELECT 1 FROM tb_auth_post_mount_has_menu a  force  index(idx_post_menu) WHERE  a.fr_auth_orgnization_post_id=? AND a.fr_auth_system_menu_id=? FOR UPDATE)
-			`
-	//1.菜单分配权限
-	if nodeType == "menu" {
-		// 每一个菜单都可能有上级菜单，最大支持到三级菜单即可
-		var tmpSystemMenuId = systemMenuButtonId
-		var tmpFid = 0
-		for i := 0; i < 3; i++ {
-			if res := a.Exec(sql, orgId, tmpSystemMenuId, orgId, tmpSystemMenuId); res.Error == nil {
-				tmpSql := "select a.fid  from  tb_auth_system_menu a where  a.id=?"
-				if _ = a.Raw(tmpSql, tmpSystemMenuId).First(&tmpFid); tmpFid > 0 {
-					tmpSystemMenuId = tmpFid
-				}
-			} else {
-				assignRes = false
-				variable.ZapLog.Error("tb_auth_post_mount_has_menu  插入 menuList 时出错", zap.Error(res.Error))
-			}
-		}
-	}
-
-	//2.按钮权限分配
-	if nodeType == "button" {
-		var buttonId = systemMenuButtonId - TmpVal //  button_id 还原为真实id
-		sql = "select id from tb_auth_post_mount_has_menu where fr_auth_orgnization_post_id=? AND fr_auth_system_menu_id=? AND   status=1 "
-		var temId int
-		if res := a.Raw(sql, orgId, systemMenuFid).First(&temId); res.Error == nil {
-			sql = `
-					INSERT  INTO tb_auth_post_mount_has_menu_button(fr_auth_post_mount_has_menu_id,fr_auth_button_cn_en_id,button_alias_name)
-					SELECT ?,?,? FROM  DUAL  WHERE   NOT EXISTS(SELECT 1 FROM tb_auth_post_mount_has_menu_button a  force index(idx_menu_button)  WHERE  a.fr_auth_post_mount_has_menu_id=? AND a.fr_auth_button_cn_en_id=? FOR UPDATE)
-					`
-			if buttonId > 0 {
-			label1:
-				if res = a.Exec(sql, temId, buttonId, title, temId, buttonId); res.Error == nil {
-					// 3.继续分配接口的访问权限(casbin_rules写入相关数据)
-					var lastID int
-					sql = "SELECT id  FROM tb_auth_post_mount_has_menu_button where  fr_auth_post_mount_has_menu_id=?  AND fr_auth_button_cn_en_id=?"
-					if res = a.Raw(sql, temId, buttonId).First(&lastID); res.Error == nil {
-						assignRes = a.AssginCasbinAuthPolicyToOrg(lastID, nodeType)
-					}
-				} else {
-					// insert into 执行时遇见死锁状态，尝试重新执行，最大允许五次尝试，否则就记录错误
-					if failTryTimes <= 5 {
-						failTryTimes++
-						goto label1
-					}
-					variable.ZapLog.Error("tb_auth_post_mount_has_menu_button  表分配按钮失败", zap.Error(res.Error))
-					assignRes = false
-				}
-			}
-		} else {
-			assignRes = false
-			variable.ZapLog.Error("tb_auth_post_mount_has_menu_button  表分配按钮参数查询失出错：", zap.Error(res.Error))
-		}
-	}
-	return assignRes
-}
-
-// 从组织机构（部门、岗位）删除权限
-func (a *AuthMenuAssignModel) DeleteAuthFromOrg(postMountHasMenuId, postMountHasMenuButtonId int, nodeType string) bool {
-	if nodeType == "menu" {
-		sql := "DELETE   FROM tb_auth_post_mount_has_menu WHERE  id=?"
-		if res := a.Exec(sql, postMountHasMenuId); res.Error == nil {
-			return true
-		}
-	} else if nodeType == "button" {
-		sql := "DELETE   FROM tb_auth_post_mount_has_menu_button WHERE  id=?"
-		if res := a.Exec(sql, postMountHasMenuButtonId); res.Error == nil {
-
-			return a.DeleteCasbibRules(postMountHasMenuButtonId, nodeType)
-		}
-	}
-	return false
-}
-
-// 删除 casbin 表接口已分配的权限
-func (a *AuthMenuAssignModel) DeleteCasbibRules(authPostMountHasMenuButtonId int, nodeType string) (resBool bool) {
-	resBool = true
-	if nodeType == "button" {
-		sql := "DELETE FROM tb_auth_casbin_rule  WHERE fr_auth_post_mount_has_menu_button_id=? AND ptype='p' "
-		if res := a.Exec(sql, authPostMountHasMenuButtonId); res.Error != nil {
-			// 角色继承关系暂时不删除，只要删除相关的节点权限即可
-			variable.ZapLog.Error("AuthMenuAssignModel 删除casbin权限失败" + res.Error.Error())
-			resBool = false
-		}
-	}
-	return
-}
-
-// 给组织机构节点分配casbin的policy策略权限
-func (a *AuthMenuAssignModel) AssginCasbinAuthPolicyToOrg(authPostMountHasMenuButtonId int, nodeType string) (resBool bool) {
-	// 参见 69 行注释
-	var failTryTimes = 1
-	resBool = true
-	// 分配了按钮，才可以同步分配按钮对应的路由接口
-	if nodeType == "button" {
-		// 首先给组织机构分配p权限(polic权限)
-		sql := `
-		SELECT   
-		'p' as ptype,b.fr_auth_orgnization_post_id ,c.request_url,UPPER(c.request_method)  AS request_method ,
-		a.id AS auth_post_mount_has_menu_button_id , b.id   AS   auth_post_mount_has_menu_id
-		FROM  tb_auth_post_mount_has_menu_button  a ,tb_auth_post_mount_has_menu b   ,tb_auth_system_menu_button c
-		WHERE   a.id=?  AND a.fr_auth_post_mount_has_menu_id = b.id
-		AND  c.fr_auth_system_menu_id  = b.fr_auth_system_menu_id  AND  c.fr_auth_button_cn_en_id  =a.fr_auth_button_cn_en_id
-		`
-		var tmp struct {
-			Ptype                        string
-			FrAuthOrgnizationPostId      int
-			RequestUrl                   string
-			RequestMethod                string
-			AuthPostMountHasMenuButtonId int
-		}
-		if res := a.Raw(sql, authPostMountHasMenuButtonId).First(&tmp); res.Error == nil && tmp.Ptype != "" {
-			sql = `
-			INSERT  INTO tb_auth_casbin_rule(ptype,v0,v1,v2,fr_auth_post_mount_has_menu_button_id,v3,v4,v5)
-			SELECT  ?,?,?,?,?,'','',''  FROM   DUAL 
-			WHERE NOT  EXISTS(SELECT 1 FROM tb_auth_casbin_rule a  force  index(idx_vp01) WHERE  a.ptype=? AND  a.v0=? AND  a.v1=? AND  a.v2=? FOR UPDATE)
-			`
-		label1:
-			if res = a.Exec(sql, tmp.Ptype, tmp.FrAuthOrgnizationPostId, tmp.RequestUrl, tmp.RequestMethod, tmp.AuthPostMountHasMenuButtonId, tmp.Ptype, tmp.FrAuthOrgnizationPostId, tmp.RequestUrl, tmp.RequestMethod); res.Error == nil {
-				// 为当前节点继续分配g(group权限，设置部门继承关系)
-				return a.AssginCasbinAuthGroupToOrg(tmp.FrAuthOrgnizationPostId)
-			} else {
-				if failTryTimes <= 5 {
-					failTryTimes++
-					goto label1
-				}
-				resBool = false
-				variable.ZapLog.Error("AuthMenuAssignModel 发生错误", zap.Error(res.Error))
-			}
-		} else {
-			resBool = false
-			variable.ZapLog.Error("根据参数：authPostMountHasMenuButtonId 查询时出错：", zap.Int("authPostMountHasMenuButtonId", authPostMountHasMenuButtonId), zap.Error(res.Error))
-		}
-	}
-	return resBool
-}
-
-// 给组织机构节点分配casbin的group（角色继承关系权限）
-func (a *AuthMenuAssignModel) AssginCasbinAuthGroupToOrg(orgId int) (resBool bool) {
-	// 参见 69 行注释
-	var failTryTimes = 1
-	resBool = true
-	sql := "SELECT path_info  FROM  tb_auth_organization_post WHERE   id =?"
-	var pathInfo string
-	if res := a.Raw(sql, orgId).First(&pathInfo); res.Error == nil {
-		if len(pathInfo) > 0 {
-			orgIdArray := strings.Split(pathInfo, ",")
-			orgLen := len(orgIdArray)
-			sql = `
-				INSERT   INTO tb_auth_casbin_rule (ptype,v0,v1,v2,v3,v4,v5) 
-				SELECT   'g',?,?,'','','',''  FROM   DUAL   
-				WHERE   NOT  EXISTS(SELECT 1 FROM tb_auth_casbin_rule a WHERE a.ptype='g' AND v0=? AND  v1=? FOR UPDATE )
-				`
-			var lastId = 0
-			var id = 0
-			var err error
-			for i := 1; i <= orgLen; i++ {
-				// 遍历组织机构id
-				if id, err = strconv.Atoi(orgIdArray[orgLen-i]); err == nil && i > 1 && id > 0 {
-				label:
-					if res = a.Exec(sql, lastId, id, lastId, id); res.Error != nil {
-						if failTryTimes <= 5 {
-							failTryTimes++
-							goto label
-						}
-						variable.ZapLog.Error("AuthMenuAssignModel 批量插入角色继承关系时出错", zap.Error(res.Error))
-						resBool = false
-					}
-				}
-				lastId = id
-			}
-		}
-	} else {
-		resBool = false
-	}
-	return resBool
-}
-
 // 根据用户id查询已经分配的菜单
 func (a *AuthMenuAssignModel) GetAuthByUserId(userId int) (OrgTree []OrgTree) {
 	sql := `
@@ -334,4 +147,247 @@ func (a *AuthMenuAssignModel) GetAuthByUserId(userId int) (OrgTree []OrgTree) {
 			`
 	a.Raw(sql, orgPathInfo, orgPathInfo, orgPathInfo).Scan(&OrgTree)
 	return
+}
+
+// ---------------------------------------------------------------------------
+// 20261030 批量分配权限相关代码升级、优化
+// 以下为批量分配、批量删除的 sql 原语，由 app/service/auth_menu_assign 服务统筹调用。
+// 所有批量写入均使用 INSERT IGNORE，依赖表上已有的唯一索引保证幂等：
+//   tb_auth_post_mount_has_menu          idx_post_menu(fr_auth_orgnization_post_id, fr_auth_system_menu_id)
+//   tb_auth_post_mount_has_menu_button   idx_menu_button(fr_auth_post_mount_has_menu_id, fr_auth_button_cn_en_id)
+//   tb_auth_casbin_rule                  idx_vp01(ptype, v0, v1, v2)
+// 写之前统一按唯一键升序排序，保证并发场景下的加锁顺序一致。
+// ---------------------------------------------------------------------------
+
+// GetMenuPathRows 查询菜单的层级路径，用于一次性展开所有父级菜单
+func (a *AuthMenuAssignModel) GetMenuPathRows(db *gorm.DB, menuIds []int) (rows []MenuPathRow, err error) {
+	if len(menuIds) == 0 {
+		return nil, nil
+	}
+	sql := "SELECT id,fid,COALESCE(path_info,'') AS path_info FROM tb_auth_system_menu WHERE id IN (?)"
+	err = db.Raw(sql, menuIds).Scan(&rows).Error
+	return
+}
+
+// BatchInsertOrgMenus 批量写入组织机构与菜单的挂接关系
+func (a *AuthMenuAssignModel) BatchInsertOrgMenus(db *gorm.DB, rows []OrgMenuRow) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].OrgId == rows[j].OrgId {
+			return rows[i].MenuId < rows[j].MenuId
+		}
+		return rows[i].OrgId < rows[j].OrgId
+	})
+	values := make([][]interface{}, 0, len(rows))
+	for _, row := range rows {
+		values = append(values, []interface{}{row.OrgId, row.MenuId, 1})
+	}
+	return execBatchInsert(db, "tb_auth_post_mount_has_menu",
+		[]string{"fr_auth_orgnization_post_id", "fr_auth_system_menu_id", "status"}, values)
+}
+
+// GetOrgMenuIdMap 批量查询组织机构已挂接的菜单 id，返回 orgId -> menuId -> 挂接id
+func (a *AuthMenuAssignModel) GetOrgMenuIdMap(db *gorm.DB, orgIds, menuIds []int) (map[int]map[int]int, error) {
+	ret := make(map[int]map[int]int)
+	if len(orgIds) == 0 || len(menuIds) == 0 {
+		return ret, nil
+	}
+	var rows []MountMenuRow
+	sql := `SELECT id,fr_auth_orgnization_post_id,fr_auth_system_menu_id
+			FROM tb_auth_post_mount_has_menu
+			WHERE fr_auth_orgnization_post_id IN (?) AND fr_auth_system_menu_id IN (?) AND status=1`
+	if err := db.Raw(sql, orgIds, menuIds).Scan(&rows).Error; err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		if ret[row.FrAuthOrgnizationPostId] == nil {
+			ret[row.FrAuthOrgnizationPostId] = make(map[int]int)
+		}
+		ret[row.FrAuthOrgnizationPostId][row.FrAuthSystemMenuId] = row.Id
+	}
+	return ret, nil
+}
+
+// BatchInsertMountButtons 批量写入组织菜单下的按钮权限
+func (a *AuthMenuAssignModel) BatchInsertMountButtons(db *gorm.DB, rows []MountButtonRow) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].MountMenuId == rows[j].MountMenuId {
+			return rows[i].ButtonId < rows[j].ButtonId
+		}
+		return rows[i].MountMenuId < rows[j].MountMenuId
+	})
+	values := make([][]interface{}, 0, len(rows))
+	for _, row := range rows {
+		values = append(values, []interface{}{row.MountMenuId, row.ButtonId, row.Alias, 1})
+	}
+	return execBatchInsert(db, "tb_auth_post_mount_has_menu_button",
+		[]string{"fr_auth_post_mount_has_menu_id", "fr_auth_button_cn_en_id", "button_alias_name", "status"}, values)
+}
+
+// GetMountButtonIdMap 批量查询已写入的按钮挂接 id
+func (a *AuthMenuAssignModel) GetMountButtonIdMap(db *gorm.DB, mountMenuIds, buttonIds []int) (map[MountButtonKey]int, error) {
+	ret := make(map[MountButtonKey]int)
+	if len(mountMenuIds) == 0 || len(buttonIds) == 0 {
+		return ret, nil
+	}
+	var rows []MountButtonRowQuery
+	sql := `SELECT id,fr_auth_post_mount_has_menu_id,fr_auth_button_cn_en_id
+			FROM tb_auth_post_mount_has_menu_button
+			WHERE fr_auth_post_mount_has_menu_id IN (?) AND fr_auth_button_cn_en_id IN (?) AND status=1`
+	if err := db.Raw(sql, mountMenuIds, buttonIds).Scan(&rows).Error; err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		ret[MountButtonKey{MountMenuId: row.FrAuthPostMountHasMenuId, ButtonId: row.FrAuthButtonCnEnId}] = row.Id
+	}
+	return ret, nil
+}
+
+// GetButtonApiRows 批量查询按钮对应的接口信息
+func (a *AuthMenuAssignModel) GetButtonApiRows(db *gorm.DB, menuIds, buttonIds []int) ([]ButtonApiRow, error) {
+	if len(menuIds) == 0 || len(buttonIds) == 0 {
+		return nil, nil
+	}
+	var rows []ButtonApiRow
+	sql := `SELECT fr_auth_system_menu_id,fr_auth_button_cn_en_id,
+			COALESCE(request_url,'') AS request_url,
+			COALESCE(UPPER(request_method),'') AS request_method
+			FROM tb_auth_system_menu_button
+			WHERE fr_auth_system_menu_id IN (?) AND fr_auth_button_cn_en_id IN (?)`
+	err := db.Raw(sql, menuIds, buttonIds).Scan(&rows).Error
+	return rows, err
+}
+
+// BatchInsertCasbinPolicies 批量写入 casbin 的 p 策略
+func (a *AuthMenuAssignModel) BatchInsertCasbinPolicies(db *gorm.DB, rows []CasbinPolicyRow) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].OrgId != rows[j].OrgId {
+			return rows[i].OrgId < rows[j].OrgId
+		}
+		if rows[i].Url != rows[j].Url {
+			return rows[i].Url < rows[j].Url
+		}
+		if rows[i].Method != rows[j].Method {
+			return rows[i].Method < rows[j].Method
+		}
+		return rows[i].ButtonId < rows[j].ButtonId
+	})
+	values := make([][]interface{}, 0, len(rows))
+	for _, row := range rows {
+		values = append(values, []interface{}{"p", row.OrgId, row.Url, row.Method, row.ButtonId, "", "", ""})
+	}
+	return execBatchInsert(db, "tb_auth_casbin_rule",
+		[]string{"ptype", "v0", "v1", "v2", "fr_auth_post_mount_has_menu_button_id", "v3", "v4", "v5"}, values)
+}
+
+// GetOrgPathRows 批量查询组织机构的层级路径
+func (a *AuthMenuAssignModel) GetOrgPathRows(db *gorm.DB, orgIds []int) (rows []OrgPathRow, err error) {
+	if len(orgIds) == 0 {
+		return nil, nil
+	}
+	sql := "SELECT id,COALESCE(path_info,'') AS path_info FROM tb_auth_organization_post WHERE id IN (?)"
+	err = db.Raw(sql, orgIds).Scan(&rows).Error
+	return
+}
+
+// BatchInsertCasbinGroups 批量写入 casbin 的 g 角色继承关系
+func (a *AuthMenuAssignModel) BatchInsertCasbinGroups(db *gorm.DB, rows []CasbinGroupRow) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	sort.Slice(rows, func(i, j int) bool {
+		if rows[i].ChildId == rows[j].ChildId {
+			return rows[i].ParentId < rows[j].ParentId
+		}
+		return rows[i].ChildId < rows[j].ChildId
+	})
+	values := make([][]interface{}, 0, len(rows))
+	for _, row := range rows {
+		values = append(values, []interface{}{"g", row.ChildId, row.ParentId, "", "", "", ""})
+	}
+	return execBatchInsert(db, "tb_auth_casbin_rule",
+		[]string{"ptype", "v0", "v1", "v2", "v3", "v4", "v5"}, values)
+}
+
+// GetMountButtonIdsByMountMenuId 查询某个已分配菜单下的全部按钮挂接id
+func (a *AuthMenuAssignModel) GetMountButtonIdsByMountMenuId(db *gorm.DB, mountMenuId int) (ids []int, err error) {
+	sql := "SELECT id FROM tb_auth_post_mount_has_menu_button WHERE fr_auth_post_mount_has_menu_id=?"
+	err = db.Raw(sql, mountMenuId).Scan(&ids).Error
+	return
+}
+
+// DeleteCasbinRulesByButtonIds 批量删除按钮对应的 casbin p 策略
+func (a *AuthMenuAssignModel) DeleteCasbinRulesByButtonIds(db *gorm.DB, buttonIds []int) error {
+	for start := 0; start < len(buttonIds); start += batchDeleteChunkSize {
+		end := start + batchDeleteChunkSize
+		if end > len(buttonIds) {
+			end = len(buttonIds)
+		}
+		sql := "DELETE FROM tb_auth_casbin_rule WHERE fr_auth_post_mount_has_menu_button_id IN (?) AND ptype='p'"
+		if err := db.Exec(sql, buttonIds[start:end]).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// DeleteMountButtonsByMountMenuId 删除某个已分配菜单下的全部按钮挂接数据
+func (a *AuthMenuAssignModel) DeleteMountButtonsByMountMenuId(db *gorm.DB, mountMenuId int) error {
+	sql := "DELETE FROM tb_auth_post_mount_has_menu_button WHERE fr_auth_post_mount_has_menu_id=?"
+	return db.Exec(sql, mountMenuId).Error
+}
+
+// DeleteMountMenu 删除组织机构的菜单挂接数据
+func (a *AuthMenuAssignModel) DeleteMountMenu(db *gorm.DB, mountMenuId int) error {
+	sql := "DELETE FROM tb_auth_post_mount_has_menu WHERE id=?"
+	return db.Exec(sql, mountMenuId).Error
+}
+
+// DeleteMountButton 删除组织机构的按钮挂接数据
+func (a *AuthMenuAssignModel) DeleteMountButton(db *gorm.DB, mountButtonId int) error {
+	sql := "DELETE FROM tb_auth_post_mount_has_menu_button WHERE id=?"
+	return db.Exec(sql, mountButtonId).Error
+}
+
+// execBatchInsert 按固定行数分块执行批量 INSERT IGNORE
+func execBatchInsert(db *gorm.DB, table string, columns []string, values [][]interface{}) error {
+	for start := 0; start < len(values); start += batchInsertChunkSize {
+		end := start + batchInsertChunkSize
+		if end > len(values) {
+			end = len(values)
+		}
+		sql, args := buildBatchInsertSQL(table, columns, values[start:end])
+		if err := db.Exec(sql, args...).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// buildBatchInsertSQL 拼装多值 INSERT IGNORE 语句
+func buildBatchInsertSQL(table string, columns []string, values [][]interface{}) (string, []interface{}) {
+	rowPlaceholder := "(" + strings.TrimRight(strings.Repeat("?,", len(columns)), ",") + ")"
+	var builder strings.Builder
+	builder.WriteString("INSERT IGNORE INTO ")
+	builder.WriteString(table)
+	builder.WriteString("(")
+	builder.WriteString(strings.Join(columns, ","))
+	builder.WriteString(") VALUES ")
+	args := make([]interface{}, 0, len(values)*len(columns))
+	for i, row := range values {
+		if i > 0 {
+			builder.WriteString(",")
+		}
+		builder.WriteString(rowPlaceholder)
+		args = append(args, row...)
+	}
+	return builder.String(), args
 }

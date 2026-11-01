@@ -42,7 +42,7 @@ type MenuEdit struct {
 
 // 权限分配请求参数
 type MenuButtonList []struct {
-	NodeType           string `json:"node_type" binding:"required"`
+	NodeType           string `json:"node_type" binding:"required,oneof=menu button"`
 	OrgPostId          int64  `json:"org_post_id" binding:"required"`
 	SystemMenuButtonId int64  `json:"system_menu_button_id" binding:"required"`
 	Title              string `json:"title"`

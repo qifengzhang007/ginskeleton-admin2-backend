@@ -16,6 +16,7 @@ import (
 	"ginskeleton/app/http/validator/web/demo_table_sub_table_vali"
 	"ginskeleton/app/http/validator/web/index_wait_hand_msg_exclude_users"
 	"ginskeleton/app/http/validator/web/province_city"
+	"ginskeleton/app/http/validator/web/purchase_contract_vali"
 	"ginskeleton/app/http/validator/web/users"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_design"
@@ -272,6 +273,21 @@ func WebRegisterValidator() {
 		// 查询子表 - 职级对应的分数分布
 		key = consts.ValidatorPrefix + "EmployeeLevelChildrenList"
 		containers.Set(key, demo_table_sub_table_vali.ChildrenList{})
+	}
+
+	// 采购合同（主表+明细子表）
+	{
+		key = consts.ValidatorPrefix + "PurchaseContractList"
+		containers.Set(key, purchase_contract_vali.List{})
+		key = consts.ValidatorPrefix + "PurchaseContractCreate"
+		containers.Set(key, purchase_contract_vali.Create{})
+		key = consts.ValidatorPrefix + "PurchaseContractEdit"
+		containers.Set(key, purchase_contract_vali.Edit{})
+		key = consts.ValidatorPrefix + "PurchaseContractDestroy"
+		containers.Set(key, purchase_contract_vali.Destroy{})
+		// 根据主表id查询明细子表
+		key = consts.ValidatorPrefix + "PurchaseContractChildrenList"
+		containers.Set(key, purchase_contract_vali.ChildrenList{})
 	}
 
 }

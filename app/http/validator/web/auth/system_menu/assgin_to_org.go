@@ -9,8 +9,8 @@ import (
 
 // 为组织机构（部门岗位）分配菜单、按钮权限 参数校验
 type AssginSystemMenuToOrg struct {
-	MenuList   data_type.MenuButtonList `json:"menu_list" binding:"dive"`
-	ButtonList data_type.MenuButtonList `json:"button_list"  binding:"dive"`
+	MenuList   data_type.MenuButtonList `json:"menu_list" binding:"max=500,dive"`
+	ButtonList data_type.MenuButtonList `json:"button_list"  binding:"max=500,dive"`
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明

@@ -281,6 +281,21 @@ func InitWebRouter() *gin.Engine {
 				leaveRequest.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestDestroy"))
 			}
 
+			// 采购合同（主表+明细子表）
+			purchaseContract := backend.Group("purchase_contract")
+			{
+				// 查询
+				purchaseContract.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractList"))
+				// 新增 + 开启操作审计日志
+				purchaseContract.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractCreate"))
+				// 更新 + 开启操作审计日志
+				purchaseContract.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractEdit"))
+				// 批量删除 + 开启操作审计日志
+				purchaseContract.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractDestroy"))
+				// 根据主表id查询明细子表数据
+				purchaseContract.GET("children_list", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractChildrenList"))
+			}
+
 			// 主表 + 子表的curd操作 - 示例
 			// 1.绩效 - 员工职级
 			// demoTbSubTb := backend.Group("demo_tb_sub_tb")

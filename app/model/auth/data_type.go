@@ -15,6 +15,12 @@ type AuthSystemMenuButton struct {
 	Expand             int8
 }
 
+// 批量写入时单条 sql 的最大行数，避免 sql 过长、prepared statement 缓存膨胀
+const batchInsertChunkSize = 100
+
+// 批量删除时单条 sql 的最大 id 数
+const batchDeleteChunkSize = 200
+
 // AssignedSystemMenuButton 已分配系统给部门、岗位的的菜单、按钮返回结构体
 type AssignedSystemMenuButton struct {
 	AutoKey                int
@@ -148,7 +154,78 @@ type SystemMenuButtonList struct {
 }
 
 // 多层级树形列表，子级可能需要使用的临时常量
+// 说明：前端菜单树为了区分菜单id与按钮id，对按钮id统一增加该偏移量；后端收到后按该值反向还原真实按钮id。
 const TmpVal = 100000
+
+// 批量分配权限时使用的行数据结构（仅服务端内部使用）
+
+// OrgMenuRow 组织节点与系统菜单的挂接关系
+type OrgMenuRow struct {
+	OrgId  int
+	MenuId int
+}
+
+// MountButtonRow 待写入的按钮权限行
+type MountButtonRow struct {
+	MountMenuId int
+	ButtonId    int
+	Alias       string
+}
+
+// MountButtonKey 按钮挂接关系的唯一键
+type MountButtonKey struct {
+	MountMenuId int
+	ButtonId    int
+}
+
+// CasbinPolicyRow casbin p 策略行
+type CasbinPolicyRow struct {
+	OrgId    int
+	Url      string
+	Method   string
+	ButtonId int
+}
+
+// CasbinGroupRow casbin g 角色继承行（子节点->父节点）
+type CasbinGroupRow struct {
+	ChildId  int
+	ParentId int
+}
+
+// MenuPathRow 系统菜单的层级路径信息
+type MenuPathRow struct {
+	Id       int    `gorm:"column:id"`
+	Fid      int    `gorm:"column:fid"`
+	PathInfo string `gorm:"column:path_info"`
+}
+
+// MountMenuRow 已分配的菜单挂接行
+type MountMenuRow struct {
+	Id                      int `gorm:"column:id"`
+	FrAuthOrgnizationPostId int `gorm:"column:fr_auth_orgnization_post_id"`
+	FrAuthSystemMenuId      int `gorm:"column:fr_auth_system_menu_id"`
+}
+
+// MountButtonRowQuery 已分配的按钮挂接行
+type MountButtonRowQuery struct {
+	Id                       int `gorm:"column:id"`
+	FrAuthPostMountHasMenuId int `gorm:"column:fr_auth_post_mount_has_menu_id"`
+	FrAuthButtonCnEnId       int `gorm:"column:fr_auth_button_cn_en_id"`
+}
+
+// ButtonApiRow 菜单按钮对应的接口信息
+type ButtonApiRow struct {
+	FrAuthSystemMenuId int    `gorm:"column:fr_auth_system_menu_id"`
+	FrAuthButtonCnEnId int    `gorm:"column:fr_auth_button_cn_en_id"`
+	RequestUrl         string `gorm:"column:request_url"`
+	RequestMethod      string `gorm:"column:request_method"`
+}
+
+// OrgPathRow 组织机构的层级路径信息
+type OrgPathRow struct {
+	Id       int    `gorm:"column:id"`
+	PathInfo string `gorm:"column:path_info"`
+}
 
 // 岗位扩展的数据权限节点
 type ExtraOrgList struct {

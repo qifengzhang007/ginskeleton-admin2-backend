@@ -3,6 +3,7 @@ package wf_ctrl
 import (
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/model/business_rela_wf"
+	"ginskeleton/app/model/purchase_contract"
 	"ginskeleton/app/model/wf"
 	"ginskeleton/app/utils/cur_userinfo"
 	"ginskeleton/app/utils/response"
@@ -150,17 +151,24 @@ func (w *WfApproveActionCtrl) WfAbort(ctx *gin.Context) {
 func (w *WfApproveActionCtrl) GetBusinessOneItem(ctx *gin.Context) {
 	var pageCode = ctx.GetString(consts.ValidatorPrefix + "form_page_code")
 	var formIdUuid = ctx.GetString(consts.ValidatorPrefix + "form_id_uuid")
+	tempId, _ := strconv.Atoi(formIdUuid)
 	switch pageCode {
 	case "LeaveRequestForm":
-		tempId, _ := strconv.Atoi(formIdUuid)
 		count, list := business_rela_wf.CreateLeaveRequestFactory("").List(tempId, "", 0, 0)
 		if count > 0 {
 			response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 1, "data": list[0]})
+			return
 		}
-		return
-		// 其他被审批的业务表单依次类推实现单条数据查询即可
-	//case "LeaveRequestForm":
+		// 采购合同审批查询单条记录
+	case "PurchaseContract":
+		M := purchase_contract.PurchaseContractFactory("")
+		if counts, lists := M.List(tempId, "", 0, 0, 0); counts > 0 {
+			response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": counts, "data": lists})
+			return
+		}
 
+		// 其他被审批的业务表单依次类推实现单条数据查询即可
+	case "otherBusinessCode":
 	default:
 		//
 	}

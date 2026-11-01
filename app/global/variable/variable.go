@@ -54,6 +54,10 @@ var (
 	// 业务部分
 	EmployeeLevelKeyCreate = "employee_level_create"
 	EmployeeLevelKeyEdit   = "employee_level_edit"
+
+	// 采购合同（主表+明细子表）
+	PurchaseContractKeyCreate = "purchase_contract_create"
+	PurchaseContractKeyEdit   = "purchase_contract_edit"
 )
 
 func init() {
