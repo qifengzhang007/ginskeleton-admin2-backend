@@ -15,11 +15,11 @@ type AuthSystemMenuButton struct {
 	Expand             int8
 }
 
-// 批量写入时单条 sql 的最大行数，避免 sql 过长、prepared statement 缓存膨胀
-const batchInsertChunkSize = 100
+// // 批量写入时单条 sql 的最大行数，避免 sql 过长、prepared statement 缓存膨胀
+// const batchInsertChunkSize = 100
 
-// 批量删除时单条 sql 的最大 id 数
-const batchDeleteChunkSize = 200
+// // 批量删除时单条 sql 的最大 id 数
+// const batchDeleteChunkSize = 200
 
 // AssignedSystemMenuButton 已分配系统给部门、岗位的的菜单、按钮返回结构体
 type AssignedSystemMenuButton struct {
