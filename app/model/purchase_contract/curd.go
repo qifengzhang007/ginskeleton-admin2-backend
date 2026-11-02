@@ -28,6 +28,14 @@ type PurchaseContractModel struct {
 	Summary        string  `json:"summary"`
 	FilePath       string  `json:"file_path"`
 	Remark         string  `json:"remark"`
+	Status         int     `json:"status"` // 状态——1=创建;2=审批中;3=被退回;4= 审批通过 ;999=流程中止
+	// ↓ ↓ ↓ 下面的字段，主要是工作流审批时需要  ↓ ↓ ↓
+	FormPageCode     string `json:"form_page_code"`
+	ApproveNo        string `json:"approve_no"`
+	ApproveCurNode   string `json:"approve_cur_node"`
+	WfIsStarted      int    `json:"wf_is_started"`
+	WfCommitUserId   int    `json:"wf_commit_user_id"`
+	WfCommitUserInfo string `json:"wf_commit_user_info"`
 }
 
 const purchaseContractDetailTable = "tb_purchase_contract_detail"
@@ -49,11 +57,16 @@ func (p *PurchaseContractModel) getCounts(title string, contractType int) (count
 func (p *PurchaseContractModel) List(id int, title string, contractType, offset, limit int) (counts int64, list []PurchaseContractList) {
 	// 需要查询单条 + 多条件查询，sql查询公共部分提取出来
 	sql := `
-	SELECT a.id,a.title,a.fk_users_id_draft,
+	SELECT a.id, cast(a.id as char) as form_id_uuid, a.title,a.fk_users_id_draft,
 	COALESCE(NULLIF(b.real_name,''),IFNULL(b.user_name,'')) AS fk_users_id_draft_name,
 	a.type,
 	(case a.type when 1 then '固定资产合同' when 2 then '无形资产合同(软件类)' when 3 then '框架协议合同' else '未知' end) as type_name,
-	a.part_a_company,a.total_money,a.summary,a.file_path,a.remark,a.created_at,a.updated_at,
+	a.part_a_company,a.total_money,a.summary,a.file_path,a.remark,
+	a.status,
+	(case a.status when 1 then '创建' when 2 then '审批中' when 3 then '被退回'
+	when 4 then '审批完成' when 999 then '流程中止' else '未定义(未知状态)' end) as status_name,
+	a.form_page_code,a.approve_no,a.approve_cur_node,a.wf_is_started,a.wf_commit_user_id,a.wf_commit_user_info,
+	a.created_at,a.updated_at,
 	(SELECT COUNT(*) FROM tb_purchase_contract_detail d WHERE d.fk_purchase_contract_id=a.id) as detail_counts
 	FROM tb_purchase_contract a LEFT JOIN tb_users b ON a.fk_users_id_draft=b.id
 	`
@@ -97,6 +110,9 @@ func (p *PurchaseContractModel) InsertData(ctx *gin.Context) bool {
 		variable.ZapLog.Error("PurchaseContractModel 数据绑定出错", zap.Error(err))
 		return false
 	}
+	// 流程相关字段初始值（本表单固定绑定采购合同审批流程模板）
+	tmp.Status = 1
+	tmp.FormPageCode = "PurchaseContractForm"
 
 	err := p.DB.Transaction(func(tx *gorm.DB) error {
 		// 1、主表数据
@@ -138,7 +154,9 @@ func (p *PurchaseContractModel) UpdateData(ctx *gin.Context) bool {
 
 	err := p.DB.Transaction(func(tx *gorm.DB) error {
 		// 1、主表数据
-		if err := tx.Omit("CreatedAt").Save(&tmp).Error; err != nil {
+		// Omit 忽略指定字段：CreatedAt 不更新；流程相关字段由工作流引擎维护，业务编辑时忽略，避免被全量更新清空
+		if err := tx.Omit("CreatedAt", "status", "form_page_code", "approve_no", "approve_cur_node",
+			"wf_is_started", "wf_commit_user_id", "wf_commit_user_info").Save(&tmp).Error; err != nil {
 			return err
 		}
 		// 2、明细子表数据

@@ -281,7 +281,7 @@ func InitWebRouter() *gin.Engine {
 				leaveRequest.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestDestroy"))
 			}
 
-			// 采购合同（主表+明细子表）
+			// 采购合同（主表+明细子表） - 需要审批流程
 			purchaseContract := backend.Group("purchase_contract")
 			{
 				// 查询

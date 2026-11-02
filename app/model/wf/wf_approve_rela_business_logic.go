@@ -23,6 +23,14 @@ func (w *WfApproveActionModel) AbortApprove(wfApproveCurStepId int, formIdUuid, 
 		if err = w.Exec(sql, tempId).Error; err != nil {
 			return errors.New("流程终止失败,请联系管理员")
 		}
+	case "PurchaseContractForm":
+		tempId, _ := strconv.Atoi(formIdUuid)
+		sql = `
+		UPDATE  tb_purchase_contract   SET   status=999,updated_at=now() WHERE  id=?
+		`
+		if err = w.Exec(sql, tempId).Error; err != nil {
+			return errors.New("流程终止失败,请联系管理员")
+		}
 	// 其他审批流程一次添加匹配规则即可
 	// 如果不需要更新，也需要添加一个case 匹配 formPageCode ，否则一旦被 default 匹配就会触发报错
 	// case "LeaveRequestForm":
@@ -51,6 +59,13 @@ func (w *WfApproveActionModel) handlerWfActionRelaBusinessLogic(wfParams data_ty
 		case "LeaveRequestForm":
 			sql := `
 			UPDATE  tb_leave_request_wf   SET   approve_no=?,wf_commit_user_id=?,wf_commit_user_info=?,wf_is_started=1,updated_at=now() WHERE  id=? and  approve_no=''
+			`
+			_ = w.Exec(sql, wfParams.ApproveAction.WfApproveNo,
+				wfParams.ApproveAction.WfCommitUserId, wfParams.ApproveAction.WfCommitUserInfo,
+				wfParams.ApproveAction.FormIdUuid)
+		case "PurchaseContractForm":
+			sql := `
+			UPDATE  tb_purchase_contract   SET   approve_no=?,wf_commit_user_id=?,wf_commit_user_info=?,wf_is_started=1,updated_at=now() WHERE  id=? and  approve_no=''
 			`
 			_ = w.Exec(sql, wfParams.ApproveAction.WfApproveNo,
 				wfParams.ApproveAction.WfCommitUserId, wfParams.ApproveAction.WfCommitUserInfo,

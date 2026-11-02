@@ -5,7 +5,10 @@ type PurchaseContractList struct {
 	PurchaseContractModel
 	FkUsersIdDraftName string `json:"fk_users_id_draft_name"`
 	TypeName           string `json:"type_name"`
+	StatusName         string `json:"status_name"`
 	DetailCounts       int64  `json:"detail_counts"`
+	// 给id起个别名，流程追踪必须的字段
+	FormIdUuid string `json:"form_id_uuid"`
 }
 
 // 采购合同明细子表数据结构
