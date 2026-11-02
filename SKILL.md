@@ -40,15 +40,23 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 ```db-table
 // 请使用 mcp dbx 连接数据库，查询本项目配置的数据库信息,参见 项目根目录(go.mod所在目录)/config/gorm_v2.yml。
  1、首先根据用户的需求，从功能点梳理出主要的业务模块,然后将业务拆分成多个维度(字段),将业务模型化以后，检查相关的业务表是否在数据库中存在，如果不存在，需要反馈给用户，展示即将创建的业务表模型结构(单表、主表+子表结构、多个有关联的表等)、名称，字段结构信息，等待用户确认，确认后通过mcp dbx 连接到数据库，执行创建命令。
- 2、创建数据库表时，必须包含的字段以及其他关键字段说明：
+ 2、创建数据库表时，包含的字段以及其字段含义说明：
  // 创建的数据库表，引擎为 InnoDB，字符集为 utf8mb4，排序规则为 utf8mb4_unicode_ci。
-  // 业务字段示例介绍
+ // 业务字段示例介绍
   - id  int 主键，自增，唯一标识数据记录，必须包含。
-  - fk_user_id  int 外键字段，fk_表名_id 这种格式用于关联其他表的主键字段，例如：fk_user_id 关联用户表(tb_users)的 id 字段，sql查询时，语法参考：select fk_user_id,fk_user_name(外键对应的中文名)...from  表，外键对应的中文名一般在关联表(tb_users)中找name、title等字段。
-  - status  int 状态字段，默认值 1，对于status、type 等,不是外键字段，没有直接引用的其他数据表的数据，一般都是有限的枚举值字段，一般会在创建数据库表时，定义了具体的枚举值，例如：1|正常;0|禁止...等有限的值，sql查询时，select status,status_name(枚举字段的中文名)...from  表，枚举字段使用 case when 语句匹配 status值，为字段 status_name 显示中文。
-  - remark  varchar(512) 备注字段，必须包含。
+  - fk_user_id  int 外键字段，非必须包含字段，fk_表名_id 这种格式用于关联其他表的主键字段，例如：fk_user_id 关联用户表(tb_users)的 id 字段，sql查询时，语法参考：select fk_user_id,fk_user_name(外键对应的中文名)...from  表，外键对应的中文名一般在关联表(tb_users)中找name、title等字段。
+  - status  int 状态字段，必续包含字段，默认值 1，对于status、type 等非外键字段，没有直接引用的其他数据表的数据，一般都是有限的枚举值字段，在创建数据库表时，定义了具体的枚举值，例如：1|正常;0|禁止...等有限的值，sql查询时通过 select status,status_name(枚举字段的中文名)...from  表将枚举值映射出中文，枚举字段使用 case when 字段值匹配 status值，为字段 status_name 显示中文。
+  - remark  varchar(512) 备注字段，必须包含字段。
   - created_at  datetime 创建时间，默认值 CURRENT_TIMESTAMP，必须包含。
   - updated_at  datetime 更新时间，默认值 CURRENT_TIMESTAMP，必须包含。
+
+ // 如果创建的业务表需要被流程审批，那么还必须包含以下字段
+  form_page_code       VARCHAR(64)   COLLATE UTF8MB4_UNICODE_CI  DEFAULT ''   COMMENT '工作流追踪时需要',
+  approve_no           VARCHAR(64)   COLLATE UTF8MB4_UNICODE_CI  DEFAULT ''   COMMENT '审批编号',
+  approve_cur_node     VARCHAR(64)   COLLATE UTF8MB4_UNICODE_CI  DEFAULT ''   COMMENT '当前节点',
+  wf_is_started        INT           DEFAULT 0         COMMENT '工作流书否已经开始——主要解决开始节点保存后，界面仍然那需要显示启动文字',
+  wf_commit_user_id    INT           DEFAULT 0        COMMENT '工作流提交用户id',
+  wf_commit_user_info  VARCHAR(128)  COLLATE UTF8MB4_UNICODE_CI  DEFAULT ''   COMMENT '工作流提交用户信息' 
 
 ```
 ## 2.2 程序代码 model 层对接数据库表实现基本的curd代码
