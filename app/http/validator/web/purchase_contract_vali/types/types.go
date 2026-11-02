@@ -5,7 +5,7 @@ import "ginskeleton/app/http/validator/web/auth/common_data_type"
 // 采购合同列表请求参数
 type PurchaseContractSelect struct {
 	Title string `form:"title" json:"title"`
-	Type  int    `form:"type" json:"type" binding:"min=0,max=3"`
+	Type  int    `form:"type" json:"type" binding:"required"`
 	common_data_type.Page
 }
 
@@ -13,7 +13,7 @@ type PurchaseContractSelect struct {
 type PurchaseContractCreate struct {
 	Title          string                   `form:"title" json:"title" binding:"required,min=1,max=255"`
 	FkUsersIdDraft int                      `form:"fk_users_id_draft" json:"fk_users_id_draft" binding:"required,min=1"`
-	Type           int                      `form:"type" json:"type" binding:"required,oneof=1 2 3"`
+	Type           int                      `form:"type" json:"type" binding:"required"`
 	PartACompany   string                   `form:"part_a_company" json:"part_a_company" binding:"required,min=1,max=255"`
 	TotalMoney     float64                  `form:"total_money" json:"total_money" binding:"min=0"`
 	Summary        string                   `form:"summary" json:"summary" binding:"max=255"`
