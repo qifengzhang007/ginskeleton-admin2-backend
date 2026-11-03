@@ -11,16 +11,18 @@ type PurchaseContractSelect struct {
 
 // 采购合同主表 + 明细子表新增参数
 type PurchaseContractCreate struct {
-	Title          string                   `form:"title" json:"title" binding:"required,min=1,max=255"`
-	FkUsersIdDraft int                      `form:"fk_users_id_draft" json:"fk_users_id_draft" binding:"required,min=1"`
-	Type           int                      `form:"type" json:"type" binding:"required"`
-	PartACompany   string                   `form:"part_a_company" json:"part_a_company" binding:"required,min=1,max=255"`
-	TotalMoney     float64                  `form:"total_money" json:"total_money" binding:"min=0"`
-	Summary        string                   `form:"summary" json:"summary" binding:"max=255"`
-	FilePath       string                   `form:"file_path" json:"file_path" binding:"max=255"`
-	Remark         string                   `form:"remark" json:"remark" binding:"max=255"`
-	Children       []PurchaseContractDetail `json:"children" binding:"dive"`
-	ChildrenDelIds string                   `json:"children_deleted_ids"` // 修改时被前端移除的明细id列表，英文逗号分隔
+	Title            string                   `form:"title" json:"title" binding:"required,min=1,max=255"`
+	FkUsersIdDraft   int                      `form:"fk_users_id_draft" json:"fk_users_id_draft" binding:"required,min=1"`
+	Type             int                      `form:"type" json:"type" binding:"required"`
+	PartACompany     string                   `form:"part_a_company" json:"part_a_company" binding:"required,min=1,max=255"`
+	TotalMoney       float64                  `form:"total_money" json:"total_money" binding:"min=0"`
+	Summary          string                   `form:"summary" json:"summary" binding:"max=255"`
+	FilePath         string                   `form:"file_path" json:"file_path" binding:"max=255"`
+	Remark           string                   `form:"remark" json:"remark" binding:"max=255"`
+	WfCommitUserId   int                      `form:"wf_commit_user_id" json:"wf_commit_user_id"`
+	WfCommitUserInfo string                   `form:"wf_commit_user_info" json:"wf_commit_user_info"`
+	Children         []PurchaseContractDetail `json:"children" binding:"dive"`
+	ChildrenDelIds   string                   `json:"children_deleted_ids"` // 修改时被前端移除的明细id列表，英文逗号分隔
 }
 
 // 采购合同主表 + 明细子表更新参数

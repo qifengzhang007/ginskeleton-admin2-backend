@@ -75,6 +75,16 @@ func (p *PurchaseContractModel) List(id int, title string, contractType, offset,
 		// 注意： 拼接sql条件时增加空格，避免和前半部分直接拼接，导致sql格式错误
 		sql += ` WHERE a.id=?`
 		if res := p.Raw(sql, id).Find(&list); res.Error == nil && res.RowsAffected > 0 {
+			// 查询明细子表数据
+			var detailList []PurchaseContractDetailList
+			if res := p.Raw(`
+				SELECT d.id,d.fk_purchase_contract_id,d.name,d.spec,d.num,d.price,d.total,d.remark
+				FROM tb_purchase_contract_detail d
+				WHERE d.fk_purchase_contract_id=?
+				ORDER BY d.id ASC
+				`, id).Find(&detailList); res.Error == nil {
+				list[0].Children = detailList
+			}
 			return 1, list
 		}
 	} else {
@@ -154,9 +164,11 @@ func (p *PurchaseContractModel) UpdateData(ctx *gin.Context) bool {
 
 	err := p.DB.Transaction(func(tx *gorm.DB) error {
 		// 1、主表数据
-		// Omit 忽略指定字段：CreatedAt 不更新；流程相关字段由工作流引擎维护，业务编辑时忽略，避免被全量更新清空
+		// Omit 忽略指定字段：CreatedAt 不更新；wf_commit_user_id、wf_commit_user_info 由业务表单提交时维护；
+		// 其余流程状态相关字段（status、form_page_code、approve_no、approve_cur_node、wf_is_started）
+		// 仍由工作流引擎维护，业务编辑时忽略，避免被全量更新清空
 		if err := tx.Omit("CreatedAt", "status", "form_page_code", "approve_no", "approve_cur_node",
-			"wf_is_started", "wf_commit_user_id", "wf_commit_user_info").Save(&tmp).Error; err != nil {
+			"wf_is_started").Save(&tmp).Error; err != nil {
 			return err
 		}
 		// 2、明细子表数据

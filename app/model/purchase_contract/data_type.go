@@ -8,7 +8,8 @@ type PurchaseContractList struct {
 	StatusName         string `json:"status_name"`
 	DetailCounts       int64  `json:"detail_counts"`
 	// 给id起个别名，流程追踪必须的字段
-	FormIdUuid string `json:"form_id_uuid"`
+	FormIdUuid string                       `json:"form_id_uuid"`
+	Children   []PurchaseContractDetailList `gorm:"-" json:"children"`
 }
 
 // 采购合同明细子表数据结构

@@ -33,13 +33,6 @@ func (w *WfApproveActionCtrl) GetCurrentStepInfo(ctx *gin.Context) {
 func (w *WfApproveActionCtrl) HandlerAction(ctx *gin.Context) {
 	userId, _ := cur_userinfo.GetCurrentUserId(ctx)
 
-	//tmpApproveActionParams, isOk := ctx.MustGet(variable.SystemWfActionParamsKey).(data_type.ApproveActionParams)
-	//if isOk {
-	//	graph, eleEvent, _ := wf.GetWfDesignGraphAndEleEventAllData(tmpApproveActionParams.CurrentWfGraphData.WfGraph, tmpApproveActionParams.CurrentWfGraphData.WfNodeSet)
-	//	response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": 999, "graph": graph, "eleEcent": eleEvent})
-	//	return
-	//}
-
 	if err := wf.CreateWfApproveActionFactory("").WfAction(ctx, userId); err != nil {
 		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 	} else {
@@ -160,7 +153,7 @@ func (w *WfApproveActionCtrl) GetBusinessOneItem(ctx *gin.Context) {
 			return
 		}
 		// 采购合同审批查询单条记录
-	case "PurchaseContract":
+	case "PurchaseContractForm":
 		M := purchase_contract.PurchaseContractFactory("")
 		if counts, lists := M.List(tempId, "", 0, 0, 0); counts > 0 {
 			response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": counts, "data": lists})

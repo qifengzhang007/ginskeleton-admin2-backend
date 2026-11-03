@@ -329,11 +329,15 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 				if err = w.execSqlExprDispatchForLeave(tmpApproveActionParams); err != nil {
 					return err
 				}
-			} else if w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
-				// 提交场景：当前步骤所有审批人都已审批(最后一个审批人操作) - 执行当前节点的离开事件(sql)
+			} else if tmpApproveActionParams.ApproveAction.ApproveMethod == 1 || tmpApproveActionParams.ApproveAction.ApproveMethod == 2 ||
+				w.checkAllJoinUserApproved(tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId) {
+				// 提交场景：执行当前节点的离开事件(sql) ——> 节点的连接线事件
+				// 审批方式1(单人单审)、2(多人单审/或签)：一人审批即通过，流程走到这里说明当前步骤已关闭、
+				// 下一节点已创建，节点必然离开；其他未操作的候选人记录在 join_users 表中仍是 status=0，
+				// 不能用 checkAllJoinUserApproved 判断，否则或签节点的离开事件、连接线sql事件永远不会执行(或签节点事件丢失bug修复点)
+				// 审批方式3(并审)、4(串审)：当前步骤所有审批人都已审批(最后一个审批人操作)才执行离开事件
 				// 注意：加签(后置)会给发起人额外插入一条 add_signature_users_id>0 的记录，
 				// 导致 noApproveUserCounts 快照在最后一轮提交时 > 1，不能用 == 1 判断，这里以审批人表的实时状态为准
-				//最后一个审批人，执行节点的离开事件 ——> 节点的连接线事件
 				if err = w.execSqlExprDispatchForLeave(tmpApproveActionParams); err != nil {
 					return err
 				}
