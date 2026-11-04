@@ -22,6 +22,7 @@ var (
 	ConfigYml       interf.YmlConfigInterf  // 全局配置文件指针
 	ConfigGormv2Yml interf.YmlConfigInterf  // 全局配置文件指针
 	MyConfigYml     interf.YmlConfigInterf  // 自定义配置文件指针
+	RedisYml        interf.YmlConfigInterf  // redis 独立配置文件(redis.yml)指针
 	DateFormat      = "2006-01-02 15:04:05" //  配置文件键值缓存时，键的前缀
 
 	//gorm 数据库客户端，如果您操作数据库使用的是gorm，请取消以下注释，在 bootstrap>init 文件，进行初始化即可使用

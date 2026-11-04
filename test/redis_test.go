@@ -5,9 +5,10 @@ import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/utils/redis_factory"
 	_ "ginskeleton/bootstrap"
-	"go.uber.org/zap"
 	"testing"
 	"time"
+
+	"go.uber.org/zap"
 )
 
 // 普通的key  value
@@ -27,7 +28,8 @@ func TestRedisKeyValue(t *testing.T) {
 		t.Errorf("单元测试失败,%s\n", err.Error())
 	}
 	variable.ZapLog.Info("get key2020 ", zap.String("key2020", res))
-	//操作完毕记得释放连接，官方明确说，redis使用完毕，必须释放
+
+	// go-redis 内部自动管理连接池，无需手动释放，此行仅为兼容旧写法，可省略
 	redisClient.ReleaseOneRedisClient()
 
 }
@@ -50,7 +52,8 @@ func TestRedisHashKey(t *testing.T) {
 		t.Errorf("单元测试失败,%s\n", err.Error())
 	}
 	fmt.Println(res2)
-	//官方明确说，redis使用完毕，必须释放
+
+	// go-redis 内部自动管理连接池，无需手动释放，此行仅为兼容旧写法，可省略
 	redisClient.ReleaseOneRedisClient()
 }
 
@@ -84,7 +87,7 @@ func TestRedisReConn(t *testing.T) {
 	//  以上内容输出后 ， 拔掉网线, 模拟短暂的网络抖动
 	t.Log("请在 10秒之内拔掉网线")
 	time.Sleep(time.Second * 10)
-	// 断网情况下就会自动进行重连
+	// 断网情况下就会自动进行重连（go-redis 内部自动重连机制）
 	redisClient = redis_factory.GetOneRedisClient()
 	if res, err = redisClient.String(redisClient.Execute("get", "key2020")); err != nil {
 		t.Errorf("单元测试失败,%s\n", err.Error())
@@ -119,7 +122,7 @@ func TestRedisResSlice(t *testing.T) {
 	strS, err = redisClient.Strings(redisClient.Execute("zRange", "users", 0, 1))
 	t.Log("按照分数从低到高取出2个值：", strS)
 
-	//官方明确说，redis使用完毕，必须释放
+	// go-redis 内部自动管理连接池，无需手动释放，此行仅为兼容旧写法，可省略
 	redisClient.ReleaseOneRedisClient()
 }
 

@@ -28,17 +28,6 @@ LoginPolicy:                    #账号登陆策略，建议开发者配置redis
   MaxLoginFailTimes: 3    #登陆连续失败的最大次数
   LoginFailCountDown: 120  #连续登陆失败超限后限制120秒(请自行修改)内禁止登陆
 
-Redis:
-  Host: "127.0.0.1"
-  Port: 6379
-  Auth: ""  # 设置你的redis密码
-  MaxIdle: 10
-  MaxActive: 1000
-  IdleTimeout: 60
-  IndexDb: 1               # 默认连接的redis是1号数据库，不是0号数据库
-  ConnFailRetryTimes: 3    #从连接池获取连接失败，最大重试次数
-  ReConnectInterval: 1     # 从连接池获取连接失败，每次重试之间间隔的秒数
-
 Logs:
   GinLogName: "/storage/logs/gin.log"                  #设置 gin 框架的接口访问日志，v1.5.xx 以后的版本不再生成gin原生的接口访问日志
   ginskeletonLogName: "/storage/logs/ginskeleton.log"    #设置ginskeleton项目骨架运行时日志文件名，注意该名称不要与上一条重复 ,避免和 gin 框架的日志掺杂一起，造成混乱。

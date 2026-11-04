@@ -29,6 +29,9 @@ func checkRequiredFolders() {
 	if _, err := os.Stat(variable.BasePath + "/config/myconfig.yml"); err != nil {
 		log.Fatal(my_errors.ErrorsConfigMyconfigNotExists + err.Error())
 	}
+	if _, err := os.Stat(variable.BasePath + "/config/redis.yml"); err != nil {
+		log.Fatal(my_errors.ErrorsConfigRedisNotExists + err.Error())
+	}
 	//2.检查public目录是否存在
 	if _, err := os.Stat(variable.BasePath + "/public/"); err != nil {
 		log.Fatal(my_errors.ErrorsPublicNotExists + err.Error())
@@ -67,6 +70,9 @@ func init() {
 	// 加载自定义配置文件(myconfig.yml)
 	variable.MyConfigYml = variable.ConfigYml.Clone("myconfig")
 	variable.MyConfigYml.ConfigFileChangeListen()
+	// 加载redis独立配置文件(redis.yml)
+	variable.RedisYml = variable.ConfigYml.Clone("redis")
+	variable.RedisYml.ConfigFileChangeListen()
 
 	// 5.初始化全局日志句柄，并载入日志钩子处理函数
 	variable.ZapLog = zap_factory.CreateZapFactory(sys_log_hook.ZapLogHandler)
