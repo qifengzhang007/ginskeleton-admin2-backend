@@ -70,6 +70,18 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 	if len(tmpParams.JoinApproveFinalUsers) == 0 {
 		return errors.New("干预后的审批人不能为空，请重新指定审批人")
 	}
+	// 干预后的审批人中必须至少有一名待审核(status=0)的人员，
+	// 否则该步骤将没有任何待办，流程无法继续推进，前端也会因查询不到当前步骤而报错
+	hasWaitApproveUser := false
+	for _, item := range tmpParams.JoinApproveFinalUsers {
+		if item.Status == 0 {
+			hasWaitApproveUser = true
+			break
+		}
+	}
+	if !hasWaitApproveUser {
+		return errors.New("干预后的审批人不能全部为已审核状态，必须至少保留一名待审核的审批人，否则流程将无法继续推进")
+	}
 	tmpUserIds := make([]string, 0, len(tmpParams.JoinApproveFinalUsers))
 	for _, item := range tmpParams.JoinApproveFinalUsers {
 		tmpUserIds = append(tmpUserIds, strconv.Itoa(item.UserId))
@@ -88,9 +100,6 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 	if err = w.Raw(sql, tmpParams.TargetStepId).First(&stepInfo).Error; err != nil || stepInfo.WfNodeType == "" {
 		return errors.New("被干预的审批步骤不存在，请刷新页面后重试")
 	}
-	// if stepInfo.WfNodeType == "custom-start" || stepInfo.WfNodeType == "custom-stop" {
-	// 	return errors.New("开始节点、结束节点不允许干预")
-	// }
 
 	// 3.将本流程当前进行中(status=1)的审批节点(例如节点A)状态修改为已审批(status=0)
 	//   注意：原节点的审批人记录(包含已审、未审状态)全部保留，不做任何修改、删除
@@ -123,8 +132,113 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 		return errors.New("保存当前步骤审批人信息出错，请联系管理员排查日志")
 	}
 
-	variable.ZapLog.Sugar().Infof("流程干预：步骤id=%d,节点类型=%s,操作人=%d,审批方式=%d,最终审批人=%s",
-		tmpParams.TargetStepId, stepInfo.WfNodeType, userId, tmpParams.ApproveMethod, finalApproveUserIds)
+	// 7.查询目标步骤绑定的业务表单id、业务编码，交给流程与业务绑定逻辑处理(是否删除历史步骤、业务表状态更新)
+	var busiInfo struct {
+		FormIdUuid string
+		PageCode   string
+	}
+	sql = `
+	SELECT a.form_id_uuid,b.page_code FROM tb_wf_approve_step_current a
+	INNER JOIN tb_wf_approve_step_current_rela_full_graph b ON a.wf_approve_no=b.wf_approve_no
+	WHERE a.id=?
+	`
+	if err = w.Raw(sql, tmpParams.TargetStepId).First(&busiInfo).Error; err != nil || busiInfo.PageCode == "" {
+		return errors.New("查询流程绑定的业务表单信息失败，请检查表单是否绑定流程模板以及模板是否发布。")
+	}
+
+	// 干预之后，是否删除相关的历史审批步骤信息处理逻辑
+	if tmpParams.IsDeleteHistory == 1 {
+		if err = w.deleteInterventionAfterSteps(tmpParams.TargetStepId); err != nil {
+			return
+		}
+	}
+
+	// 流程干预后处理业务表状态等
+	if err = w.InterventionAterHandBusiness(tmpParams.TargetStepId, busiInfo.FormIdUuid, busiInfo.PageCode, tmpParams.IsDeleteHistory); err != nil {
+		return
+	}
+
+	variable.ZapLog.Sugar().Infof("流程干预：步骤id=%d,节点类型=%s,操作人=%d,审批方式=%d,最终审批人=%s,is_delete_history=%d",
+		tmpParams.TargetStepId, stepInfo.WfNodeType, userId, tmpParams.ApproveMethod, finalApproveUserIds, tmpParams.IsDeleteHistory)
+	return nil
+}
+
+// 删除目标审批步骤之后(不含目标步骤)的全部审批信息 - 流程干预专用(is_delete_history=1)
+// 删除范围：历史步骤表(tb_wf_approve_step_history)、历史步骤关联的知会/抄送消息(tb_wf_approve_step_his_mention_mgs)、
+// 当前步骤表(tb_wf_approve_step_current)、审批人信息表(tb_wf_approve_step_current_join_users)，
+// 以及目标节点之后审批图状态记录(tb_wf_approve_node_line_status_params)
+// @targetStepId 干预跳转的目标审批步骤 tb_wf_approve_step_current.id
+func (w *WfApproveActionModel) deleteInterventionAfterSteps(targetStepId int) (err error) {
+	// 1.查询目标步骤信息：流程编号、目标节点id
+	var targetStep struct {
+		WfApproveNo string
+		WfCurNodeId string
+	}
+	sql := `SELECT wf_approve_no,wf_cur_node_id FROM tb_wf_approve_step_current WHERE id=?`
+	if err = w.Raw(sql, targetStepId).First(&targetStep).Error; err != nil || targetStep.WfApproveNo == "" {
+		return errors.New("被干预的审批步骤不存在，无法删除历史步骤信息")
+	}
+
+	// 2.依据 fid 链收集目标步骤之后的所有步骤id(兼容多分支流程中并列的后续步骤)
+	afterStepIds := make([]int, 0)
+	lastIds := []int{targetStepId}
+	for len(lastIds) > 0 {
+		tmpIds := make([]int, 0)
+		sql = `SELECT id FROM tb_wf_approve_step_current WHERE wf_approve_no=? AND fid IN (?)`
+		if err = w.Raw(sql, targetStep.WfApproveNo, lastIds).Find(&tmpIds).Error; err != nil {
+			return errors.New("查询目标步骤之后的审批步骤出错，请联系管理员排查日志")
+		}
+		lastIds = tmpIds
+		afterStepIds = append(afterStepIds, tmpIds...)
+	}
+
+	if len(afterStepIds) > 0 {
+		// 3.删除目标步骤之后的历史步骤关联的知会/抄送消息(必须在删除历史步骤之前执行，否则无法关联)
+		sql = `
+		DELETE m FROM tb_wf_approve_step_his_mention_mgs m
+		INNER JOIN tb_wf_approve_step_history h ON m.fk_wf_approve_step_history_id=h.id
+		WHERE m.wf_approve_no=? AND h.fk_wf_approve_step_current_id IN (?)
+		`
+		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
+			return errors.New("删除目标步骤之后的知会消息记录出错，请联系管理员排查日志")
+		}
+		// 4.删除目标步骤之后的历史步骤信息
+		sql = `DELETE FROM tb_wf_approve_step_history WHERE wf_approve_no=? AND fk_wf_approve_step_current_id IN (?)`
+		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
+			return errors.New("删除目标步骤之后的历史步骤信息出错，请联系管理员排查日志")
+		}
+		// 5.删除目标步骤之后的审批人信息
+		sql = `DELETE FROM tb_wf_approve_step_current_join_users WHERE fk_wf_approve_step_current_id IN (?)`
+		if err = w.Exec(sql, afterStepIds).Error; err != nil {
+			return errors.New("删除目标步骤之后的审批人信息出错，请联系管理员排查日志")
+		}
+		// 6.删除目标步骤之后的当前步骤信息
+		sql = `DELETE FROM tb_wf_approve_step_current WHERE wf_approve_no=? AND id IN (?)`
+		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
+			return errors.New("删除目标步骤之后的当前步骤信息出错，请联系管理员排查日志")
+		}
+	}
+
+	// 7.审批图状态记录：目标节点最新一条状态记录之后的节点、连线状态全部删除
+	var lastStatusId int64
+	sql = `SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=? AND approve_no=? ORDER BY id DESC LIMIT 1`
+	_ = w.Raw(sql, targetStep.WfCurNodeId, targetStep.WfApproveNo).First(&lastStatusId)
+	if lastStatusId > 0 {
+		sql = `DELETE FROM tb_wf_approve_node_line_status_params WHERE id>? AND approve_no=?`
+		if err = w.Exec(sql, lastStatusId, targetStep.WfApproveNo).Error; err != nil {
+			return errors.New("删除目标步骤之后的审批图状态记录出错，请联系管理员排查日志")
+		}
+		// 目标节点重新变更为进行中状态，保持审批图状态与干预结果一致
+		sql = `UPDATE tb_wf_approve_node_line_status_params SET status='passing' WHERE id=?`
+		if err = w.Exec(sql, lastStatusId).Error; err != nil {
+			return errors.New("更新目标节点审批图状态出错，请联系管理员排查日志")
+		}
+		// 同步运行态流程图的状态，避免被删除的节点、连线在页面渲染时产生颜色残留
+		if err = w.syncWfGraphStatusByStatusTable(targetStep.WfApproveNo); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -146,12 +260,13 @@ func (w *WfApproveActionModel) insertCurrentApproveUserForIntervention(currentAp
 	if err = w.Raw(sql, finalNodeJoinUserIds).Find(&tmpApproveUserList).Error; err != nil {
 		return
 	}
+	// 插入审批人时，wf_priority 从 tb_users 同名字段关联查询写入，保证后续按优先级排序展示、重算审批人时顺序正确
 	sql = `
-	INSERT INTO tb_wf_approve_step_current_join_users (fk_wf_approve_step_current_id,fk_join_users_id,status)
-	VALUES (?,?,?)
+	INSERT INTO tb_wf_approve_step_current_join_users (fk_wf_approve_step_current_id,fk_join_users_id,wf_priority,status)
+	SELECT ?,a.id,a.wf_priority,? FROM tb_users a WHERE a.id=?
 	`
 	for _, item := range tmpApproveUserList {
-		if err = w.Exec(sql, currentApproveStepId, item.Id, userStatusMap[item.Id]).Error; err != nil {
+		if err = w.Exec(sql, currentApproveStepId, userStatusMap[item.Id], item.Id).Error; err != nil {
 			return
 		}
 	}
