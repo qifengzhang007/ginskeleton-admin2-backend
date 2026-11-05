@@ -135,10 +135,10 @@ type WfNotify struct {
 
 // 流程干预确认 - json整体提交参数(参考 ApproveActionParams 的整体提交方式)
 type InterventionParams struct {
-	TargetStepId          int               `binding:"required" json:"target_step_id"`              // 跳转到的目标审批步骤ID
-	ApproveMethod         int               `binding:"required,min=1,max=4" json:"approve_method"`  // 干预后重新指定的审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
-	IsDeleteHistory       int               `binding:"required,oneof=0 1" json:"is_delete_history"` //是否删除历史步骤信息
-	JoinApproveFinalUsers []WfStepJoinUsers `binding:"required" json:"join_approve_users_id"`       // 干预后重新指定的审批人列表，每项包含审批人id与审批状态
+	TargetStepId          int               `binding:"required" json:"target_step_id"`             // 跳转到的目标审批步骤ID
+	ApproveMethod         int               `binding:"required,min=1,max=4" json:"approve_method"` // 干预后重新指定的审批方式：1-单人单审，2-多人单审，3-多人并审，4-多人串审
+	IsDeleteHistory       int               `json:"is_delete_history"`                             //是否删除历史步骤信息
+	JoinApproveFinalUsers []WfStepJoinUsers `binding:"required" json:"join_approve_users_id"`      // 干预后重新指定的审批人列表，每项包含审批人id与审批状态
 }
 
 // 流程干预 - 重新指定的审批人项(审批人id+审批状态)
