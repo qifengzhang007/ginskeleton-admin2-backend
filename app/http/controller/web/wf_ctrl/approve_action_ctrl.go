@@ -156,8 +156,8 @@ func (w *WfApproveActionCtrl) GetBusinessOneItem(ctx *gin.Context) {
 		// 采购合同审批查询单条记录
 	case "PurchaseContractForm":
 		M := purchase_contract.PurchaseContractFactory("")
-		if counts, lists := M.List(tempId, "", 0, 0, 0); counts > 0 {
-			response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": counts, "data": lists})
+		if counts, list := M.List(tempId, "", 0, 0, 0); counts > 0 {
+			response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"count": counts, "data": list[0]})
 			return
 		}
 
