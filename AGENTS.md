@@ -53,6 +53,7 @@
 |       |-- redis_factory // redis操作库对接
 |       |-- websocket // websocket操作库对接
 |       |-- response // 对外统一响应格式
+|       |-- rabbitmq // rabbitmq操作库对接
 |       |-- ... // 其他第三方依赖包的封装层
 |-- bootstrap	// 项目启动初始化代码段
 |     |-- init.go
