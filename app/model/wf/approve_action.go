@@ -6,6 +6,7 @@ import (
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"ginskeleton/app/model"
+	"ginskeleton/app/model/wf_rela_business_hook"
 	"ginskeleton/app/utils/data_bind"
 	"strconv"
 	"strings"
@@ -263,7 +264,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 						if err = w.execSqlExprDispatch(tmpApproveActionParams); err != nil {
 							return err
 						}
-						w.handlerWfActionRelaBusinessLogic(tmpApproveActionParams)
+						wf_rela_business_hook.HandlerWfActionRelaBusinessLogic(w.DB, tmpApproveActionParams)
 						return nil
 					}
 				}
@@ -347,7 +348,7 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 
 		}
 		if err == nil {
-			w.handlerWfActionRelaBusinessLogic(tmpApproveActionParams)
+			wf_rela_business_hook.HandlerWfActionRelaBusinessLogic(w.DB, tmpApproveActionParams)
 		}
 	}
 	return nil

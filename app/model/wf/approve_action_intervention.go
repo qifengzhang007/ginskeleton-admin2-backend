@@ -4,6 +4,7 @@ import (
 	"errors"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
+	"ginskeleton/app/model/wf_rela_business_hook"
 	"strconv"
 	"strings"
 
@@ -154,7 +155,7 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 	}
 
 	// 流程干预后处理业务表状态等
-	if err = w.InterventionAterHandBusiness(tmpParams.TargetStepId, busiInfo.FormIdUuid, busiInfo.PageCode, tmpParams.IsDeleteHistory); err != nil {
+	if err = wf_rela_business_hook.InterventionAterHandBusiness(w.DB, tmpParams.TargetStepId, busiInfo.FormIdUuid, busiInfo.PageCode, tmpParams.IsDeleteHistory); err != nil {
 		return
 	}
 

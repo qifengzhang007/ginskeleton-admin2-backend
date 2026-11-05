@@ -5,6 +5,7 @@ import (
 	"ginskeleton/app/model/business_rela_wf"
 	"ginskeleton/app/model/purchase_contract"
 	"ginskeleton/app/model/wf"
+	"ginskeleton/app/model/wf_rela_business_hook"
 	"ginskeleton/app/utils/cur_userinfo"
 	"ginskeleton/app/utils/response"
 	"strconv"
@@ -134,7 +135,7 @@ func (w *WfApproveActionCtrl) WfAbort(ctx *gin.Context) {
 	var formIdUuid = ctx.GetString(consts.ValidatorPrefix + "form_id_uuid")
 	var pageCode = ctx.GetString(consts.ValidatorPrefix + "page_code")
 	M := wf.CreateWfApproveActionFactory("")
-	if err := M.AbortApprove(int(wfApproveCurStepId), formIdUuid, pageCode); err != nil {
+	if err := wf_rela_business_hook.AbortApprove(M.DB, int(wfApproveCurStepId), formIdUuid, pageCode); err != nil {
 		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
 		return
 	}
