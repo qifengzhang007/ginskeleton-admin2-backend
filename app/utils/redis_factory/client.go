@@ -24,6 +24,11 @@ var (
 	onceInit        sync.Once
 )
 
+// discardLogger 实现 go-redis v9 内部 Logging 接口，丢弃所有输出
+type discardLogger struct{}
+
+func (discardLogger) Printf(_ context.Context, _ string, _ ...interface{}) {}
+
 // 本包处于程序底层，包级 init 执行时 bootstrap 尚未将 redis.yml 初始化为全局变量(variable.RedisYml)，
 // 因此采用懒加载模式：首次调用 GetOneRedisClient 时才初始化客户端
 func lazyInitRedisClient() {
@@ -69,6 +74,9 @@ func initRedisClient() redis.UniversalClient {
 	default:
 		log.Fatal(my_errors.ErrorsConfigInitFail + "redis.yml 配置项 Redis.Mode 值非法：" + mode + "，可选值：direct、sentinel、cluster")
 	}
+
+	// 屏蔽 go-redis 内部日志（如哨兵模式的 sentinel: new master 等），统一由本项目 zap 日志体系记录
+	redis.SetLogger(discardLogger{})
 
 	client := redis.NewUniversalClient(opts)
 
