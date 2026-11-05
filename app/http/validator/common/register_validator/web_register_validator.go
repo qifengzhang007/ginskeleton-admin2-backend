@@ -239,6 +239,10 @@ func WebRegisterValidator() {
 		key = consts.ValidatorPrefix + "WfInterventionConfirm"
 		containers.Set(key, wf_approve.Intervention{})
 
+		// 删除流程审批信息
+		key = consts.ValidatorPrefix + "WfWfDestroy"
+		containers.Set(key, wf_approve.WfDestroy{})
+
 		//
 		key = consts.ValidatorPrefix + "WfManageList"
 		containers.Set(key, wf_manage.List{})

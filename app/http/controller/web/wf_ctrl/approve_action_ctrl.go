@@ -202,3 +202,16 @@ func (w *WfApproveActionCtrl) Intervention(ctx *gin.Context) {
 	}
 	response.Success(ctx, consts.CurdStatusOkMsg, nil)
 }
+
+// 删除流程审批信息
+func (w *WfApproveActionCtrl) WfDestroy(ctx *gin.Context) {
+	var wfApproveNo = ctx.GetString(consts.ValidatorPrefix + "wf_approve_no")
+	var formIdUuid = ctx.GetString(consts.ValidatorPrefix + "form_id_uuid")
+	var pageCode = ctx.GetString(consts.ValidatorPrefix + "page_code")
+	M := wf.CreateWfApproveActionFactory("")
+	if err := M.DestroyByApproveNo(pageCode, formIdUuid, wfApproveNo); err != nil {
+		response.Fail(ctx, consts.WfApproveActionFailCode, err.Error(), "")
+		return
+	}
+	response.Success(ctx, "删除流程审批信息成功,业务数据状态已重置.", nil)
+}

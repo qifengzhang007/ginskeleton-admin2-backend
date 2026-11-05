@@ -258,6 +258,8 @@ func InitWebRouter() *gin.Engine {
 				wfApprove.GET("intervention_step_join_users", validatorFactory.Create(consts.ValidatorPrefix+"WfInterventionStepJoinUsers"))
 				// 流程干预 - 干预确认(参数使用json方式一次性提交)
 				wfApprove.POST("intervention_confirm", validatorFactory.Create(consts.ValidatorPrefix+"WfInterventionConfirm"))
+				// 删除流程
+				wfApprove.POST("wf_destroy", validatorFactory.Create(consts.ValidatorPrefix+"WfWfDestroy"))
 
 			}
 			// 工作流管理
@@ -267,6 +269,7 @@ func InitWebRouter() *gin.Engine {
 				wfManage.GET("my_wait_list", validatorFactory.Create(consts.ValidatorPrefix+"WfMyWaitList"))
 				// 根据业务表单编码 + id 查询被审批的不同业务表的单条数据
 				wfManage.GET("get_business_one_item", validatorFactory.Create(consts.ValidatorPrefix+"WfGetBusinessOneItem"))
+
 			}
 			// 请假业务表单
 			leaveRequest := backend.Group("leave_request")
