@@ -196,7 +196,7 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 |POST| /admin/users/edit | ✅️ |
 |POST| /admin/users/destroy | ✅️ |
 
-4.3 输出前端所需要的接口定义js文件内容
+4.3 输出前端请求接口时所需要的js文件接口内容
 为了前端 SKILL 更加友好识别后端接口的入参、输出结果，请按照如下模板输出前端接口所需要的接口定义js文件内容，用户只需要复制到前端接口目录，即可被前端项目识别，调用。
 以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
 
