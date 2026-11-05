@@ -47,9 +47,12 @@
 |   |   |-- third-api  // 需要对接第三方api即接口请放置在该目录下
 |   |         |-- xxxx.go   // 对接不同的第三方api接口、处理
 |   |-- utils	// 第三方依赖包封装层
-|       |-- gorm_v2  // gorm_v2 数据库操作库
-|       |-- zap // zap日志库
-|       |-- yml_config // yaml操作库
+|       |-- gorm_v2  // gorm_v2 数据库操作库对接
+|       |-- zap_factory // zap日志库对接
+|       |-- yml_config // yaml操作库对接
+|       |-- redis_factory // redis操作库对接
+|       |-- websocket // websocket操作库对接
+|       |-- response // 对外统一响应格式
 |       |-- ... // 其他第三方依赖包的封装层
 |-- bootstrap	// 项目启动初始化代码段
 |     |-- init.go
