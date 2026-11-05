@@ -196,16 +196,13 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 |POST| /admin/users/edit | ✅️ |
 |POST| /admin/users/destroy | ✅️ |
 
-4.3 为了前端 SKILL 更加友好识别后端接口的入参、输出结果，请按照如下模板输出前端接口定义js文件内容，用户只需要复制到前端接口目录，即可被前端项目识别，调用。
+4.3 输出前端所需要的接口定义js文件内容
+为了前端 SKILL 更加友好识别后端接口的入参、输出结果，请按照如下模板输出前端接口所需要的接口定义js文件内容，用户只需要复制到前端接口目录，即可被前端项目识别，调用。
 以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
 
 ```feonted-api-template.js
 import axios from '@/libs/api_request'  // 固定导入的前端 axios 基础功能包
 
-// 查询接口
-export const list = (params) => {
-    return axios.get('/purchase_contract/list', params)
-}
 // list-查询接口输入参数：
 /**
 {
@@ -215,7 +212,9 @@ export const list = (params) => {
 "limit":20  // 每页数量，默认20条
 }
  */
-
+export const list = (params) => {
+    return axios.get('/purchase_contract/list', params)
+}
 // list-查询接口后台输出数据：
 /**
 {
@@ -245,17 +244,15 @@ export const list = (params) => {
 }
  */
 
-// 子表查询接口 
 // 如果涉及到子表接口查询，那么需要定义子表数据查询接口，如果只有单表业务就不需要定义子表查询接口
-export const childrenList = (fk_purchase_contract_id) => {
-    return axios.get('/purchase_contract/children_list', {"fk_purchase_contract_id": fk_purchase_contract_id})
-}
 // childrenList-子表查询接口输入参数：
 /**
 {
   "fk_purchase_contract_id": 3
 }
-
+export const childrenList = (fk_purchase_contract_id) => {
+    return axios.get('/purchase_contract/children_list', {"fk_purchase_contract_id": fk_purchase_contract_id})
+}
 // childrenList-子表查询接口后台输出数据：
 /**
 {
@@ -280,14 +277,9 @@ export const childrenList = (fk_purchase_contract_id) => {
  */
 
 
-// 新增数据接口
-// 注意：
-//如果是单表业务，新增数据时，提交函数为 axios.post，前端提交数据按照form-data提交。
-//如果是主表+子表业务，提交函数为 axios.post_raw，本质上前端提交数据按照json提交 。
-export const create = (data) => {
-    return axios.post_raw('/purchase_contract/create', data)
-}
 // create-新增接口输入参数：
+//如果是单表业务，新增数据时，前端提交函数为 axios.post，前端提交数据时会按照content-type:application/x-www-form-urlencoded提交。
+//如果是主表+子表业务，前端提交函数为 axios.post_raw，前端提交数据时会按照content-type:application/json; charset=utf-8 提交。
 /**
 {
   "title": "2026年度服务器采购合同",
@@ -310,7 +302,9 @@ export const create = (data) => {
   ]
 }
  */
-
+export const create = (data) => {
+    return axios.post_raw('/purchase_contract/create', data)
+}
 // create-新增接口后台输出数据：
 /**
 {
@@ -320,14 +314,9 @@ export const create = (data) => {
 }
 */
 
-// 编辑/修改数据接口
-// 注意：
-//如果是单表业务，编辑数据时，提交函数为 axios.post，前端提交数据按照form-data提交。
-//如果是主表+子表业务，提交函数为 axios.post_raw，本质上前端提交数据按照json提交 。
-export const edit = (data) => {
-    return axios.post_raw('/purchase_contract/edit', data)
-}
-// edit-编辑接口输入参数：
+// edit-编辑/修改接口输入参数：
+//如果是单表业务，编辑数据时，前端提交函数为 axios.post，前端提交数据时会按照content-type:application/x-www-form-urlencoded提交。
+//如果是主表+子表业务，编辑数据时，前端提交函数为 axios.post_raw，前端提交数据时会按照content-type:application/json; charset=utf-8 提交。
 /**
 {
   "id": 3,
@@ -363,7 +352,9 @@ export const edit = (data) => {
   ]
 }
  */
-
+export const edit = (data) => {
+    return axios.post_raw('/purchase_contract/edit', data)
+}
 // edit-编辑接口后台输出数据：
 /**
 {
@@ -373,18 +364,16 @@ export const edit = (data) => {
 }
 */
 
-//批量删除数据接口
-export const destroy = (ids) => {
-    return axios.post('/purchase_contract/destroy', { ids: ids })
-}
-// destroy-删除接口输入参数：
+// destroy-批量删除接口输入参数：
 /**
 {
   "ids": "3,4"
 }
  */
-
-// destroy-删除接口后台输出数据：
+export const destroy = (ids) => {
+    return axios.post('/purchase_contract/destroy', { ids: ids })
+}
+// destroy-批量删除接口后台输出数据：
 /**
 {
     "code": 200,  // 只有200表示操作成功
