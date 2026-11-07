@@ -165,7 +165,8 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 }
 
 // 删除目标审批步骤之后(不含目标步骤)的全部审批信息 - 流程干预专用(is_delete_history=1)
-// 删除范围：历史步骤表(tb_wf_approve_step_history)、历史步骤关联的知会/抄送消息(tb_wf_approve_step_his_mention_mgs)、
+// 删除范围：目标步骤自身已产生的历史审批记录(该步骤将被重新审批，旧历史必须清除)、
+// 目标步骤之后的历史步骤表(tb_wf_approve_step_history)、历史步骤关联的知会/抄送消息(tb_wf_approve_step_his_mention_mgs)、
 // 当前步骤表(tb_wf_approve_step_current)、审批人信息表(tb_wf_approve_step_current_join_users)，
 // 以及目标节点之后审批图状态记录(tb_wf_approve_node_line_status_params)
 // @targetStepId 干预跳转的目标审批步骤 tb_wf_approve_step_current.id
@@ -193,8 +194,24 @@ func (w *WfApproveActionModel) deleteInterventionAfterSteps(targetStepId int) (e
 		afterStepIds = append(afterStepIds, tmpIds...)
 	}
 
+	// 3.删除目标步骤自身已产生的历史审批记录及其关联的知会/抄送消息
+	//   原因：目标步骤之前被审批时已在历史步骤表留下记录，干预后该步骤重新激活为进行中，
+	//   若不清除，再次审批后会生成重复的历史记录(同一 fk_wf_approve_step_current_id 出现多条)
+	sql = `
+	DELETE m FROM tb_wf_approve_step_his_mention_mgs m
+	INNER JOIN tb_wf_approve_step_history h ON m.fk_wf_approve_step_history_id=h.id
+	WHERE m.wf_approve_no=? AND h.fk_wf_approve_step_current_id=?
+	`
+	if err = w.Exec(sql, targetStep.WfApproveNo, targetStepId).Error; err != nil {
+		return errors.New("删除目标步骤的知会消息记录出错，请联系管理员排查日志")
+	}
+	sql = `DELETE FROM tb_wf_approve_step_history WHERE wf_approve_no=? AND fk_wf_approve_step_current_id=?`
+	if err = w.Exec(sql, targetStep.WfApproveNo, targetStepId).Error; err != nil {
+		return errors.New("删除目标步骤的历史审批记录出错，请联系管理员排查日志")
+	}
+
 	if len(afterStepIds) > 0 {
-		// 3.删除目标步骤之后的历史步骤关联的知会/抄送消息(必须在删除历史步骤之前执行，否则无法关联)
+		// 4.删除目标步骤之后的历史步骤关联的知会/抄送消息(必须在删除历史步骤之前执行，否则无法关联)
 		sql = `
 		DELETE m FROM tb_wf_approve_step_his_mention_mgs m
 		INNER JOIN tb_wf_approve_step_history h ON m.fk_wf_approve_step_history_id=h.id
@@ -203,24 +220,24 @@ func (w *WfApproveActionModel) deleteInterventionAfterSteps(targetStepId int) (e
 		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
 			return errors.New("删除目标步骤之后的知会消息记录出错，请联系管理员排查日志")
 		}
-		// 4.删除目标步骤之后的历史步骤信息
+		// 5.删除目标步骤之后的历史步骤信息
 		sql = `DELETE FROM tb_wf_approve_step_history WHERE wf_approve_no=? AND fk_wf_approve_step_current_id IN (?)`
 		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
 			return errors.New("删除目标步骤之后的历史步骤信息出错，请联系管理员排查日志")
 		}
-		// 5.删除目标步骤之后的审批人信息
+		// 6.删除目标步骤之后的审批人信息
 		sql = `DELETE FROM tb_wf_approve_step_current_join_users WHERE fk_wf_approve_step_current_id IN (?)`
 		if err = w.Exec(sql, afterStepIds).Error; err != nil {
 			return errors.New("删除目标步骤之后的审批人信息出错，请联系管理员排查日志")
 		}
-		// 6.删除目标步骤之后的当前步骤信息
+		// 7.删除目标步骤之后的当前步骤信息
 		sql = `DELETE FROM tb_wf_approve_step_current WHERE wf_approve_no=? AND id IN (?)`
 		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
 			return errors.New("删除目标步骤之后的当前步骤信息出错，请联系管理员排查日志")
 		}
 	}
 
-	// 7.审批图状态记录：目标节点最新一条状态记录之后的节点、连线状态全部删除
+	// 8.审批图状态记录：目标节点最新一条状态记录之后的节点、连线状态全部删除
 	var lastStatusId int64
 	sql = `SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=? AND approve_no=? ORDER BY id DESC LIMIT 1`
 	_ = w.Raw(sql, targetStep.WfCurNodeId, targetStep.WfApproveNo).First(&lastStatusId)

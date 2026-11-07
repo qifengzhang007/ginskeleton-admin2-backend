@@ -23,10 +23,10 @@ Token:
   BindContextKeyName: "userToken"  #用户在 header 头部提交的token绑定到上下文时的键名，方便直接从上下文(gin.context)直接获取每个用户的id等信息
   IsCacheToRedis: 1                #用户token是否缓存到redis, 如果已经正确配置了redis,建议设置为1, 开启redis缓存token，（1=用户token缓存到redis; 0=token只存在于mysql）
 
-LoginPolicy:                    #账号登陆策略，建议开发者配置redis，开启此功能
-  IsOpenPolicy: 0             #该功能依赖于redis，当开启此功能必须保证redis配置正确，0=不限制；1=启用登陆安全策略
-  MaxLoginFailTimes: 3    #登陆连续失败的最大次数
-  LoginFailCountDown: 120  #连续登陆失败超限后限制120秒(请自行修改)内禁止登陆
+LoginPolicy:                #账号登陆策略，建议开发者配置redis，开启此功能
+  IsOpenPolicy: 0           #该功能依赖于redis，当开启此功能必须保证redis配置正确，0=不限制；1=启用登陆安全策略
+  MaxLoginFailTimes: 3      #登陆连续失败的最大次数
+  LoginFailCountDown: 120   #连续登陆失败超限后限制120秒(请自行修改)内禁止登陆
 
 Logs:
   GinLogName: "/storage/logs/gin.log"                  #设置 gin 框架的接口访问日志，v1.5.xx 以后的版本不再生成gin原生的接口访问日志
@@ -65,51 +65,6 @@ FileUploadSetting:
     - "text/plain; charset=utf-8"     #txt log json等文本文件
     - "video/mp4"      #视频文件，例如：mp4
     - "audio/mpeg"     #音频文件，例如: mp3
-RabbitMq:
-  HelloWorld:
-    #消息服务器地址、账号、密码， / (斜杠)表示默认的虚拟主机，如果是开发者自己创建的，直接追加在 / (斜杠)后面即可，例如：amqp://账号:密码@ip地址:5672/ginskeleton
-    Addr: "amqp://账号:密码@ip地址:5672/"
-    QueueName: "helloword_queue"
-    Durable: false                                        #消息是否持久化
-    ConsumerChanNumber: 2                                 #消费者通道数量（允许一个消费者使用几个连接通道消费、处理消息）
-    OffLineReconnectIntervalSec: 5                        #消费者掉线后,重连间隔的秒数
-    RetryCount: 5                                         #消费者掉线后,尝试重连最大次数
-  WorkQueue:
-    Addr: "amqp://账号:密码@ip地址:5672/"  #参照前文地址说明
-    QueueName: "work_queue"
-    Durable: false                                        #消息是否持久化
-    ConsumerChanNumber: 2                                 #消费者通道数量（允许一个消费者使用几个连接通道消费、处理消息）
-    OffLineReconnectIntervalSec: 5                        #消费者掉线后,重连间隔的秒数
-    RetryCount: 5                                         #消费者掉线后,尝试重连最大次数
-  PublishSubscribe:
-    Addr: "amqp://账号:密码@ip地址:5672/"   #消息服务器地址、账号、密码
-    ExchangeType: "fanout"
-    ExchangeName: "fanout_exchange"                       #即时消息队列名称，
-    DelayedExchangeName: "delayed_fanout_exchange"        #延迟消息队列名称，必须事先在rabbitmq 服务器管理端手动创建
-    Durable: false                                        #消息是否持久化，如果初始化的是延迟消息队列,那么该参数会被程序强制设置为 true
-    QueueName: ""                                         #队列名称，为空 表示所有订阅的消费者（consumer）都可以接受到同样的消息，如果设置名称，会导致只有最后一个启动的消费者能接受到消息。
-    ConsumerChanNumber: 1                                 #消费者通道数量（发布、订阅模式消费者使用一个通道，避免多个通道重复收到数据）
-    OffLineReconnectIntervalSec: 10                       #消费者掉线后,重连间隔的秒数
-    RetryCount: 5                                         #消费者掉线后,尝试重连最大次数
-  Routing:
-    Addr: "amqp://账号:密码@ip地址:5672/"   #参照前文地址说明
-    ExchangeType: "direct"
-    ExchangeName: "direct_exchange"
-    DelayedExchangeName: "delayed_direct_exchange"        #延迟消息队列名称，必须事先在rabbitmq 服务器管理端手动创建
-    Durable: false                                        #消息是否持久化，如果初始化的是延迟消息队列,那么该参数会被程序强制设置为 true
-    QueueName: ""
-    OffLineReconnectIntervalSec: 10                       #消费者掉线后,重连间隔的秒数
-    RetryCount: 5                                         #消费者掉线后,尝试重连最大次数
-  Topics:
-    Addr: "amqp://账号:密码@ip地址:5672/"   #参照前文地址说明
-    ExchangeType: "topic"
-    ExchangeName: "topic_exchange"
-    DelayedExchangeName: "delayed_topic_exchange"         #延迟消息队列名称，必须事先在rabbitmq 服务器管理端手动创建
-    Durable: false                                        #消息是否持久化，如果初始化的是延迟消息队列,那么该参数会被程序强制设置为 true
-    QueueName: ""
-    OffLineReconnectIntervalSec: 10                       #消费者掉线后,重连间隔的秒数
-    RetryCount: 5                                         #消费者掉线后,尝试重连最大次数
-
 # 接口权限控制
 Casbin:
   IsInit: 1 # 是否随项目启动同步初始化：1=是；0=否,
@@ -134,3 +89,6 @@ Captcha:
   captchaValue: "captcha_value"   #验证码值提交时的键名
   length: 4   # 验证码生成时的长度
 
+#工作流配置
+WfSet:
+  TimerApproveNodeCheckSeccond: 0    #工作流定时审批节点检查间隔(单位：秒),默认值为0，表示不检查，只有工作流中有定时节点才需要设置，且建议最少设置为：30.

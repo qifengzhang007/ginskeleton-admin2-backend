@@ -5,6 +5,7 @@ import (
 	"ginskeleton/app/global/my_errors"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/http/validator/common/register_validator"
+	"ginskeleton/app/service/set_timer"
 	"ginskeleton/app/service/sys_log_hook"
 	"ginskeleton/app/utils/casbin_v2"
 	"ginskeleton/app/utils/gorm_v2"
@@ -31,6 +32,9 @@ func checkRequiredFolders() {
 	}
 	if _, err := os.Stat(variable.BasePath + "/config/redis.yml"); err != nil {
 		log.Fatal(my_errors.ErrorsConfigRedisNotExists + err.Error())
+	}
+	if _, err := os.Stat(variable.BasePath + "/config/rabbitmq.yml"); err != nil {
+		log.Fatal(my_errors.ErrorsConfigRabbitMqNotExists + err.Error())
 	}
 	//2.检查public目录是否存在
 	if _, err := os.Stat(variable.BasePath + "/public/"); err != nil {
@@ -73,6 +77,9 @@ func init() {
 	// 加载redis独立配置文件(redis.yml)
 	variable.RedisYml = variable.ConfigYml.Clone("redis")
 	variable.RedisYml.ConfigFileChangeListen()
+	// 加载rabbitmq独立配置文件(rabbitmq.yml)
+	variable.RabbitMqYml = variable.ConfigYml.Clone("rabbitmq")
+	variable.RabbitMqYml.ConfigFileChangeListen()
 
 	// 5.初始化全局日志句柄，并载入日志钩子处理函数
 	variable.ZapLog = zap_factory.CreateZapFactory(sys_log_hook.ZapLogHandler)
@@ -126,4 +133,6 @@ func init() {
 		log.Fatal(my_errors.ErrorsValidatorTransInitFail + err.Error())
 	}
 
+	// 11.启动工作流定时审批节点检查任务
+	go set_timer.SetWfTimer()
 }
