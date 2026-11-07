@@ -1,6 +1,7 @@
 package users
 
 import (
+	"errors"
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/http/controller/web"
 	"ginskeleton/app/http/validator/core/data_transfer"
@@ -22,6 +23,12 @@ func (u Edit) CheckParams(context *gin.Context) {
 	//1.基本的验证规则没有通过
 	if err := context.ShouldBind(&u); err != nil {
 		response.ValidatorError(context, err)
+		return
+	}
+
+	// 校验密码复杂度
+	if !CheckPasswordComplexity(u.Pass) {
+		response.ValidatorError(context, errors.New("密码复杂度不足，必须包含大、小写字母 + 数字+特殊字符组合，每种类型至少包含一个,长度 6 位"))
 		return
 	}
 
