@@ -30,7 +30,7 @@ func SetProdMsgDelayParams(enableMsgDelayPlugin bool) OptionsProd {
 		p.args = amqp.Table{
 			"x-delayed-type": "direct",
 		}
-		p.exchangeName = variable.ConfigYml.GetString("RabbitMq.Routing.DelayedExchangeName")
+		p.exchangeName = variable.RabbitMqYml.GetString("RabbitMq.Routing.DelayedExchangeName")
 		// 延迟消息队列，交换机、消息全部设置为持久
 		p.durable = true
 	})
@@ -55,7 +55,7 @@ func SetConsMsgDelayParams(enableDelayMsgPlugin bool) OptionsConsumer {
 	return OptionsConsumerFunc(func(c *consumer) {
 		c.enableDelayMsgPlugin = enableDelayMsgPlugin
 		c.exchangeType = "x-delayed-message"
-		c.exchangeName = variable.ConfigYml.GetString("RabbitMq.Routing.DelayedExchangeName")
+		c.exchangeName = variable.RabbitMqYml.GetString("RabbitMq.Routing.DelayedExchangeName")
 		// 延迟消息队列，交换机、消息全部设置为持久
 		c.durable = true
 	})

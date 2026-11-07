@@ -9,13 +9,13 @@ import (
 
 func CreateConsumer(options ...OptionsConsumer) (*consumer, error) {
 	// 获取配置信息
-	conn, err := amqp.Dial(variable.ConfigYml.GetString("RabbitMq.Routing.Addr"))
-	exchangeType := variable.ConfigYml.GetString("RabbitMq.Routing.ExchangeType")
-	exchangeName := variable.ConfigYml.GetString("RabbitMq.Routing.ExchangeName")
-	queueName := variable.ConfigYml.GetString("RabbitMq.Routing.QueueName")
-	durable := variable.ConfigYml.GetBool("RabbitMq.Routing.Durable")
-	reconnectInterval := variable.ConfigYml.GetDuration("RabbitMq.Routing.OffLineReconnectIntervalSec")
-	retryTimes := variable.ConfigYml.GetInt("RabbitMq.Routing.RetryCount")
+	conn, err := amqp.Dial(variable.RabbitMqYml.GetString("RabbitMq.Routing.Addr"))
+	exchangeType := variable.RabbitMqYml.GetString("RabbitMq.Routing.ExchangeType")
+	exchangeName := variable.RabbitMqYml.GetString("RabbitMq.Routing.ExchangeName")
+	queueName := variable.RabbitMqYml.GetString("RabbitMq.Routing.QueueName")
+	durable := variable.RabbitMqYml.GetBool("RabbitMq.Routing.Durable")
+	reconnectInterval := variable.RabbitMqYml.GetDuration("RabbitMq.Routing.OffLineReconnectIntervalSec")
+	retryTimes := variable.RabbitMqYml.GetInt("RabbitMq.Routing.RetryCount")
 
 	if err != nil {
 		return nil, err

@@ -9,11 +9,11 @@ import (
 // CreateProducer  创建一个生产者
 func CreateProducer(options ...OptionsProd) (*producer, error) {
 	// 获取配置信息
-	conn, err := amqp.Dial(variable.ConfigYml.GetString("RabbitMq.Routing.Addr"))
-	exchangeType := variable.ConfigYml.GetString("RabbitMq.Routing.ExchangeType")
-	exchangeName := variable.ConfigYml.GetString("RabbitMq.Routing.ExchangeName")
-	queueName := variable.ConfigYml.GetString("RabbitMq.Routing.QueueName")
-	durable := variable.ConfigYml.GetBool("RabbitMq.Routing.Durable")
+	conn, err := amqp.Dial(variable.RabbitMqYml.GetString("RabbitMq.Routing.Addr"))
+	exchangeType := variable.RabbitMqYml.GetString("RabbitMq.Routing.ExchangeType")
+	exchangeName := variable.RabbitMqYml.GetString("RabbitMq.Routing.ExchangeName")
+	queueName := variable.RabbitMqYml.GetString("RabbitMq.Routing.QueueName")
+	durable := variable.RabbitMqYml.GetBool("RabbitMq.Routing.Durable")
 
 	if err != nil {
 		variable.ZapLog.Error(err.Error())

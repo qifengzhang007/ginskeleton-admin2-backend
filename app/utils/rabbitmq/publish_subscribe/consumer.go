@@ -9,14 +9,14 @@ import (
 
 func CreateConsumer(options ...OptionsConsumer) (*consumer, error) {
 	// 获取配置信息
-	conn, err := amqp.Dial(variable.ConfigYml.GetString("RabbitMq.PublishSubscribe.Addr"))
-	exchangeType := variable.ConfigYml.GetString("RabbitMq.PublishSubscribe.ExchangeType")
-	exchangeName := variable.ConfigYml.GetString("RabbitMq.PublishSubscribe.ExchangeName")
-	queueName := variable.ConfigYml.GetString("RabbitMq.PublishSubscribe.QueueName")
-	durable := variable.ConfigYml.GetBool("RabbitMq.PublishSubscribe.Durable")
-	chanNumber := variable.ConfigYml.GetInt("RabbitMq.PublishSubscribe.ConsumerChanNumber")
-	reconnectInterval := variable.ConfigYml.GetDuration("RabbitMq.PublishSubscribe.OffLineReconnectIntervalSec")
-	retryTimes := variable.ConfigYml.GetInt("RabbitMq.PublishSubscribe.RetryCount")
+	conn, err := amqp.Dial(variable.RabbitMqYml.GetString("RabbitMq.PublishSubscribe.Addr"))
+	exchangeType := variable.RabbitMqYml.GetString("RabbitMq.PublishSubscribe.ExchangeType")
+	exchangeName := variable.RabbitMqYml.GetString("RabbitMq.PublishSubscribe.ExchangeName")
+	queueName := variable.RabbitMqYml.GetString("RabbitMq.PublishSubscribe.QueueName")
+	durable := variable.RabbitMqYml.GetBool("RabbitMq.PublishSubscribe.Durable")
+	chanNumber := variable.RabbitMqYml.GetInt("RabbitMq.PublishSubscribe.ConsumerChanNumber")
+	reconnectInterval := variable.RabbitMqYml.GetDuration("RabbitMq.PublishSubscribe.OffLineReconnectIntervalSec")
+	retryTimes := variable.RabbitMqYml.GetInt("RabbitMq.PublishSubscribe.RetryCount")
 
 	if err != nil {
 		return nil, err

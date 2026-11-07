@@ -9,9 +9,9 @@ import (
 // CreateProducer 创建一个生产者
 func CreateProducer() (*producer, error) {
 	// 获取配置信息
-	conn, err := amqp.Dial(variable.ConfigYml.GetString("RabbitMq.HelloWorld.Addr"))
-	queueName := variable.ConfigYml.GetString("RabbitMq.HelloWorld.QueueName")
-	dura := variable.ConfigYml.GetBool("RabbitMq.HelloWorld.Durable")
+	conn, err := amqp.Dial(variable.RabbitMqYml.GetString("RabbitMq.HelloWorld.Addr"))
+	queueName := variable.RabbitMqYml.GetString("RabbitMq.HelloWorld.QueueName")
+	dura := variable.RabbitMqYml.GetBool("RabbitMq.HelloWorld.Durable")
 
 	if err != nil {
 		variable.ZapLog.Error(err.Error())

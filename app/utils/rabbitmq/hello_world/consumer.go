@@ -10,12 +10,12 @@ import (
 func CreateConsumer() (*consumer, error) {
 	// 获取配置信息
 
-	conn, err := amqp.Dial(variable.ConfigYml.GetString("RabbitMq.HelloWorld.Addr"))
-	queueName := variable.ConfigYml.GetString("RabbitMq.HelloWorld.QueueName")
-	durable := variable.ConfigYml.GetBool("RabbitMq.HelloWorld.Durable")
-	chanNumber := variable.ConfigYml.GetInt("RabbitMq.HelloWorld.ConsumerChanNumber")
-	reconnectInterval := variable.ConfigYml.GetDuration("RabbitMq.HelloWorld.OffLineReconnectIntervalSec")
-	retryTimes := variable.ConfigYml.GetInt("RabbitMq.HelloWorld.RetryCount")
+	conn, err := amqp.Dial(variable.RabbitMqYml.GetString("RabbitMq.HelloWorld.Addr"))
+	queueName := variable.RabbitMqYml.GetString("RabbitMq.HelloWorld.QueueName")
+	durable := variable.RabbitMqYml.GetBool("RabbitMq.HelloWorld.Durable")
+	chanNumber := variable.RabbitMqYml.GetInt("RabbitMq.HelloWorld.ConsumerChanNumber")
+	reconnectInterval := variable.RabbitMqYml.GetDuration("RabbitMq.HelloWorld.OffLineReconnectIntervalSec")
+	retryTimes := variable.RabbitMqYml.GetInt("RabbitMq.HelloWorld.RetryCount")
 
 	if err != nil {
 		//log.Println(err.Error())
