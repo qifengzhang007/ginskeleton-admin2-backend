@@ -1,9 +1,9 @@
 Redis:
   # redis 工作模式，可选值：direct(直连单库模式)、sentinel(哨兵模式)、cluster(集群模式)
-  Mode: "sentinel"
+  Mode: "direct"
 
   # 公共参数（三种模式共用）
-  Auth: "Secret2017~"       # redis 节点密码，无密码留空
+  Auth: ""                  # redis 节点密码，无密码留空
   IndexDb: 1                # 默认连接的 redis 是1号数据库，不是0号数据库（注意：cluster 集群模式不支持多数据库，该参数在集群模式下无效，固定使用0号库）
   PoolSize: 100             # 连接池最大连接数（每个节点）
   MinIdleConns: 10          # 连接池最小空闲连接数
@@ -16,7 +16,7 @@ Redis:
 
   # 直连单库模式（Mode: direct 时生效）
   Direct:
-    Host: "128.6.140.233"
+    Host: "127.0.0.1"
     Port: 6379
 
   # 哨兵模式（Mode: sentinel 时生效）

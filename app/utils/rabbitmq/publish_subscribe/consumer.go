@@ -123,15 +123,12 @@ func (c *consumer) Received(callbackFunDealMsg func(receivedData string)) {
 			)
 			c.occurError = error_record.ErrorDeal(err)
 			if err == nil {
-				for {
-					select {
-					case msg := <-msgs:
-						// 消息处理
-						if c.status == 1 && len(msg.Body) > 0 {
-							callbackFunDealMsg(string(msg.Body))
-						} else if c.status == 0 {
-							return
-						}
+				for msg := range msgs {
+					// 消息处理
+					if c.status == 1 && len(msg.Body) > 0 {
+						callbackFunDealMsg(string(msg.Body))
+					} else if c.status == 0 {
+						return
 					}
 				}
 			} else {
@@ -150,38 +147,36 @@ func (c *consumer) Received(callbackFunDealMsg func(receivedData string)) {
 func (c *consumer) OnConnectionError(callbackOfflineErr func(err *amqp.Error)) {
 	c.callbackOffLine = callbackOfflineErr
 	go func() {
-		select {
-		case err := <-c.connErr:
-			var i = 1
-			for i = 1; i <= c.retryTimes; i++ {
-				// 自动重连机制
-				time.Sleep(c.offLineReconnectIntervalSec * time.Second)
-				// 发生连接错误时,中断原来的消息监听（包括关闭连接）
-				if c.status == 1 {
-					c.receivedMsgBlocking <- struct{}{}
-				}
-				conn, err := CreateConsumer()
-				if err != nil {
-					continue
-				} else {
-					go func() {
-						c.connErr = conn.connect.NotifyClose(make(chan *amqp.Error, 1))
-						go conn.OnConnectionError(c.callbackOffLine)
-						conn.Received(c.callbackForReceived)
-					}()
-					// 新的客户端重连成功后，释放旧的回调函数 - OnConnectionError
-					if c.status == 0 {
-						return
-					}
-					break
-				}
+		err := <-c.connErr
+		var i = 1
+		for i = 1; i <= c.retryTimes; i++ {
+			// 自动重连机制
+			time.Sleep(c.offLineReconnectIntervalSec * time.Second)
+			// 发生连接错误时,中断原来的消息监听（包括关闭连接）
+			if c.status == 1 {
+				c.receivedMsgBlocking <- struct{}{}
 			}
-			if i > c.retryTimes {
-				callbackOfflineErr(err)
-				// 如果超过最大重连次数，同样需要释放回调函数 - OnConnectionError
+			conn, err := CreateConsumer()
+			if err != nil {
+				continue
+			} else {
+				go func() {
+					c.connErr = conn.connect.NotifyClose(make(chan *amqp.Error, 1))
+					go conn.OnConnectionError(c.callbackOffLine)
+					conn.Received(c.callbackForReceived)
+				}()
+				// 新的客户端重连成功后，释放旧的回调函数 - OnConnectionError
 				if c.status == 0 {
 					return
 				}
+				break
+			}
+		}
+		if i > c.retryTimes {
+			callbackOfflineErr(err)
+			// 如果超过最大重连次数，同样需要释放回调函数 - OnConnectionError
+			if c.status == 0 {
+				return
 			}
 		}
 	}()
