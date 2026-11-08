@@ -35,7 +35,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		SELECT  
 		a.id as  wf_approve_step_current_id, a.form_id_uuid,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,a.approve_ideas,
 		a.approve_method,(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
-		b.*,a.approve_final_users ,c.id as  fk_add_user_id,c.real_name  AS   fk_add_user_name,a.status  AS  wf_status
+		b.*,a.approve_final_users ,c.id as  fk_add_user_id,c.real_name  AS   fk_add_user_name,a.status  AS  wf_status,a.interv_flag
 		FROM   tb_wf_approve_step_current  a , tb_wf_approve_step_current_rela_full_graph b  , tb_users  c , tb_wf_approve_step_current_join_users d
 		WHERE 
 		a.status in(1,999) 
@@ -102,6 +102,7 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		// 从多条待办中筛选出属于当前登录人的待办
 		if userId > 0 && strings.Contains(","+item.ApproveFinalUsers+",", ","+strconv.FormatInt(userId, 10)+",") {
 			wfCurApproveStep.WfStepItem = item
+			break
 		}
 	}
 	// 未匹配到当前登录人的待办时（例如管理员查看流程）,兜底取第一条待办

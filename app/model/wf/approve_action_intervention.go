@@ -102,21 +102,24 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 		return errors.New("被干预的审批步骤不存在，请刷新页面后重试")
 	}
 
-	// 3.将本流程当前进行中(status=1)的审批节点(例如节点A)状态修改为已审批(status=0)
-	//   注意：原节点的审批人记录(包含已审、未审状态)全部保留，不做任何修改、删除
-	sql = `
-	UPDATE tb_wf_approve_step_current
-	SET status=0,updated_at=NOW()
-	WHERE wf_approve_no=? AND status=1 
-	`
-	if err = w.Exec(sql, stepInfo.WfApproveNo).Error; err != nil {
-		return errors.New("更新原审批节点状态出错，请联系管理员排查日志")
+	// 3.干预到目标节点之前，将当前审批编号下可能已经被干预的审批节点状态全部设置为已审批(status=0)
+	if tmpParams.IsDeleteHistory == 0 {
+		//将被干预之前可能存在的已经被干预过的审批节点审核人都设置为已审核(status=1)
+		sql = `
+		update  tb_wf_approve_step_current_join_users  set status=1 ,updated_at=NOW() WHERE   fk_wf_approve_step_current_id in (
+		SELECT id FROM   tb_wf_approve_step_current   where  wf_approve_no=?  and interv_flag=1
+		) 
+		`
+		_ = w.Exec(sql, stepInfo.WfApproveNo)
+		// 将当前步骤表中可能已经被干预过的审批节点状态全部设置为已审批(status=0)
+		sql = ` UPDATE tb_wf_approve_step_current SET status=0,interv_flag=0,updated_at=NOW() WHERE wf_approve_no=? and interv_flag=1`
+		_ = w.Exec(sql, stepInfo.WfApproveNo)
 	}
 
-	// 4.将审批节点B的状态修改为进行中(status=1)，同时更新审批方式、最终审批人
+	// 4.将被干预到的目标审批节点状态修改为进行中(status=1)，同时更新审批方式、最终审批人
 	sql = `
 	UPDATE tb_wf_approve_step_current
-	SET approve_method=?,approve_final_users=?,status=1,updated_at=NOW()
+	SET approve_method=?,approve_final_users=?,status=1,interv_flag=(case when wf_node_type='custom-stop' then 0 else 1 end),updated_at=NOW()
 	WHERE id=?
 	`
 	if err = w.Exec(sql, tmpParams.ApproveMethod, finalApproveUserIds, tmpParams.TargetStepId).Error; err != nil {
@@ -181,17 +184,27 @@ func (w *WfApproveActionModel) deleteInterventionAfterSteps(targetStepId int) (e
 		return errors.New("被干预的审批步骤不存在，无法删除历史步骤信息")
 	}
 
-	// 2.依据 fid 链收集目标步骤之后的所有步骤id(兼容多分支流程中并列的后续步骤)
+	// 2.依据 fid 链收集目标步骤之后的所有步骤id、审批节点id(兼容多分支流程中并列的后续步骤)
 	afterStepIds := make([]int, 0)
+	afterStepNodeIds := make([]string, 0)
 	lastIds := []int{targetStepId}
 	for len(lastIds) > 0 {
-		tmpIds := make([]int, 0)
-		sql = `SELECT id FROM tb_wf_approve_step_current WHERE wf_approve_no=? AND fid IN (?)`
-		if err = w.Raw(sql, targetStep.WfApproveNo, lastIds).Find(&tmpIds).Error; err != nil {
+		tmpSteps := make([]struct {
+			Id          int
+			WfCurNodeId string
+		}, 0)
+		sql = `SELECT id,wf_cur_node_id FROM tb_wf_approve_step_current WHERE wf_approve_no=? AND fid IN (?)`
+		if err = w.Raw(sql, targetStep.WfApproveNo, lastIds).Find(&tmpSteps).Error; err != nil {
 			return errors.New("查询目标步骤之后的审批步骤出错，请联系管理员排查日志")
 		}
-		lastIds = tmpIds
-		afterStepIds = append(afterStepIds, tmpIds...)
+		lastIds = make([]int, 0, len(tmpSteps))
+		for _, item := range tmpSteps {
+			lastIds = append(lastIds, item.Id)
+			afterStepIds = append(afterStepIds, item.Id)
+			if item.WfCurNodeId != "" {
+				afterStepNodeIds = append(afterStepNodeIds, item.WfCurNodeId)
+			}
+		}
 	}
 
 	// 3.删除目标步骤自身已产生的历史审批记录及其关联的知会/抄送消息
@@ -235,26 +248,80 @@ func (w *WfApproveActionModel) deleteInterventionAfterSteps(targetStepId int) (e
 		if err = w.Exec(sql, targetStep.WfApproveNo, afterStepIds).Error; err != nil {
 			return errors.New("删除目标步骤之后的当前步骤信息出错，请联系管理员排查日志")
 		}
+
+		if len(afterStepNodeIds) > 0 {
+			// 8.只删除后续审批节点的状态记录，不再按状态表id范围删除，避免误删其他并行分支
+			sql = `DELETE FROM tb_wf_approve_node_line_status_params WHERE approve_no=? AND ele_id IN (?)`
+			if err = w.Exec(sql, targetStep.WfApproveNo, afterStepNodeIds).Error; err != nil {
+				return errors.New("删除目标步骤之后的审批节点状态记录出错，请联系管理员排查日志")
+			}
+		}
 	}
 
-	// 8.审批图状态记录：目标节点最新一条状态记录之后的节点、连线状态全部删除
+	// 9.使用流程启动时保存的模板，解析目标节点及后续审批节点向后(next方向)的连接线。
+	// 目标节点重新审批后，其原有出线状态也必须清除；但目标节点自身状态不在这里删除，后续会重新置为passing。
+	lineNodeIds := make([]string, 0, len(afterStepNodeIds)+1)
+	if targetStep.WfCurNodeId != "" {
+		lineNodeIds = append(lineNodeIds, targetStep.WfCurNodeId)
+	}
+	lineNodeIds = append(lineNodeIds, afterStepNodeIds...)
+	if len(lineNodeIds) > 0 {
+		var graphInfo struct {
+			WfGraph   string
+			WfNodeSet string
+		}
+		sql = `SELECT wf_graph,wf_node_set FROM tb_wf_approve_step_current_rela_full_graph WHERE wf_approve_no=? LIMIT 1`
+		if err = w.Raw(sql, targetStep.WfApproveNo).First(&graphInfo).Error; err != nil || graphInfo.WfGraph == "" {
+			return errors.New("查询流程启动时保存的审批图信息失败，无法清理连接线状态")
+		}
+		graph, _, parseErr := GetWfDesignGraphAndEleEventAllData(graphInfo.WfGraph, graphInfo.WfNodeSet)
+		if parseErr != nil {
+			return errors.New("解析流程启动时保存的审批图信息失败，无法清理连接线状态")
+		}
+		lineNodeIdMap := make(map[string]struct{}, len(lineNodeIds))
+		for _, nodeId := range lineNodeIds {
+			lineNodeIdMap[nodeId] = struct{}{}
+		}
+		needDelLinesNext := make([]string, 0)
+		lineIdMap := make(map[string]struct{})
+		for _, node := range graph.Nodes {
+			if _, exists := lineNodeIdMap[node.ID]; !exists {
+				continue
+			}
+			for _, lineId := range node.Properties.LinesNext {
+				// 状态表中的连接线ele_id不带polyline前缀
+				lineId = strings.TrimPrefix(lineId, "polyline")
+				if lineId == "" {
+					continue
+				}
+				if _, exists := lineIdMap[lineId]; exists {
+					continue
+				}
+				lineIdMap[lineId] = struct{}{}
+				needDelLinesNext = append(needDelLinesNext, lineId)
+			}
+		}
+		if len(needDelLinesNext) > 0 {
+			sql = `DELETE FROM tb_wf_approve_node_line_status_params WHERE approve_no=? AND ele_id IN (?)`
+			if err = w.Exec(sql, targetStep.WfApproveNo, needDelLinesNext).Error; err != nil {
+				return errors.New("删除目标节点及后续步骤的审批连接线状态记录出错，请联系管理员排查日志")
+			}
+		}
+	}
+
+	// 10.目标节点重新变更为进行中状态，保持审批图状态与干预结果一致
 	var lastStatusId int64
 	sql = `SELECT id FROM tb_wf_approve_node_line_status_params WHERE ele_id=? AND approve_no=? ORDER BY id DESC LIMIT 1`
 	_ = w.Raw(sql, targetStep.WfCurNodeId, targetStep.WfApproveNo).First(&lastStatusId)
 	if lastStatusId > 0 {
-		sql = `DELETE FROM tb_wf_approve_node_line_status_params WHERE id>? AND approve_no=?`
-		if err = w.Exec(sql, lastStatusId, targetStep.WfApproveNo).Error; err != nil {
-			return errors.New("删除目标步骤之后的审批图状态记录出错，请联系管理员排查日志")
-		}
-		// 目标节点重新变更为进行中状态，保持审批图状态与干预结果一致
 		sql = `UPDATE tb_wf_approve_node_line_status_params SET status='passing' WHERE id=?`
 		if err = w.Exec(sql, lastStatusId).Error; err != nil {
 			return errors.New("更新目标节点审批图状态出错，请联系管理员排查日志")
 		}
-		// 同步运行态流程图的状态，避免被删除的节点、连线在页面渲染时产生颜色残留
-		if err = w.syncWfGraphStatusByStatusTable(targetStep.WfApproveNo); err != nil {
-			return err
-		}
+	}
+	// 同步运行态流程图的状态，避免被删除的节点、连线在页面渲染时产生颜色残留
+	if err = w.syncWfGraphStatusByStatusTable(targetStep.WfApproveNo); err != nil {
+		return err
 	}
 
 	return nil

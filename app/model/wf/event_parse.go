@@ -209,11 +209,9 @@ func GetNodeDelayMinutesByNodeId(nodeId string, wfEleEvent WfEleBindEvent) (minu
 	return
 }
 
-// ============================================
 // 以上 json 对应的 go 结构体定义
 // 说明：前端 js 的 map 序列化后变成 [key, value] 形式的数组，
 // 因此部分字段需要实现自定义的 UnmarshalJSON 才能正确反序列化。
-// ============================================
 
 // WfEleBindEvent 前端序列化后的 json 整体结构（最外层）
 type WfEleBindEvent struct {

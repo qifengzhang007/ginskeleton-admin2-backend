@@ -49,6 +49,7 @@ type WfStepItem struct {
 	ApproveFinalUsers         string `json:"approve_final_users"`
 	ApproveFinalUsersRealName string `json:"approve_final_users_real_name"`
 	WfStatus                  int    `json:"wf_status"`
+	IntervFlag                int    `json:"interv_flag"`
 	WfDesignInfoModel
 }
 
