@@ -119,10 +119,10 @@ func (w *WfApproveActionModel) Intervention(ctx *gin.Context, userId int64) (err
 	// 4.将被干预到的目标审批节点状态修改为进行中(status=1)，同时更新审批方式、最终审批人
 	sql = `
 	UPDATE tb_wf_approve_step_current
-	SET approve_method=?,approve_final_users=?,status=1,interv_flag=(case when wf_node_type='custom-stop' then 0 else 1 end),updated_at=NOW()
+	SET approve_method=?,approve_final_users=?,status=1,interv_flag=(case when (wf_node_type='custom-stop' or ?=1) then 0 else 1 end),updated_at=NOW()
 	WHERE id=?
 	`
-	if err = w.Exec(sql, tmpParams.ApproveMethod, finalApproveUserIds, tmpParams.TargetStepId).Error; err != nil {
+	if err = w.Exec(sql, tmpParams.ApproveMethod, finalApproveUserIds, tmpParams.IsDeleteHistory, tmpParams.TargetStepId).Error; err != nil {
 		return errors.New("更新当前审批步骤信息出错，请联系管理员排查日志")
 	}
 
