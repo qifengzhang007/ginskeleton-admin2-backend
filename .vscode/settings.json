@@ -1,4 +1,5 @@
-﻿{
+{
+    "workbench.tree.expandMode": "doubleClick",
     "go.enableCodeLens": {
         "runtest": true
     },
