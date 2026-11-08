@@ -181,5 +181,5 @@ app\model\users\users.go   // 负责操作数据库 curd 操作，这里定义�
  请通过 mcp context7查看ginskeleton基线文档:https://www.yuque.com/xiaofensinixidaouxiang/bkfhct、以及ginskeleton-admin2后端文档： https://www.yuque.com/xiaofensinixidaouxiang/qmanaq 。
  特别说明：在线文档内容比较多，更多偏重新手使用,实际开发时，优先参考本项目已经集成的模块代码，这样可以快速获得生产级代码开发能力。
 
-  ##  禁止行为清单
+  ##  危险行为清单
   1、当用户的业务需求需要修改项目骨架底层基础通用功能代码时，必须谨慎、小心，请检查代码的兼容性，如果某个小需求会导致整个项目骨架通用代码大面积修改，必须明确告知用户风险点，修改底层基础通用代码永远不要列为首选方案。
