@@ -1,5 +1,5 @@
 ##  项目概述
-- 1、项目名称：gin-skeleton-admin2-backend ，属于 gin-skeleton-admin2 企业项目(CMS管理系统)开发骨架的后端部分。
+- 1、项目名称：gin-skeleton-admin2-backend ，属于 gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分，也是一个项目的后端通用底座，基于此底座可以快速开发企业项目的后端api接口。
 - 2、项目描述：本项目开发技术组合为 go、gin、gorm、mysql、redis、rabbitmq、zap、go-yaml等，有关技术栈语法请通过 mcp context7 自行阅读。
 - 3、项目结构介绍：
 ```golang
@@ -180,3 +180,6 @@ app\model\users\users.go   // 负责操作数据库 curd 操作，这里定义�
  除了项目概述提到的底层、基础依赖包相关的技术文档之外，本项目在封装以后，也提供了自有的在线文档，该文档主要介绍了，每个被组合的包在本项目中，是如何被使用的。
  请通过 mcp context7查看ginskeleton基线文档:https://www.yuque.com/xiaofensinixidaouxiang/bkfhct、以及ginskeleton-admin2后端文档： https://www.yuque.com/xiaofensinixidaouxiang/qmanaq 。
  特别说明：在线文档内容比较多，更多偏重新手使用,实际开发时，优先参考本项目已经集成的模块代码，这样可以快速获得生产级代码开发能力。
+
+  ##  禁止行为清单
+  1、当用户的业务需求需要修改项目骨架底层基础通用功能代码时，必须谨慎、小心，请检查代码的兼容性，如果某个小需求会导致整个项目骨架通用代码大面积修改，必须明确告知用户风险点，修改底层基础通用代码永远不要列为首选方案。
