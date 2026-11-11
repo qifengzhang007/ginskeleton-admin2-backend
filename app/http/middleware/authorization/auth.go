@@ -6,10 +6,11 @@ import (
 	"ginskeleton/app/service/users/curd"
 	userstoken "ginskeleton/app/service/users/token"
 	"ginskeleton/app/utils/response"
-	"github.com/dchest/captcha"
-	"github.com/gin-gonic/gin"
 	"strconv"
 	"strings"
+
+	"github.com/dchest/captcha"
+	"github.com/gin-gonic/gin"
 )
 
 type HeaderParams struct {
@@ -49,7 +50,6 @@ func CheckTokenAuth() gin.HandlerFunc {
 // RefreshTokenConditionCheck 刷新token条件检查中间件，针对已经过期的token，要求是token格式以及携带的信息满足配置参数即可
 func RefreshTokenConditionCheck() gin.HandlerFunc {
 	return func(context *gin.Context) {
-
 		headerParams := HeaderParams{}
 		if err := context.ShouldBindHeader(&headerParams); err != nil {
 			response.TokenErrorParam(context, consts.JwtTokenMustValid+err.Error())
@@ -74,7 +74,36 @@ func CheckCasbinAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		requstUrl := c.Request.URL.Path
 		method := c.Request.Method
-		// 用户角色id需要存储在缓存，加快接口验证的效率(2021-03-11  后续实现)
+		orgIds := curd.CreateUserCurdFactory().GetUserOrgIdsByRedis(c)
+		var roleId int
+		var isPass bool
+		var err error
+		for i := 0; i < len(orgIds); i++ {
+			roleId = orgIds[i]
+			isPass, err = variable.Enforcer.Enforce(strconv.Itoa(roleId), requstUrl, method)
+			//fmt.Printf("Casbin权限校验参数打印：isPass:%v,角色ID：%d ,url：%s ,method: %s\n", isPass,roleId, requstUrl, method)
+			if isPass == true {
+				break
+			}
+		}
+
+		if err != nil {
+			response.ErrorCasbinAuthFail(c, err.Error())
+			return
+		} else if !isPass {
+			response.ErrorCasbinAuthFail(c, "")
+		} else {
+			c.Next()
+		}
+	}
+}
+
+// 验证外部报表地址是否已经在本系统授权给请求用户
+// 例如本系统对接的积木报表地址，在访问时，需要积木报表程序请求本接口，由本项目完成鉴权认证。
+func CheckCasbinAuthForJiMuReport() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		requstUrl := c.Request.URL.Query().Get("request_jimu_report_url")
+		method := c.Request.Method
 		orgIds := curd.CreateUserCurdFactory().GetUserOrgIdsByRedis(c)
 		var roleId int
 		var isPass bool

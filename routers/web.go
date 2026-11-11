@@ -11,6 +11,7 @@ import (
 	"ginskeleton/app/http/middleware/operate_log"
 	validatorFactory "ginskeleton/app/http/validator/core/factory"
 	"ginskeleton/app/utils/gin_release"
+	"ginskeleton/app/utils/response"
 	"net/http"
 
 	"github.com/gin-contrib/pprof"
@@ -96,6 +97,15 @@ func InitWebRouter() *gin.Engine {
 		{
 			// 刷新token，当过期的token在允许失效的延长时间范围内，用旧token换取新token
 			refreshToken.Use(authorization.RefreshTokenConditionCheck()).POST("refreshtoken", validatorFactory.Create(consts.ValidatorPrefix+"RefreshToken"))
+		}
+
+		// 增加一个积木报表请求的地址-鉴权校验路由
+		jiMuReport := backend.Group("jimu_report_url")
+		{
+			// 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表
+			jiMuReport.Use(authorization.CheckTokenAuth(), authorization.CheckCasbinAuthForJiMuReport()).GET("is_allow_visitor", func(context *gin.Context) {
+				response.Success(context, "ok", nil)
+			})
 		}
 
 		// 【需要token】中间件验证的路由
