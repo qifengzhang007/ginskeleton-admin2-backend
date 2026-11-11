@@ -103,7 +103,7 @@ func InitWebRouter() *gin.Engine {
 		jiMuReport := backend.Group("jimu_report_url")
 		{
 			// 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表
-			jiMuReport.Use(authorization.CheckTokenAuth(), authorization.CheckCasbinAuthForJiMuReport()).GET("is_allow_visitor", func(context *gin.Context) {
+			jiMuReport.Use(authorization.CheckTokenAuth(), authorization.CheckCasbinAuthForJiMuReport()).POST("is_allow_visitor", func(context *gin.Context) {
 				response.Success(context, "ok", nil)
 			})
 		}

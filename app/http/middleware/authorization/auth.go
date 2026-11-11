@@ -1,6 +1,7 @@
 package authorization
 
 import (
+	"fmt"
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/service/users/curd"
@@ -100,30 +101,36 @@ func CheckCasbinAuth() gin.HandlerFunc {
 
 // 验证外部报表地址是否已经在本系统授权给请求用户
 // 例如本系统对接的积木报表地址，在访问时，需要积木报表程序请求本接口，由本项目完成鉴权认证。
+// 请求体为 JSON 对象数组，任一地址未授权则整体校验失败。
 func CheckCasbinAuthForJiMuReport() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		requstUrl := c.Request.URL.Query().Get("request_jimu_report_url")
+		var requestParams []struct {
+			RequestJiMuReportURL string `json:"request_jimu_report_url" binding:"required"`
+		}
+		if err := c.ShouldBindJSON(&requestParams); err != nil || len(requestParams) == 0 {
+			response.ErrorCasbinAuthFail(c, "request_jimu_report_url 参数不能为空或格式错误")
+			return
+		}
 		method := c.Request.Method
 		orgIds := curd.CreateUserCurdFactory().GetUserOrgIdsByRedis(c)
-		var roleId int
-		var isPass bool
-		var err error
-		for i := 0; i < len(orgIds); i++ {
-			roleId = orgIds[i]
-			isPass, err = variable.Enforcer.Enforce(strconv.Itoa(roleId), requstUrl, method)
-			//fmt.Printf("Casbin权限校验参数打印：isPass:%v,角色ID：%d ,url：%s ,method: %s\n", isPass,roleId, requstUrl, method)
-			if isPass == true {
-				break
+		for _, requestParam := range requestParams {
+			fmt.Println("requestParam:", requestParam.RequestJiMuReportURL)
+			var isPass bool
+			for _, roleId := range orgIds {
+				pass, err := variable.Enforcer.Enforce(strconv.Itoa(roleId), requestParam.RequestJiMuReportURL, method)
+				if err != nil {
+					response.ErrorCasbinAuthFail(c, "外部报表地址未被授权:"+requestParam.RequestJiMuReportURL)
+					return
+				}
+				if pass {
+					isPass = true
+					break
+				}
 			}
-		}
-
-		if err != nil {
-			response.ErrorCasbinAuthFail(c, err.Error())
-			return
-		} else if !isPass {
-			response.ErrorCasbinAuthFail(c, "")
-		} else {
-			c.Next()
+			if !isPass {
+				response.ErrorCasbinAuthFail(c, "接口["+requestParam.RequestJiMuReportURL+"]未被授权")
+				return
+			}
 		}
 	}
 }
