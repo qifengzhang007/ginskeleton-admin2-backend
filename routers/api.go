@@ -67,6 +67,7 @@ func InitApiRouter() *gin.Engine {
 		// 创建一个websocket,如果ws需要账号密码登录才能使用，就写在需要鉴权的分组，这里暂定是开放式的，不需要严格鉴权，我们简单验证一下token值
 		vApi.GET("ws", validatorFactory.Create(consts.ValidatorPrefix+"WebsocketConnect"))
 
+		// news 新闻列表
 		// 第二个参数说明：
 		// 1.它是一个表单参数验证器函数代码段，该函数从容器中解析，整个代码段略显复杂，但是对于使用者，您只需要了解用法即可，使用很简单，看下面 ↓↓↓
 		// 2.编写该接口的验证器，位置：app/http/validator/api/home/news.go

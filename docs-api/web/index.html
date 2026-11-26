@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gin-skeleton-admin2 接口文档</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Microsoft YaHei", "PingFang SC", Consolas, sans-serif; font-size: 14px; color: #2c3e50; }
+.layout { display: flex; height: 100vh; }
+.sidebar { width: 320px; min-width: 320px; height: 100vh; overflow-y: auto; background: #fff; color: #334155; border-right: 1px solid #e2e8f0; padding: 16px 0; }
+.sidebar h1 { font-size: 17px; color: #0f172a; padding: 0 18px 6px; }
+.sidebar .meta { font-size: 12px; color: #64748b; padding: 0 18px 14px; line-height: 1.7; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; }
+.group-head { display: flex; align-items: center; padding: 7px 18px; cursor: pointer; user-select: none; }
+.group-head:hover { background: #f1f5f9; }
+.group-head .caret { display: inline-block; width: 14px; transition: transform .15s; color: #94a3b8; font-size: 12px; }
+.group-head.closed .caret { transform: rotate(-90deg); }
+.group-head .g-num { color: #94a3b8; font-size: 12px; margin-right: 2px; }
+.group-head .g-name { color: #0369a1; font-weight: 600; margin-right: 6px; }
+.group-head .g-comment { font-size: 12px; color: #64748b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-head .g-count { margin-left: auto; font-size: 11px; background: #f1f5f9; border-radius: 8px; padding: 1px 7px; color: #64748b; }
+.group-apis { list-style: none; padding: 2px 0 6px; }
+.group-apis.closed { display: none; }
+.group-apis a { display: block; padding: 5px 18px 5px 34px; color: #334155; text-decoration: none; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-apis a:hover { background: #f1f5f9; color: #0f172a; }
+.intro-link { display: block; padding: 8px 18px; color: #0369a1; font-weight: 600; text-decoration: none; border-bottom: 1px solid #e2e8f0; margin-bottom: 6px; }
+.intro-link:hover { background: #f1f5f9; }
+.intro-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px 24px; margin-bottom: 24px; }
+.intro-box h2 { font-size: 18px; margin-bottom: 12px; color: #0f172a; }
+.intro-box h3 { font-size: 15px; margin: 14px 0 6px; color: #1e293b; }
+.intro-box p { line-height: 1.9; margin: 6px 0; color: #334155; }
+.intro-box ul { padding-left: 22px; line-height: 1.9; color: #334155; }
+.intro-box blockquote { border-left: 3px solid #93c5fd; background: #eff6ff; color: #1e40af; padding: 8px 14px; border-radius: 0 6px 6px 0; margin: 8px 0; font-size: 13px; }
+.group-apis .m { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 3px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+.m-get { background: #064e3b; color: #6ee7b7; }
+.m-post { background: #78350f; color: #fcd34d; }
+.m-put { background: #1e3a8a; color: #93c5fd; }
+.m-del { background: #7f1d1d; color: #fca5a5; }
+.m-grpc { background: #3b0764; color: #d8b4fe; }
+.content { flex: 1; height: 100vh; overflow-y: auto; padding: 28px 40px 60px; background: #f8fafc; }
+.content-inner { max-width: 980px; margin: 0 auto; }
+.doc-title { font-size: 24px; margin-bottom: 6px; }
+.doc-desc { color: #64748b; margin-bottom: 4px; }
+.doc-meta { color: #94a3b8; font-size: 12px; margin-bottom: 24px; }
+.auth-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px 24px; margin-bottom: 28px; }
+.auth-box h2 { font-size: 17px; margin-bottom: 12px; color: #0f172a; }
+.auth-box ol { padding-left: 20px; line-height: 2; }
+.auth-box code { background: #f1f5f9; border-radius: 3px; padding: 1px 6px; font-size: 13px; color: #be185d; }
+.pending-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 20px 24px; margin-top: 28px; }
+.pending-box h2 { font-size: 16px; color: #92400e; margin-bottom: 12px; }
+section.group { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 22px 26px; margin-bottom: 24px; }
+section.group > h2 { font-size: 18px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; margin-bottom: 8px; }
+.api-block { padding: 18px 0; border-bottom: 1px dashed #e2e8f0; }
+.api-block:last-child { border-bottom: none; }
+.api-block h3 { font-size: 15px; margin-bottom: 8px; }
+.api-block h3 .tag { font-size: 10px; font-weight: 700; border-radius: 3px; padding: 1px 6px; margin-right: 8px; vertical-align: 1px; }
+.api-line { color: #64748b; font-size: 13px; line-height: 1.9; }
+.api-line code { background: #f1f5f9; border-radius: 3px; padding: 1px 6px; font-size: 12px; }
+.api-block pre { background: #f5f7fa; color: #1f2937; border-radius: 6px; padding: 14px 16px; overflow-x: auto; font-size: 12px; line-height: 1.6; margin: 10px 0; }
+.api-block table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+.api-block th, .api-block td { border: 1px solid #e2e8f0; padding: 6px 10px; text-align: left; word-break: break-all; }
+.api-block th { background: #f1f5f9; }
+.api-block .src { color: #059669; font-size: 12px; }
+.api-block .src.warn { color: #d97706; }
+.resizer { width: 6px; min-width: 6px; height: 100vh; cursor: col-resize; background: #e2e8f0; }
+.resizer:hover, .resizer.dragging { background: #94a3b8; }
+body.resizing { user-select: none; cursor: col-resize; }
+.panel { display: none; }
+.panel.active { display: block; }
+.nav-link { display: block; padding: 8px 18px; color: #0369a1; font-weight: 600; text-decoration: none; border-bottom: 1px solid #e2e8f0; }
+.nav-link:hover { background: #f1f5f9; }
+.intro-link.active, .nav-link.active, .group-apis a.active { background: #eff6ff; color: #0369a1; }
+.search-box { display: flex; margin: 0 14px 10px; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden; background: #f8fafc; }
+.search-box input { flex: 1; border: none; outline: none; padding: 6px 10px; font-size: 13px; background: transparent; color: #0f172a; }
+.search-box button { border: none; cursor: pointer; padding: 0 10px; background: #e2e8f0; color: #475569; font-size: 14px; }
+.search-box button:hover { background: #cbd5e1; }
+.search-empty { padding: 10px 18px; color: #94a3b8; font-size: 12px; display: none; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+<h1>gin-skeleton-admin2</h1>
+<div class="meta">MCP：GS22ApiMcp-mcp-api<br>生成时间：2026-11-26 20:39:28<br>共 20 个路由组</div>
+<div class="search-box">
+<input type="text" id="search-input" placeholder="搜索路由组 / 接口地址" onkeydown="if(event.key==='Enter'){searchMenu()}">
+<button onclick="searchMenu()" title="搜索">&#128269;</button>
+</div>
+<div class="search-empty" id="search-empty">未找到匹配的路由组或接口</div>
+<a class="intro-link active" onclick="showPanel('panel-intro'); setActive(this)">0. 项目介绍</a>
+<a class="nav-link" onclick="showPanel('panel-auth'); setActive(this)">一、接口授权说明</a>
+<nav><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-root')"><span class="caret">▼</span><span class="g-num">1.</span><span class="g-name">root</span><span class="g-comment"></span><span class="g-count">3</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-root', 'get-')" title="GET / GET"><span class="m m-get">GET</span>/</a></li><li><a onclick="openApi(this, 'group-root', 'get-public-*filepath')" title="GET /public/*filepath 处理静态资源"><span class="m m-get">GET</span>/public/*filepath</a></li><li><a onclick="openApi(this, 'group-root', 'get-debug')" title="GET /debug 创建一个调试路由 - 测试定时任务-提交流畅审批中的定时节点"><span class="m m-get">GET</span>/debug</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-captcha')"><span class="caret">▼</span><span class="g-num">2.</span><span class="g-name">captcha</span><span class="g-comment">验证码路由</span><span class="g-count">3</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-captcha', 'get-captcha')" title="GET /captcha/ 验证码业务，该业务无需专门校验参数，所以可以直接调用控制器"><span class="m m-get">GET</span>/captcha/</a></li><li><a onclick="openApi(this, 'group-captcha', 'get-captcha--captcha_id')" title="GET /captcha/:captcha_id :captcha_id"><span class="m m-get">GET</span>/captcha/:captcha_id</a></li><li><a onclick="openApi(this, 'group-captcha', 'get-captcha--captcha_id--captcha_value')" title="GET /captcha/:captcha_id/:captcha_value :captcha_value"><span class="m m-get">GET</span>/captcha/:captcha_id/:captcha_value</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-admin')"><span class="caret">▼</span><span class="g-num">3.</span><span class="g-name">admin</span><span class="g-comment">创建一个后端接口路由组</span><span class="g-count">1</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-admin', 'get-admin-ws')" title="GET /admin/ws 创建一个websocket,如果ws需要账号密码登录才能使用，就写在需要鉴权的分组，这里暂定是开放式…"><span class="m m-get">GET</span>/admin/ws</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-users')"><span class="caret">▼</span><span class="g-num">4.</span><span class="g-name">users</span><span class="g-comment">用户组路由</span><span class="g-count">10</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-users', 'post-admin-users-login')" title="POST /admin/users/login 用户登录路由"><span class="m m-post">POST</span>/admin/users/login</a></li><li><a onclick="openApi(this, 'group-users', 'post-admin-users-refreshtoken')" title="POST /admin/users/refreshtoken 刷新token，当过期的token在允许失效的延长时间范围内，用旧token换取新token"><span class="m m-post">POST</span>/admin/users/refreshtoken</a></li><li><a onclick="openApi(this, 'group-users', 'get-admin-users-list')" title="GET /admin/users/list 查询用户列表"><span class="m m-get">GET</span>/admin/users/list</a></li><li><a onclick="openApi(this, 'group-users', 'post-admin-users-create')" title="POST /admin/users/create 新增 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/users/create</a></li><li><a onclick="openApi(this, 'group-users', 'post-admin-users-edit')" title="POST /admin/users/edit 更新 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/users/edit</a></li><li><a onclick="openApi(this, 'group-users', 'post-admin-users-destroy')" title="POST /admin/users/destroy 删除 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/users/destroy</a></li><li><a onclick="openApi(this, 'group-users', 'get-admin-users-info')" title="GET /admin/users/info 用户获取动态菜单"><span class="m m-get">GET</span>/admin/users/info</a></li><li><a onclick="openApi(this, 'group-users', 'get-admin-users-personal_info')" title="GET /admin/users/personal_info 获取个人信息，每个用户获取属于自己的账号信息"><span class="m m-get">GET</span>/admin/users/personal_info</a></li><li><a onclick="openApi(this, 'group-users', 'post-admin-users-personal_edit')" title="POST /admin/users/personal_edit 编辑个人信息"><span class="m m-post">POST</span>/admin/users/personal_edit</a></li><li><a onclick="openApi(this, 'group-users', 'get-admin-users-has_view_button_list')" title="GET /admin/users/has_view_button_list 用户获取视图页面拥有的权限按钮"><span class="m m-get">GET</span>/admin/users/has_view_button_list</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-jimu_report_url')"><span class="caret">▼</span><span class="g-num">5.</span><span class="g-name">jimu_report_url</span><span class="g-comment">积木报表请求的地址-鉴权校验路由</span><span class="g-count">1</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-jimu_report_url', 'post-admin-jimu_report_url-is_allow_visitor')" title="POST /admin/jimu_report_url/is_allow_visitor 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表"><span class="m m-post">POST</span>/admin/jimu_report_url/is_allow_visitor</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-upload')"><span class="caret">▼</span><span class="g-num">6.</span><span class="g-name">upload</span><span class="g-comment">文件上传公共路由</span><span class="g-count">1</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-upload', 'post-admin-upload-files')" title="POST /admin/upload/files 上传文件"><span class="m m-post">POST</span>/admin/upload/files</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-organization')"><span class="caret">▼</span><span class="g-num">7.</span><span class="g-name">organization</span><span class="g-comment">组织机构、岗位</span><span class="g-count">6</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-organization', 'get-admin-organization-get_by_fid')" title="GET /admin/organization/get_by_fid 根据fid查询组织机构、岗位列表"><span class="m m-get">GET</span>/admin/organization/get_by_fid</a></li><li><a onclick="openApi(this, 'group-organization', 'get-admin-organization-get_org_list_by_names')" title="GET /admin/organization/get_org_list_by_names 根据组织机构名称查询组织机构列表"><span class="m m-get">GET</span>/admin/organization/get_org_list_by_names</a></li><li><a onclick="openApi(this, 'group-organization', 'get-admin-organization-list')" title="GET /admin/organization/list 查询组织机构、岗位列表"><span class="m m-get">GET</span>/admin/organization/list</a></li><li><a onclick="openApi(this, 'group-organization', 'post-admin-organization-create')" title="POST /admin/organization/create 新增组织机构、岗位"><span class="m m-post">POST</span>/admin/organization/create</a></li><li><a onclick="openApi(this, 'group-organization', 'post-admin-organization-edit')" title="POST /admin/organization/edit 更新组织机构、岗位"><span class="m m-post">POST</span>/admin/organization/edit</a></li><li><a onclick="openApi(this, 'group-organization', 'post-admin-organization-destroy')" title="POST /admin/organization/destroy 删除组织机构、岗位"><span class="m m-post">POST</span>/admin/organization/destroy</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-post_members')"><span class="caret">▼</span><span class="g-num">8.</span><span class="g-name">post_members</span><span class="g-comment">岗位成员</span><span class="g-count">5</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-post_members', 'get-admin-post_members-list')" title="GET /admin/post_members/list 查询岗位成员列表"><span class="m m-get">GET</span>/admin/post_members/list</a></li><li><a onclick="openApi(this, 'group-post_members', 'post-admin-post_members-create')" title="POST /admin/post_members/create 新增岗位成员"><span class="m m-post">POST</span>/admin/post_members/create</a></li><li><a onclick="openApi(this, 'group-post_members', 'post-admin-post_members-edit')" title="POST /admin/post_members/edit 更新岗位成员"><span class="m m-post">POST</span>/admin/post_members/edit</a></li><li><a onclick="openApi(this, 'group-post_members', 'post-admin-post_members-destroy')" title="POST /admin/post_members/destroy 删除岗位成员"><span class="m m-post">POST</span>/admin/post_members/destroy</a></li><li><a onclick="openApi(this, 'group-post_members', 'get-admin-post_members-extra_org_list')" title="GET /admin/post_members/extra_org_list 查询岗位扩展的数据权限节点"><span class="m m-get">GET</span>/admin/post_members/extra_org_list</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-button_cn_en')"><span class="caret">▼</span><span class="g-num">9.</span><span class="g-name">button_cn_en</span><span class="g-comment">按钮公共模块</span><span class="g-count">1</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-button_cn_en', 'get-admin-button_cn_en-list')" title="GET /admin/button_cn_en/list 查询按钮公共模块列表"><span class="m m-get">GET</span>/admin/button_cn_en/list</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-system_menu')"><span class="caret">▼</span><span class="g-num">10.</span><span class="g-name">system_menu</span><span class="g-comment">系统菜单</span><span class="g-count">10</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-system_menu', 'get-admin-system_menu-get_by_fid')" title="GET /admin/system_menu/get_by_fid 根据fid查询系统菜单列表"><span class="m m-get">GET</span>/admin/system_menu/get_by_fid</a></li><li><a onclick="openApi(this, 'group-system_menu', 'get-admin-system_menu-list')" title="GET /admin/system_menu/list 查询系统菜单列表"><span class="m m-get">GET</span>/admin/system_menu/list</a></li><li><a onclick="openApi(this, 'group-system_menu', 'post-admin-system_menu-create')" title="POST /admin/system_menu/create 新增系统菜单"><span class="m m-post">POST</span>/admin/system_menu/create</a></li><li><a onclick="openApi(this, 'group-system_menu', 'post-admin-system_menu-edit')" title="POST /admin/system_menu/edit 更新系统菜单"><span class="m m-post">POST</span>/admin/system_menu/edit</a></li><li><a onclick="openApi(this, 'group-system_menu', 'post-admin-system_menu-destroy')" title="POST /admin/system_menu/destroy 删除系统菜单"><span class="m m-post">POST</span>/admin/system_menu/destroy</a></li><li><a onclick="openApi(this, 'group-system_menu', 'get-admin-system_menu-mount_auth_button')" title="GET /admin/system_menu/mount_auth_button 系统菜单拥有的待分配所有权限按钮"><span class="m m-get">GET</span>/admin/system_menu/mount_auth_button</a></li><li><a onclick="openApi(this, 'group-system_menu', 'post-admin-system_menu-assgin_to_org')" title="POST /admin/system_menu/assgin_to_org 为部门、岗位分配菜单、按钮权限"><span class="m m-post">POST</span>/admin/system_menu/assgin_to_org</a></li><li><a onclick="openApi(this, 'group-system_menu', 'post-admin-system_menu-del_auth_from_org')" title="POST /admin/system_menu/del_auth_from_org 删除已分配给部门岗位的系统菜单、按钮"><span class="m m-post">POST</span>/admin/system_menu/del_auth_from_org</a></li><li><a onclick="openApi(this, 'group-system_menu', 'get-admin-system_menu-all_list')" title="GET /admin/system_menu/all_list 待分配系统菜单、按钮属性列表"><span class="m m-get">GET</span>/admin/system_menu/all_list</a></li><li><a onclick="openApi(this, 'group-system_menu', 'get-admin-system_menu-assgined_list')" title="GET /admin/system_menu/assgined_list 已分配给部门、岗位的菜单、按钮"><span class="m m-get">GET</span>/admin/system_menu/assgined_list</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-auth_analysis')"><span class="caret">▼</span><span class="g-num">11.</span><span class="g-name">auth_analysis</span><span class="g-comment">权限分析</span><span class="g-count">4</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-auth_analysis', 'get-admin-auth_analysis-user_list_with_post')" title="GET /admin/auth_analysis/user_list_with_post 查询用户拥有的岗位列表"><span class="m m-get">GET</span>/admin/auth_analysis/user_list_with_post</a></li><li><a onclick="openApi(this, 'group-auth_analysis', 'get-admin-auth_analysis-has_auth_list')" title="GET /admin/auth_analysis/has_auth_list 查询用户已分配的权限列表"><span class="m m-get">GET</span>/admin/auth_analysis/has_auth_list</a></li><li><a onclick="openApi(this, 'group-auth_analysis', 'get-admin-auth_analysis-user_with_vertical_post_name')" title="GET /admin/auth_analysis/user_with_vertical_post_name 查询用户垂直岗位名称"><span class="m m-get">GET</span>/admin/auth_analysis/user_with_vertical_post_name</a></li><li><a onclick="openApi(this, 'group-auth_analysis', 'post-admin-auth_analysis-moc_other_user')" title="POST /admin/auth_analysis/moc_other_user 模拟其他用户登录"><span class="m m-post">POST</span>/admin/auth_analysis/moc_other_user</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-button')"><span class="caret">▼</span><span class="g-num">12.</span><span class="g-name">button</span><span class="g-comment">按钮模块</span><span class="g-count">4</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-button', 'get-admin-button-list')" title="GET /admin/button/list 查询"><span class="m m-get">GET</span>/admin/button/list</a></li><li><a onclick="openApi(this, 'group-button', 'post-admin-button-create')" title="POST /admin/button/create 新增"><span class="m m-post">POST</span>/admin/button/create</a></li><li><a onclick="openApi(this, 'group-button', 'post-admin-button-edit')" title="POST /admin/button/edit 更新"><span class="m m-post">POST</span>/admin/button/edit</a></li><li><a onclick="openApi(this, 'group-button', 'post-admin-button-destroy')" title="POST /admin/button/destroy 删除"><span class="m m-post">POST</span>/admin/button/destroy</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-province_city')"><span class="caret">▼</span><span class="g-num">13.</span><span class="g-name">province_city</span><span class="g-comment">省份城市</span><span class="g-count">5</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-province_city', 'get-admin-province_city-list')" title="GET /admin/province_city/list 查询"><span class="m m-get">GET</span>/admin/province_city/list</a></li><li><a onclick="openApi(this, 'group-province_city', 'post-admin-province_city-create')" title="POST /admin/province_city/create 新增"><span class="m m-post">POST</span>/admin/province_city/create</a></li><li><a onclick="openApi(this, 'group-province_city', 'post-admin-province_city-edit')" title="POST /admin/province_city/edit 更新"><span class="m m-post">POST</span>/admin/province_city/edit</a></li><li><a onclick="openApi(this, 'group-province_city', 'post-admin-province_city-destroy')" title="POST /admin/province_city/destroy 删除"><span class="m m-post">POST</span>/admin/province_city/destroy</a></li><li><a onclick="openApi(this, 'group-province_city', 'get-admin-province_city-get_sublist')" title="GET /admin/province_city/get_sublist 根据id查询子级数据"><span class="m m-get">GET</span>/admin/province_city/get_sublist</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-index_wait_hand_msg_exclude_users')"><span class="caret">▼</span><span class="g-num">14.</span><span class="g-name">index_wait_hand_msg_exclude_users</span><span class="g-comment">流程待办消息-首页展示时需要排除的人员</span><span class="g-count">4</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-index_wait_hand_msg_exclude_users', 'get-admin-index_wait_hand_msg_exclude_users-list')" title="GET /admin/index_wait_hand_msg_exclude_users/list 查询"><span class="m m-get">GET</span>/admin/index_wait_hand_msg_exclude_users/list</a></li><li><a onclick="openApi(this, 'group-index_wait_hand_msg_exclude_users', 'post-admin-index_wait_hand_msg_exclude_users-create')" title="POST /admin/index_wait_hand_msg_exclude_users/create 新增 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/index_wait_hand_msg_exclude_users/create</a></li><li><a onclick="openApi(this, 'group-index_wait_hand_msg_exclude_users', 'post-admin-index_wait_hand_msg_exclude_users-edit')" title="POST /admin/index_wait_hand_msg_exclude_users/edit 更新 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/index_wait_hand_msg_exclude_users/edit</a></li><li><a onclick="openApi(this, 'group-index_wait_hand_msg_exclude_users', 'post-admin-index_wait_hand_msg_exclude_users-destroy')" title="POST /admin/index_wait_hand_msg_exclude_users/destroy 删除 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/index_wait_hand_msg_exclude_users/destroy</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-operate_log')"><span class="caret">▼</span><span class="g-num">15.</span><span class="g-name">operate_log</span><span class="g-comment">操作审计日志</span><span class="g-count">1</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-operate_log', 'get-admin-operate_log-list')" title="GET /admin/operate_log/list 查询（支持关键词模糊匹配：用户账号、url、form、body 参数）"><span class="m m-get">GET</span>/admin/operate_log/list</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-wf_design')"><span class="caret">▼</span><span class="g-num">16.</span><span class="g-name">wf_design</span><span class="g-comment">工作流模板设计 - 相关的路由</span><span class="g-count">5</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-wf_design', 'get-admin-wf_design-get_one')" title="GET /admin/wf_design/get_one 查询单条工作流模板设计详情"><span class="m m-get">GET</span>/admin/wf_design/get_one</a></li><li><a onclick="openApi(this, 'group-wf_design', 'get-admin-wf_design-list')" title="GET /admin/wf_design/list 查询工作流模板设计列表"><span class="m m-get">GET</span>/admin/wf_design/list</a></li><li><a onclick="openApi(this, 'group-wf_design', 'post-admin-wf_design-create')" title="POST /admin/wf_design/create 新增工作流模板设计"><span class="m m-post">POST</span>/admin/wf_design/create</a></li><li><a onclick="openApi(this, 'group-wf_design', 'post-admin-wf_design-edit')" title="POST /admin/wf_design/edit 更新工作流模板设计"><span class="m m-post">POST</span>/admin/wf_design/edit</a></li><li><a onclick="openApi(this, 'group-wf_design', 'post-admin-wf_design-destroy')" title="POST /admin/wf_design/destroy 删除工作流模板设计"><span class="m m-post">POST</span>/admin/wf_design/destroy</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-wf_approve')"><span class="caret">▼</span><span class="g-num">17.</span><span class="g-name">wf_approve</span><span class="g-comment">工作流审批操作</span><span class="g-count">12</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-wf_approve', 'get-admin-wf_approve-get_cur_step_info')" title="GET /admin/wf_approve/get_cur_step_info 查询工作流当前步骤信息"><span class="m m-get">GET</span>/admin/wf_approve/get_cur_step_info</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-handler_action')" title="POST /admin/wf_approve/handler_action 处理工作流操作动作(正常的提交、退回到上一步等)"><span class="m m-post">POST</span>/admin/wf_approve/handler_action</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-save_current_step')" title="POST /admin/wf_approve/save_current_step 保存当前步骤审批信息"><span class="m m-post">POST</span>/admin/wf_approve/save_current_step</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-recall_backtostart')" title="POST /admin/wf_approve/recall_backtostart 撤回 + 退回到开始节点"><span class="m m-post">POST</span>/admin/wf_approve/recall_backtostart</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-cur_step_add_approve_user')" title="POST /admin/wf_approve/cur_step_add_approve_user 提交时支持 加签（前置）"><span class="m m-post">POST</span>/admin/wf_approve/cur_step_add_approve_user</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-wf_finish_notify')" title="POST /admin/wf_approve/wf_finish_notify 工作流完成 - 抄送流程"><span class="m m-post">POST</span>/admin/wf_approve/wf_finish_notify</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-read_mention_msg')" title="POST /admin/wf_approve/read_mention_msg 阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号)"><span class="m m-post">POST</span>/admin/wf_approve/read_mention_msg</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-wf_abort')" title="POST /admin/wf_approve/wf_abort 中止流程"><span class="m m-post">POST</span>/admin/wf_approve/wf_abort</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'get-admin-wf_approve-intervention_steps')" title="GET /admin/wf_approve/intervention_steps 流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点"><span class="m m-get">GET</span>/admin/wf_approve/intervention_steps</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'get-admin-wf_approve-intervention_step_join_users')" title="GET /admin/wf_approve/intervention_step_join_users 流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息"><span class="m m-get">GET</span>/admin/wf_approve/intervention_step_join_users</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-intervention_confirm')" title="POST /admin/wf_approve/intervention_confirm 流程干预 - 干预确认(参数使用json方式一次性提交)"><span class="m m-post">POST</span>/admin/wf_approve/intervention_confirm</a></li><li><a onclick="openApi(this, 'group-wf_approve', 'post-admin-wf_approve-wf_destroy')" title="POST /admin/wf_approve/wf_destroy 删除流程"><span class="m m-post">POST</span>/admin/wf_approve/wf_destroy</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-wf_manage')"><span class="caret">▼</span><span class="g-num">18.</span><span class="g-name">wf_manage</span><span class="g-comment">工作流管理</span><span class="g-count">3</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-wf_manage', 'get-admin-wf_manage-list')" title="GET /admin/wf_manage/list 查询工作流管理列表"><span class="m m-get">GET</span>/admin/wf_manage/list</a></li><li><a onclick="openApi(this, 'group-wf_manage', 'get-admin-wf_manage-my_wait_list')" title="GET /admin/wf_manage/my_wait_list 查询我的待办列表"><span class="m m-get">GET</span>/admin/wf_manage/my_wait_list</a></li><li><a onclick="openApi(this, 'group-wf_manage', 'get-admin-wf_manage-get_business_one_item')" title="GET /admin/wf_manage/get_business_one_item 根据业务表单编码 + id 查询被审批的不同业务表的单条数据"><span class="m m-get">GET</span>/admin/wf_manage/get_business_one_item</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-leave_request')"><span class="caret">▼</span><span class="g-num">19.</span><span class="g-name">leave_request</span><span class="g-comment">请假业务表单</span><span class="g-count">4</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-leave_request', 'get-admin-leave_request-list')" title="GET /admin/leave_request/list 查询"><span class="m m-get">GET</span>/admin/leave_request/list</a></li><li><a onclick="openApi(this, 'group-leave_request', 'post-admin-leave_request-create')" title="POST /admin/leave_request/create 新增"><span class="m m-post">POST</span>/admin/leave_request/create</a></li><li><a onclick="openApi(this, 'group-leave_request', 'post-admin-leave_request-edit')" title="POST /admin/leave_request/edit 更新"><span class="m m-post">POST</span>/admin/leave_request/edit</a></li><li><a onclick="openApi(this, 'group-leave_request', 'post-admin-leave_request-destroy')" title="POST /admin/leave_request/destroy 删除"><span class="m m-post">POST</span>/admin/leave_request/destroy</a></li></ul></div><div class="group"><div class="group-head closed" onclick="openGroup(this, 'group-purchase_contract')"><span class="caret">▼</span><span class="g-num">20.</span><span class="g-name">purchase_contract</span><span class="g-comment">采购合同（主表+明细子表） - 需要审批流程</span><span class="g-count">5</span></div><ul class="group-apis closed"><li><a onclick="openApi(this, 'group-purchase_contract', 'get-admin-purchase_contract-list')" title="GET /admin/purchase_contract/list 查询采购合同列表"><span class="m m-get">GET</span>/admin/purchase_contract/list</a></li><li><a onclick="openApi(this, 'group-purchase_contract', 'post-admin-purchase_contract-create')" title="POST /admin/purchase_contract/create 新增 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/purchase_contract/create</a></li><li><a onclick="openApi(this, 'group-purchase_contract', 'post-admin-purchase_contract-edit')" title="POST /admin/purchase_contract/edit 更新 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/purchase_contract/edit</a></li><li><a onclick="openApi(this, 'group-purchase_contract', 'post-admin-purchase_contract-destroy')" title="POST /admin/purchase_contract/destroy 批量删除 + 开启操作审计日志"><span class="m m-post">POST</span>/admin/purchase_contract/destroy</a></li><li><a onclick="openApi(this, 'group-purchase_contract', 'get-admin-purchase_contract-children_list')" title="GET /admin/purchase_contract/children_list 根据主表id查询明细子表数据"><span class="m m-get">GET</span>/admin/purchase_contract/children_list</a></li></ul></div><a class="nav-link" onclick="showPanel('panel-pending'); setActive(this)">待补充清单</a>
+</nav>
+</aside>
+<div class="resizer" id="resizer" title="拖动调整宽度"></div><main class="content"><div class="content-inner"><div class="doc-title">gin-skeleton-admin2 接口文档（web 入口）</div><div class="doc-desc">gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分</div><div class="doc-meta">MCP 名称：GS22ApiMcp-mcp-api ｜ 数据生成时间：2026-11-26 20:39:28</div><section class="intro-box panel active" id="panel-intro"><h2>项目介绍</h2><blockquote>本章为手动维护内容：请直接编辑 docs-api/web/project-intro.md，重新生成接口文档时不会被覆盖。</blockquote><h3>基本信息</h3><ul><li>项目名称：</li><li>项目版本：</li><li>维护人员：</li><li>最近更新：</li></ul><h3>项目简介</h3><p>（请在此简要描述项目的业务背景、服务对象与核心功能）</p><h3>技术栈</h3><ul><li>后端：Go + Gin + GORM</li><li>数据库：MySQL</li><li>中间件：Redis、RabbitMQ</li></ul><h3>快速开始</h3><p>（请描述如何启动服务、登录账号获取方式、访问地址等）</p><h3>注意事项</h3><p>（其他需要阅读者了解的信息，如：授权流程、部署要求等）</p></section><div class="auth-box panel" id="panel-auth"><h2>一、接口授权说明</h2><ol><li><b>获取验证码</b>：GET <code>/captcha/</code> 返回验证码 id 与图片地址，登录前必须先获取。</li><li><b>登录获取 token</b>：POST <code>/admin/users/login</code> 表单：<code>captcha_id</code>、<code>captcha_value</code>、<code>user_name</code>、<code>pass</code>。</li><li><b>请求携带 token</b>：Header <code>Authorization: Bearer &lt;token&gt;</code>，有效期 28800 秒。</li><li><b>刷新 token</b>：POST <code>/admin/users/refreshtoken</code>，过期后 86400 秒内可用旧 token 换新 token。</li><li><b>接口权限</b>：按用户所属组织机构节点 + 接口路径 + 请求方式校验（casbin），无权限返回 HTTP 405。</li><li><b>统一响应格式与错误码</b>：<code>{"code":200,"msg":"Success","data":{}}</code>；200 成功、401 token 失效、405 无接口权限、400 参数校验失败。</li></ol></div><section class="group panel" id="group-root"><h2>1、root</h2><a id="get-"></a><div class="api-block"><h3>接口名称：GET</h3><div class="api-line">GET  /</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-public-*filepath"></a><div class="api-block"><h3>接口名称：处理静态资源</h3><div class="api-line">GET  /public/*filepath</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-debug"></a><div class="api-block"><h3>接口名称：创建一个调试路由 - 测试定时任务-提交流畅审批中的定时节点</h3><div class="api-line">GET  /debug</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-captcha"><h2>2、captcha 验证码路由</h2><a id="get-captcha"></a><div class="api-block"><h3>接口名称：验证码业务，该业务无需专门校验参数，所以可以直接调用控制器</h3><div class="api-line">GET  /captcha/</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-captcha--captcha_id"></a><div class="api-block"><h3>接口名称：:captcha_id</h3><div class="api-line">GET  /captcha/:captcha_id</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-captcha--captcha_id--captcha_value"></a><div class="api-block"><h3>接口名称：:captcha_value</h3><div class="api-line">GET  /captcha/:captcha_id/:captcha_value</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-admin"><h2>3、admin 创建一个后端接口路由组</h2><a id="get-admin-ws"></a><div class="api-block"><h3>接口名称：创建一个websocket,如果ws需要账号密码登录才能使用，就写在需要鉴权的分组，这里暂定是开放式…</h3><div class="api-line">GET  /admin/ws</div><div class="api-line">鉴权：无需 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>token</td><td>string</td><td>query</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;token&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-users"><h2>4、users 用户组路由</h2><a id="post-admin-users-login"></a><div class="api-block"><h3>接口名称：用户登录路由</h3><div class="api-line">POST  /admin/users/login</div><div class="api-line">鉴权：无需 token（需要图形验证码校验）        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>pass</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;pass&#34;: &#34;示例内容&#34;,
+  &#34;user_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-users-refreshtoken"></a><div class="api-block"><h3>接口名称：刷新token，当过期的token在允许失效的延长时间范围内，用旧token换取新token</h3><div class="api-line">POST  /admin/users/refreshtoken</div><div class="api-line">鉴权：无需 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>token</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;token&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-users-list"></a><div class="api-block"><h3>接口名称：查询用户列表</h3><div class="api-line">GET  /admin/users/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>org_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;org_name&#34;: &#34;&#34;,
+  &#34;page&#34;: 1,
+  &#34;user_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-users-create"></a><div class="api-block"><h3>接口名称：新增 + 开启操作审计日志</h3><div class="api-line">POST  /admin/users/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line">审计日志：开启（自动记录操作人、请求参数等）</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>pass</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>real_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>avatar</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>phone</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_priority</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_pre_proxy_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_proxy_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>fr_auth_organization_post_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;avatar&#34;: &#34;&#34;,
+  &#34;fr_auth_organization_post_id&#34;: 0,
+  &#34;pass&#34;: &#34;示例内容&#34;,
+  &#34;phone&#34;: &#34;&#34;,
+  &#34;real_name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;user_name&#34;: &#34;示例内容&#34;,
+  &#34;wf_pre_proxy_user_id&#34;: 0,
+  &#34;wf_priority&#34;: 1,
+  &#34;wf_proxy_user_id&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-users-edit"></a><div class="api-block"><h3>接口名称：更新 + 开启操作审计日志</h3><div class="api-line">POST  /admin/users/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line">审计日志：开启（自动记录操作人、请求参数等）</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>pass</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>real_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>avatar</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>phone</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_priority</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_pre_proxy_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_proxy_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>fr_auth_organization_post_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;avatar&#34;: &#34;&#34;,
+  &#34;fr_auth_organization_post_id&#34;: 0,
+  &#34;id&#34;: 1,
+  &#34;pass&#34;: &#34;示例内容&#34;,
+  &#34;phone&#34;: &#34;&#34;,
+  &#34;real_name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;user_name&#34;: &#34;示例内容&#34;,
+  &#34;wf_pre_proxy_user_id&#34;: 0,
+  &#34;wf_priority&#34;: 1,
+  &#34;wf_proxy_user_id&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-users-destroy"></a><div class="api-block"><h3>接口名称：删除 + 开启操作审计日志</h3><div class="api-line">POST  /admin/users/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line">审计日志：开启（自动记录操作人、请求参数等）</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-users-info"></a><div class="api-block"><h3>接口名称：用户获取动态菜单</h3><div class="api-line">GET  /admin/users/info</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-users-personal_info"></a><div class="api-block"><h3>接口名称：获取个人信息，每个用户获取属于自己的账号信息</h3><div class="api-line">GET  /admin/users/personal_info</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-users-personal_edit"></a><div class="api-block"><h3>接口名称：编辑个人信息</h3><div class="api-line">POST  /admin/users/personal_edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>pass</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>real_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>avatar</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>phone</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_priority</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_pre_proxy_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_proxy_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>fr_auth_organization_post_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;avatar&#34;: &#34;&#34;,
+  &#34;fr_auth_organization_post_id&#34;: 0,
+  &#34;id&#34;: 1,
+  &#34;pass&#34;: &#34;示例内容&#34;,
+  &#34;phone&#34;: &#34;&#34;,
+  &#34;real_name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;user_name&#34;: &#34;示例内容&#34;,
+  &#34;wf_pre_proxy_user_id&#34;: 0,
+  &#34;wf_priority&#34;: 1,
+  &#34;wf_proxy_user_id&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-users-has_view_button_list"></a><div class="api-block"><h3>接口名称：用户获取视图页面拥有的权限按钮</h3><div class="api-line">GET  /admin/users/has_view_button_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>menu_id</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;menu_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-jimu_report_url"><h2>5、jimu_report_url 积木报表请求的地址-鉴权校验路由</h2><a id="post-admin-jimu_report_url-is_allow_visitor"></a><div class="api-block"><h3>接口名称：凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表</h3><div class="api-line">POST  /admin/jimu_report_url/is_allow_visitor</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><div class="api-line">无参数验证器（直接调用控制器，无表单参数定义）</div><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-upload"><h2>6、upload 文件上传公共路由</h2><a id="post-admin-upload-files"></a><div class="api-block"><h3>接口名称：上传文件</h3><div class="api-line">POST  /admin/upload/files</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr></table><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-organization"><h2>7、organization 组织机构、岗位</h2><a id="get-admin-organization-get_by_fid"></a><div class="api-block"><h3>接口名称：根据fid查询组织机构、岗位列表</h3><div class="api-line">GET  /admin/organization/get_by_fid</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fid</td><td>float64</td><td>query</td><td>否</td><td>0</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fid&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-organization-get_org_list_by_names"></a><div class="api-block"><h3>接口名称：根据组织机构名称查询组织机构列表</h3><div class="api-line">GET  /admin/organization/get_org_list_by_names</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>org_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;org_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-organization-list"></a><div class="api-block"><h3>接口名称：查询组织机构、岗位列表</h3><div class="api-line">GET  /admin/organization/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fid</td><td>float64</td><td>query</td><td>否</td><td>0</td><td></td></tr><tr><td>title</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fid&#34;: 0,
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;title&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-organization-create"></a><div class="api-block"><h3>接口名称：新增组织机构、岗位</h3><div class="api-line">POST  /admin/organization/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fid</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>title</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fid&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;title&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-organization-edit"></a><div class="api-block"><h3>接口名称：更新组织机构、岗位</h3><div class="api-line">POST  /admin/organization/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>fid</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>title</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fid&#34;: 1,
+  &#34;id&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;title&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-organization-destroy"></a><div class="api-block"><h3>接口名称：删除组织机构、岗位</h3><div class="api-line">POST  /admin/organization/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-post_members"><h2>8、post_members 岗位成员</h2><a id="get-admin-post_members-list"></a><div class="api-block"><h3>接口名称：查询岗位成员列表</h3><div class="api-line">GET  /admin/post_members/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>org_post_id</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr><tr><td>user_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;org_post_id&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;user_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-post_members-create"></a><div class="api-block"><h3>接口名称：新增岗位成员</h3><div class="api-line">POST  /admin/post_members/create</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>org_post_id</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>user_id</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>status</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>is_system_manage</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>del_extra_org_ids</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>children[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].fk_auth_organization_post_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].has_auth_organization_post_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].status</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;children&#34;: [
+    {
+      &#34;fk_auth_organization_post_id&#34;: 0,
+      &#34;has_auth_organization_post_id&#34;: 0,
+      &#34;id&#34;: 0,
+      &#34;remark&#34;: &#34;&#34;,
+      &#34;status&#34;: 0
+    }
+  ],
+  &#34;del_extra_org_ids&#34;: &#34;&#34;,
+  &#34;is_system_manage&#34;: 0,
+  &#34;org_post_id&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;user_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-post_members-edit"></a><div class="api-block"><h3>接口名称：更新岗位成员</h3><div class="api-line">POST  /admin/post_members/edit</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>org_post_id</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>user_id</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>status</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>is_system_manage</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>del_extra_org_ids</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>children[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].fk_auth_organization_post_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].has_auth_organization_post_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].status</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;children&#34;: [
+    {
+      &#34;fk_auth_organization_post_id&#34;: 0,
+      &#34;has_auth_organization_post_id&#34;: 0,
+      &#34;id&#34;: 0,
+      &#34;remark&#34;: &#34;&#34;,
+      &#34;status&#34;: 0
+    }
+  ],
+  &#34;del_extra_org_ids&#34;: &#34;&#34;,
+  &#34;id&#34;: 0,
+  &#34;is_system_manage&#34;: 0,
+  &#34;org_post_id&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1,
+  &#34;user_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-post_members-destroy"></a><div class="api-block"><h3>接口名称：删除岗位成员</h3><div class="api-line">POST  /admin/post_members/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-post_members-extra_org_list"></a><div class="api-block"><h3>接口名称：查询岗位扩展的数据权限节点</h3><div class="api-line">GET  /admin/post_members/extra_org_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fk_auth_organization_post_id</td><td>int</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fk_auth_organization_post_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-button_cn_en"><h2>9、button_cn_en 按钮公共模块</h2><a id="get-admin-button_cn_en-list"></a><div class="api-block"><h3>接口名称：查询按钮公共模块列表</h3><div class="api-line">GET  /admin/button_cn_en/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>key_word</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;key_word&#34;: &#34;&#34;,
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-system_menu"><h2>10、system_menu 系统菜单</h2><a id="get-admin-system_menu-get_by_fid"></a><div class="api-block"><h3>接口名称：根据fid查询系统菜单列表</h3><div class="api-line">GET  /admin/system_menu/get_by_fid</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fid</td><td>float64</td><td>query</td><td>否</td><td>0</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fid&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-system_menu-list"></a><div class="api-block"><h3>接口名称：查询系统菜单列表</h3><div class="api-line">GET  /admin/system_menu/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>fid</td><td>float64</td><td>query</td><td>否</td><td>0</td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fid&#34;: 0,
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;title&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-system_menu-create"></a><div class="api-block"><h3>接口名称：新增系统菜单</h3><div class="api-line">POST  /admin/system_menu/create</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>icon</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>fid</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>status</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>is_out_page</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>sort</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>name</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>path</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>component</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_delete</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>button_array[].id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>button_array[].fr_auth_system_menu_id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>button_array[].fr_auth_button_cn_en_id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>button_array[].button_alias_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].request_url</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].request_method</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].status</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;button_array&#34;: [
+    {
+      &#34;button_alias_name&#34;: &#34;&#34;,
+      &#34;fr_auth_button_cn_en_id&#34;: 0,
+      &#34;fr_auth_system_menu_id&#34;: 0,
+      &#34;id&#34;: 0,
+      &#34;remark&#34;: &#34;&#34;,
+      &#34;request_method&#34;: &#34;&#34;,
+      &#34;request_url&#34;: &#34;&#34;,
+      &#34;status&#34;: 0
+    }
+  ],
+  &#34;button_delete&#34;: &#34;&#34;,
+  &#34;component&#34;: &#34;&#34;,
+  &#34;fid&#34;: 1,
+  &#34;icon&#34;: &#34;&#34;,
+  &#34;is_out_page&#34;: 1,
+  &#34;name&#34;: &#34;示例内容&#34;,
+  &#34;path&#34;: &#34;&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;sort&#34;: 1,
+  &#34;status&#34;: 1,
+  &#34;title&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-system_menu-edit"></a><div class="api-block"><h3>接口名称：更新系统菜单</h3><div class="api-line">POST  /admin/system_menu/edit</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>icon</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>fid</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>status</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>is_out_page</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>sort</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>name</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>path</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>component</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_delete</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>button_array[].id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>button_array[].fr_auth_system_menu_id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>button_array[].fr_auth_button_cn_en_id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>button_array[].button_alias_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].request_url</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].request_method</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_array[].status</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;button_array&#34;: [
+    {
+      &#34;button_alias_name&#34;: &#34;&#34;,
+      &#34;fr_auth_button_cn_en_id&#34;: 0,
+      &#34;fr_auth_system_menu_id&#34;: 0,
+      &#34;id&#34;: 0,
+      &#34;remark&#34;: &#34;&#34;,
+      &#34;request_method&#34;: &#34;&#34;,
+      &#34;request_url&#34;: &#34;&#34;,
+      &#34;status&#34;: 0
+    }
+  ],
+  &#34;button_delete&#34;: &#34;&#34;,
+  &#34;component&#34;: &#34;&#34;,
+  &#34;fid&#34;: 1,
+  &#34;icon&#34;: &#34;&#34;,
+  &#34;id&#34;: 0,
+  &#34;is_out_page&#34;: 1,
+  &#34;name&#34;: &#34;示例内容&#34;,
+  &#34;path&#34;: &#34;&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;sort&#34;: 1,
+  &#34;status&#34;: 1,
+  &#34;title&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-system_menu-destroy"></a><div class="api-block"><h3>接口名称：删除系统菜单</h3><div class="api-line">POST  /admin/system_menu/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-system_menu-mount_auth_button"></a><div class="api-block"><h3>接口名称：系统菜单拥有的待分配所有权限按钮</h3><div class="api-line">GET  /admin/system_menu/mount_auth_button</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fr_auth_system_menu_id</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fr_auth_system_menu_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-system_menu-assgin_to_org"></a><div class="api-block"><h3>接口名称：为部门、岗位分配菜单、按钮权限</h3><div class="api-line">POST  /admin/system_menu/assgin_to_org</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>menu_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>menu_list[].node_type</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>menu_list[].org_post_id</td><td>int64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>menu_list[].system_menu_button_id</td><td>int64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>menu_list[].title</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>menu_list[].system_menu_fid</td><td>int64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>button_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>button_list[].node_type</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>button_list[].org_post_id</td><td>int64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>button_list[].system_menu_button_id</td><td>int64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>button_list[].title</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>button_list[].system_menu_fid</td><td>int64</td><td>json</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;button_list&#34;: [
+    {
+      &#34;node_type&#34;: &#34;示例内容&#34;,
+      &#34;org_post_id&#34;: 1,
+      &#34;system_menu_button_id&#34;: 1,
+      &#34;system_menu_fid&#34;: 1,
+      &#34;title&#34;: &#34;&#34;
+    }
+  ],
+  &#34;menu_list&#34;: [
+    {
+      &#34;node_type&#34;: &#34;示例内容&#34;,
+      &#34;org_post_id&#34;: 1,
+      &#34;system_menu_button_id&#34;: 1,
+      &#34;system_menu_fid&#34;: 1,
+      &#34;title&#34;: &#34;&#34;
+    }
+  ]
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-system_menu-del_auth_from_org"></a><div class="api-block"><h3>接口名称：删除已分配给部门岗位的系统菜单、按钮</h3><div class="api-line">POST  /admin/system_menu/del_auth_from_org</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>post_mount_has_menu_id</td><td>float64</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>post_mount_has_menu_button_id</td><td>float64</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>node_type</td><td>string</td><td>form-data</td><td>否</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;node_type&#34;: &#34;示例内容&#34;,
+  &#34;post_mount_has_menu_button_id&#34;: 0,
+  &#34;post_mount_has_menu_id&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-system_menu-all_list"></a><div class="api-block"><h3>接口名称：待分配系统菜单、按钮属性列表</h3><div class="api-line">GET  /admin/system_menu/all_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;title&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-system_menu-assgined_list"></a><div class="api-block"><h3>接口名称：已分配给部门、岗位的菜单、按钮</h3><div class="api-line">GET  /admin/system_menu/assgined_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>org_post_id</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;org_post_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-auth_analysis"><h2>11、auth_analysis 权限分析</h2><a id="get-admin-auth_analysis-user_list_with_post"></a><div class="api-block"><h3>接口名称：查询用户拥有的岗位列表</h3><div class="api-line">GET  /admin/auth_analysis/user_list_with_post</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>real_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;real_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-auth_analysis-has_auth_list"></a><div class="api-block"><h3>接口名称：查询用户已分配的权限列表</h3><div class="api-line">GET  /admin/auth_analysis/has_auth_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-auth_analysis-user_with_vertical_post_name"></a><div class="api-block"><h3>接口名称：查询用户垂直岗位名称</h3><div class="api-line">GET  /admin/auth_analysis/user_with_vertical_post_name</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_id</td><td>int</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;user_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-auth_analysis-moc_other_user"></a><div class="api-block"><h3>接口名称：模拟其他用户登录</h3><div class="api-line">POST  /admin/auth_analysis/moc_other_user</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>target_user_id</td><td>int</td><td>form-data</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;target_user_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-button"><h2>12、button 按钮模块</h2><a id="get-admin-button-list"></a><div class="api-block"><h3>接口名称：查询</h3><div class="api-line">GET  /admin/button/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>button_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;button_name&#34;: &#34;&#34;,
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-button-create"></a><div class="api-block"><h3>接口名称：新增</h3><div class="api-line">POST  /admin/button/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>en_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>cn_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>color</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>allow_method</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;allow_method&#34;: &#34;示例内容&#34;,
+  &#34;cn_name&#34;: &#34;示例内容&#34;,
+  &#34;color&#34;: &#34;示例内容&#34;,
+  &#34;en_name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-button-edit"></a><div class="api-block"><h3>接口名称：更新</h3><div class="api-line">POST  /admin/button/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>en_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>cn_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>color</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>allow_method</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;allow_method&#34;: &#34;示例内容&#34;,
+  &#34;cn_name&#34;: &#34;示例内容&#34;,
+  &#34;color&#34;: &#34;示例内容&#34;,
+  &#34;en_name&#34;: &#34;示例内容&#34;,
+  &#34;id&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-button-destroy"></a><div class="api-block"><h3>接口名称：删除</h3><div class="api-line">POST  /admin/button/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>ids</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;ids&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-province_city"><h2>13、province_city 省份城市</h2><a id="get-admin-province_city-list"></a><div class="api-block"><h3>接口名称：查询</h3><div class="api-line">GET  /admin/province_city/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>fid</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fid&#34;: 1,
+  &#34;limit&#34;: 1,
+  &#34;name&#34;: &#34;&#34;,
+  &#34;page&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-province_city-create"></a><div class="api-block"><h3>接口名称：新增</h3><div class="api-line">POST  /admin/province_city/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fid</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>sort</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fid&#34;: 1,
+  &#34;name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;sort&#34;: 1,
+  &#34;status&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-province_city-edit"></a><div class="api-block"><h3>接口名称：更新</h3><div class="api-line">POST  /admin/province_city/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>sort</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>fid</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fid&#34;: 1,
+  &#34;id&#34;: 1,
+  &#34;name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;sort&#34;: 1,
+  &#34;status&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-province_city-destroy"></a><div class="api-block"><h3>接口名称：删除</h3><div class="api-line">POST  /admin/province_city/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-province_city-get_sublist"></a><div class="api-block"><h3>接口名称：根据id查询子级数据</h3><div class="api-line">GET  /admin/province_city/get_sublist</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fid</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fid&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-index_wait_hand_msg_exclude_users"><h2>14、index_wait_hand_msg_exclude_users 流程待办消息-首页展示时需要排除的人员</h2><a id="get-admin-index_wait_hand_msg_exclude_users-list"></a><div class="api-block"><h3>接口名称：查询</h3><div class="api-line">GET  /admin/index_wait_hand_msg_exclude_users/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;user_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-index_wait_hand_msg_exclude_users-create"></a><div class="api-block"><h3>接口名称：新增 + 开启操作审计日志</h3><div class="api-line">POST  /admin/index_wait_hand_msg_exclude_users/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fk_users_id_exclude</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fk_users_id_exclude&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-index_wait_hand_msg_exclude_users-edit"></a><div class="api-block"><h3>接口名称：更新 + 开启操作审计日志</h3><div class="api-line">POST  /admin/index_wait_hand_msg_exclude_users/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fk_users_id_exclude</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fk_users_id_exclude&#34;: 1,
+  &#34;id&#34;: 1,
+  &#34;remark&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-index_wait_hand_msg_exclude_users-destroy"></a><div class="api-block"><h3>接口名称：删除 + 开启操作审计日志</h3><div class="api-line">POST  /admin/index_wait_hand_msg_exclude_users/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>ids</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;ids&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-operate_log"><h2>15、operate_log 操作审计日志</h2><a id="get-admin-operate_log-list"></a><div class="api-block"><h3>接口名称：查询（支持关键词模糊匹配：用户账号、url、form、body 参数）</h3><div class="api-line">GET  /admin/operate_log/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>user_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>url</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>params</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;params&#34;: &#34;&#34;,
+  &#34;url&#34;: &#34;&#34;,
+  &#34;user_name&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-wf_design"><h2>16、wf_design 工作流模板设计 - 相关的路由</h2><a id="get-admin-wf_design-get_one"></a><div class="api-block"><h3>接口名称：查询单条工作流模板设计详情</h3><div class="api-line">GET  /admin/wf_design/get_one</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-wf_design-list"></a><div class="api-block"><h3>接口名称：查询工作流模板设计列表</h3><div class="api-line">GET  /admin/wf_design/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_no_or_name</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>wf_version</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page_name_or_code</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;page_name_or_code&#34;: &#34;&#34;,
+  &#34;wf_no_or_name&#34;: &#34;&#34;,
+  &#34;wf_version&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-wf_design-create"></a><div class="api-block"><h3>接口名称：新增工作流模板设计</h3><div class="api-line">POST  /admin/wf_design/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_version</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page_code</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>fk_add_user_id</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_graph</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_nodeset</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>is_update_executing_wf_tpl</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fk_add_user_id&#34;: 1,
+  &#34;is_update_executing_wf_tpl&#34;: 0,
+  &#34;page_code&#34;: &#34;示例内容&#34;,
+  &#34;page_name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 0,
+  &#34;wf_graph&#34;: &#34;示例内容&#34;,
+  &#34;wf_name&#34;: &#34;示例内容&#34;,
+  &#34;wf_no&#34;: &#34;示例内容&#34;,
+  &#34;wf_nodeset&#34;: &#34;&#34;,
+  &#34;wf_version&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_design-edit"></a><div class="api-block"><h3>接口名称：更新工作流模板设计</h3><div class="api-line">POST  /admin/wf_design/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_version</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page_code</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>fk_add_user_id</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_graph</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_nodeset</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>is_update_executing_wf_tpl</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;fk_add_user_id&#34;: 1,
+  &#34;id&#34;: 1,
+  &#34;is_update_executing_wf_tpl&#34;: 0,
+  &#34;page_code&#34;: &#34;示例内容&#34;,
+  &#34;page_name&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;status&#34;: 0,
+  &#34;wf_graph&#34;: &#34;示例内容&#34;,
+  &#34;wf_name&#34;: &#34;示例内容&#34;,
+  &#34;wf_no&#34;: &#34;示例内容&#34;,
+  &#34;wf_nodeset&#34;: &#34;&#34;,
+  &#34;wf_version&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_design-destroy"></a><div class="api-block"><h3>接口名称：删除工作流模板设计</h3><div class="api-line">POST  /admin/wf_design/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>ids</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;ids&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-wf_approve"><h2>17、wf_approve 工作流审批操作</h2><a id="get-admin-wf_approve-get_cur_step_info"></a><div class="api-block"><h3>接口名称：查询工作流当前步骤信息</h3><div class="api-line">GET  /admin/wf_approve/get_cur_step_info</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>approve_no</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>form_page_code</td><td>string</td><td>query</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;approve_no&#34;: &#34;&#34;,
+  &#34;form_page_code&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-wf_approve-handler_action"></a><div class="api-block"><h3>接口名称：处理工作流操作动作(正常的提交、退回到上一步等)</h3><div class="api-line">POST  /admin/wf_approve/handler_action</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>approve_action</td><td>struct</td><td>json</td><td>否</td><td>{...}</td><td></td></tr><tr><td>approve_action.form_id_uuid</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_commit_user_id</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>approve_action.wf_commit_user_info</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_no</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_name</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_version</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.page_code</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_approve_no</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>approve_action.wf_approve_title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_node_id</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_approve_step_current_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>approve_action.wf_node_type</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.wf_node_title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.is_view</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>approve_action.approve_method</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>approve_action.wf_action</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.approve_ideas</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_action.addition_user_ids</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>approve_action.mention_user_ids</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>sql_expr</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>sql_expr[].type</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>sql_expr[].action</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>sql_expr[].isActive</td><td>bool</td><td>json</td><td>否</td><td>true</td><td></td></tr><tr><td>sql_expr[].jsCode</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>sql_expr[].sqlCode</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>sql_expr[].sqlCodeReplaced</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>sql_expr[].eleId</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params</td><td>struct</td><td>json</td><td>否</td><td>{...}</td><td></td></tr><tr><td>next_node_approve_params.wf_approve_no</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.wf_node_type</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>next_node_approve_params.wf_node_id</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>next_node_approve_params.wf_node_title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>next_node_approve_params.fk_wf_design_info_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params.approve_method</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>next_node_approve_params.approve_set_user_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params.approve_set_user_list[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params.approve_set_user_list[].user_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.approve_set_user_list[].real_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.approve_set_post_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params.approve_set_post_list[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params.approve_set_post_list[].title</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.approve_find_user_by_sql_expr</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.approve_find_user_by_sql_expr_replaced</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.exclude_users</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params.exclude_users[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params.exclude_users[].user_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params.exclude_users[].real_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params_list[].wf_approve_no</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].wf_node_type</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>next_node_approve_params_list[].wf_node_id</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>next_node_approve_params_list[].wf_node_title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>next_node_approve_params_list[].fk_wf_design_info_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params_list[].approve_method</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_user_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_user_list[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_user_list[].user_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_user_list[].real_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_post_list</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_post_list[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params_list[].approve_set_post_list[].title</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].approve_find_user_by_sql_expr</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].approve_find_user_by_sql_expr_replaced</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].exclude_users</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>next_node_approve_params_list[].exclude_users[].id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>next_node_approve_params_list[].exclude_users[].user_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>next_node_approve_params_list[].exclude_users[].real_name</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>current_wf_graph_data</td><td>struct</td><td>json</td><td>否</td><td>{...}</td><td></td></tr><tr><td>current_wf_graph_data.wf_graph</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>current_wf_graph_data.wf_node_set</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>node_line_change_params</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>node_line_change_params[].nodeType</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>node_line_change_params[].eleId</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>node_line_change_params[].status</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;approve_action&#34;: {
+    &#34;addition_user_ids&#34;: &#34;&#34;,
+    &#34;approve_ideas&#34;: &#34;示例内容&#34;,
+    &#34;approve_method&#34;: 1,
+    &#34;form_id_uuid&#34;: &#34;示例内容&#34;,
+    &#34;is_view&#34;: 0,
+    &#34;mention_user_ids&#34;: &#34;&#34;,
+    &#34;page_code&#34;: &#34;示例内容&#34;,
+    &#34;wf_action&#34;: &#34;示例内容&#34;,
+    &#34;wf_approve_no&#34;: &#34;&#34;,
+    &#34;wf_approve_step_current_id&#34;: 0,
+    &#34;wf_approve_title&#34;: &#34;示例内容&#34;,
+    &#34;wf_commit_user_id&#34;: 1,
+    &#34;wf_commit_user_info&#34;: &#34;示例内容&#34;,
+    &#34;wf_name&#34;: &#34;示例内容&#34;,
+    &#34;wf_no&#34;: &#34;示例内容&#34;,
+    &#34;wf_node_id&#34;: &#34;示例内容&#34;,
+    &#34;wf_node_title&#34;: &#34;示例内容&#34;,
+    &#34;wf_node_type&#34;: &#34;示例内容&#34;,
+    &#34;wf_version&#34;: &#34;示例内容&#34;
+  },
+  &#34;current_wf_graph_data&#34;: {
+    &#34;wf_graph&#34;: &#34;示例内容&#34;,
+    &#34;wf_node_set&#34;: &#34;示例内容&#34;
+  },
+  &#34;next_node_approve_params&#34;: {
+    &#34;approve_find_user_by_sql_expr&#34;: &#34;&#34;,
+    &#34;approve_find_user_by_sql_expr_replaced&#34;: &#34;&#34;,
+    &#34;approve_method&#34;: 1,
+    &#34;approve_set_post_list&#34;: [
+      {
+        &#34;id&#34;: 0,
+        &#34;title&#34;: &#34;&#34;
+      }
+    ],
+    &#34;approve_set_user_list&#34;: [
+      {
+        &#34;id&#34;: 0,
+        &#34;real_name&#34;: &#34;&#34;,
+        &#34;user_name&#34;: &#34;&#34;
+      }
+    ],
+    &#34;exclude_users&#34;: [
+      {
+        &#34;id&#34;: 0,
+        &#34;real_name&#34;: &#34;&#34;,
+        &#34;user_name&#34;: &#34;&#34;
+      }
+    ],
+    &#34;fk_wf_design_info_id&#34;: 0,
+    &#34;wf_approve_no&#34;: &#34;&#34;,
+    &#34;wf_node_id&#34;: &#34;示例内容&#34;,
+    &#34;wf_node_title&#34;: &#34;示例内容&#34;,
+    &#34;wf_node_type&#34;: &#34;示例内容&#34;
+  },
+  &#34;next_node_approve_params_list&#34;: [
+    {
+      &#34;approve_find_user_by_sql_expr&#34;: &#34;&#34;,
+      &#34;approve_find_user_by_sql_expr_replaced&#34;: &#34;&#34;,
+      &#34;approve_method&#34;: 1,
+      &#34;approve_set_post_list&#34;: [
+        {
+          &#34;id&#34;: 0,
+          &#34;title&#34;: &#34;&#34;
+        }
+      ],
+      &#34;approve_set_user_list&#34;: [
+        {
+          &#34;id&#34;: 0,
+          &#34;real_name&#34;: &#34;&#34;,
+          &#34;user_name&#34;: &#34;&#34;
+        }
+      ],
+      &#34;exclude_users&#34;: [
+        {
+          &#34;id&#34;: 0,
+          &#34;real_name&#34;: &#34;&#34;,
+          &#34;user_name&#34;: &#34;&#34;
+        }
+      ],
+      &#34;fk_wf_design_info_id&#34;: 0,
+      &#34;wf_approve_no&#34;: &#34;&#34;,
+      &#34;wf_node_id&#34;: &#34;示例内容&#34;,
+      &#34;wf_node_title&#34;: &#34;示例内容&#34;,
+      &#34;wf_node_type&#34;: &#34;示例内容&#34;
+    }
+  ],
+  &#34;node_line_change_params&#34;: [
+    {
+      &#34;eleId&#34;: &#34;&#34;,
+      &#34;nodeType&#34;: &#34;&#34;,
+      &#34;status&#34;: &#34;&#34;
+    }
+  ],
+  &#34;sql_expr&#34;: [
+    {
+      &#34;action&#34;: &#34;&#34;,
+      &#34;eleId&#34;: &#34;&#34;,
+      &#34;isActive&#34;: true,
+      &#34;jsCode&#34;: &#34;&#34;,
+      &#34;sqlCode&#34;: &#34;&#34;,
+      &#34;sqlCodeReplaced&#34;: &#34;&#34;,
+      &#34;type&#34;: &#34;&#34;
+    }
+  ]
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-save_current_step"></a><div class="api-block"><h3>接口名称：保存当前步骤审批信息</h3><div class="api-line">POST  /admin/wf_approve/save_current_step</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_action</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_approve_title</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_commit_user_info</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_approve_no</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>wf_version</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>form_id_uuid</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_node_type</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_node_id</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_node_title</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_method</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_commit_user_id</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>mention_user_ids</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>wf_approve_ideas</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>wf_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_name</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page_code</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>sql_code</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;approve_method&#34;: 1,
+  &#34;form_id_uuid&#34;: &#34;示例内容&#34;,
+  &#34;mention_user_ids&#34;: &#34;&#34;,
+  &#34;page_code&#34;: &#34;示例内容&#34;,
+  &#34;sql_code&#34;: &#34;&#34;,
+  &#34;wf_action&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_ideas&#34;: &#34;&#34;,
+  &#34;wf_approve_no&#34;: &#34;&#34;,
+  &#34;wf_approve_title&#34;: &#34;示例内容&#34;,
+  &#34;wf_commit_user_id&#34;: 1,
+  &#34;wf_commit_user_info&#34;: &#34;示例内容&#34;,
+  &#34;wf_name&#34;: &#34;示例内容&#34;,
+  &#34;wf_no&#34;: &#34;示例内容&#34;,
+  &#34;wf_node_id&#34;: &#34;示例内容&#34;,
+  &#34;wf_node_title&#34;: &#34;示例内容&#34;,
+  &#34;wf_node_type&#34;: &#34;示例内容&#34;,
+  &#34;wf_version&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-recall_backtostart"></a><div class="api-block"><h3>接口名称：撤回 + 退回到开始节点</h3><div class="api-line">POST  /admin/wf_approve/recall_backtostart</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>back_to</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_approve_step_current_id</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_approve_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>node_type</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>approve_ideas</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>mention_user_ids</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;approve_ideas&#34;: &#34;示例内容&#34;,
+  &#34;back_to&#34;: 1,
+  &#34;mention_user_ids&#34;: &#34;&#34;,
+  &#34;node_type&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_no&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_step_current_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-cur_step_add_approve_user"></a><div class="api-block"><h3>接口名称：提交时支持 加签（前置）</h3><div class="api-line">POST  /admin/wf_approve/cur_step_add_approve_user</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_approve_step_current_id</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_approve_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>addition_user_ids</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>wf_approve_ideas</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>sql_code</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;addition_user_ids&#34;: &#34;&#34;,
+  &#34;sql_code&#34;: &#34;&#34;,
+  &#34;wf_approve_ideas&#34;: &#34;&#34;,
+  &#34;wf_approve_no&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_step_current_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-wf_finish_notify"></a><div class="api-block"><h3>接口名称：工作流完成 - 抄送流程</h3><div class="api-line">POST  /admin/wf_approve/wf_finish_notify</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_approve_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_approve_step_current_id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>wf_node_id</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>mention_user_ids</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;mention_user_ids&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_no&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_step_current_id&#34;: 1,
+  &#34;wf_node_id&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-read_mention_msg"></a><div class="api-block"><h3>接口名称：阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号)</h3><div class="api-line">POST  /admin/wf_approve/read_mention_msg</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_approve_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;wf_approve_no&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-wf_abort"></a><div class="api-block"><h3>接口名称：中止流程</h3><div class="api-line">POST  /admin/wf_approve/wf_abort</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>form_id_uuid</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>wf_approve_cur_step_id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>page_code</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;form_id_uuid&#34;: &#34;示例内容&#34;,
+  &#34;page_code&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_cur_step_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-wf_approve-intervention_steps"></a><div class="api-block"><h3>接口名称：流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点</h3><div class="api-line">GET  /admin/wf_approve/intervention_steps</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>approve_no</td><td>string</td><td>query</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;approve_no&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-wf_approve-intervention_step_join_users"></a><div class="api-block"><h3>接口名称：流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息</h3><div class="api-line">GET  /admin/wf_approve/intervention_step_join_users</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_approve_step_current_id</td><td>int</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;wf_approve_step_current_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-wf_approve-intervention_confirm"></a><div class="api-block"><h3>接口名称：流程干预 - 干预确认(参数使用json方式一次性提交)</h3><div class="api-line">POST  /admin/wf_approve/intervention_confirm</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>target_step_id</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>approve_method</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>is_delete_history</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>join_approve_users_id</td><td>object[]</td><td>json</td><td>是</td><td>[{...}]</td><td></td></tr><tr><td>join_approve_users_id[].user_id</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>join_approve_users_id[].status</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;approve_method&#34;: 1,
+  &#34;is_delete_history&#34;: 0,
+  &#34;join_approve_users_id&#34;: [
+    {
+      &#34;status&#34;: 0,
+      &#34;user_id&#34;: 1
+    }
+  ],
+  &#34;target_step_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-wf_approve-wf_destroy"></a><div class="api-block"><h3>接口名称：删除流程</h3><div class="api-line">POST  /admin/wf_approve/wf_destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>wf_approve_no</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>form_id_uuid</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page_code</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;form_id_uuid&#34;: &#34;示例内容&#34;,
+  &#34;page_code&#34;: &#34;示例内容&#34;,
+  &#34;wf_approve_no&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-wf_manage"><h2>18、wf_manage 工作流管理</h2><a id="get-admin-wf_manage-list"></a><div class="api-block"><h3>接口名称：查询工作流管理列表</h3><div class="api-line">GET  /admin/wf_manage/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>wf_no</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>tags</td><td>string</td><td>query</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;tags&#34;: &#34;示例内容&#34;,
+  &#34;title&#34;: &#34;&#34;,
+  &#34;wf_no&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-wf_manage-my_wait_list"></a><div class="api-block"><h3>接口名称：查询我的待办列表</h3><div class="api-line">GET  /admin/wf_manage/my_wait_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="get-admin-wf_manage-get_business_one_item"></a><div class="api-block"><h3>接口名称：根据业务表单编码 + id 查询被审批的不同业务表的单条数据</h3><div class="api-line">GET  /admin/wf_manage/get_business_one_item</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>form_id_uuid</td><td>string</td><td>query</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>form_page_code</td><td>string</td><td>query</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;form_id_uuid&#34;: &#34;示例内容&#34;,
+  &#34;form_page_code&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><section class="group panel" id="group-leave_request"><h2>19、leave_request 请假业务表单</h2><a id="get-admin-leave_request-list"></a><div class="api-block"><h3>接口名称：查询</h3><div class="api-line">GET  /admin/leave_request/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;title&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-leave_request-create"></a><div class="api-block"><h3>接口名称：新增</h3><div class="api-line">POST  /admin/leave_request/create</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>type</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>start_datetime</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>end_datetime</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>request_range</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>reason</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>form_page_code</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>approve_no</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>approve_cur_node</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>wf_is_started</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_commit_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_commit_user_info</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;approve_cur_node&#34;: &#34;&#34;,
+  &#34;approve_no&#34;: &#34;&#34;,
+  &#34;end_datetime&#34;: &#34;示例内容&#34;,
+  &#34;form_page_code&#34;: &#34;&#34;,
+  &#34;reason&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;request_range&#34;: 1,
+  &#34;start_datetime&#34;: &#34;示例内容&#34;,
+  &#34;status&#34;: 0,
+  &#34;title&#34;: &#34;示例内容&#34;,
+  &#34;type&#34;: 1,
+  &#34;wf_commit_user_id&#34;: 0,
+  &#34;wf_commit_user_info&#34;: &#34;&#34;,
+  &#34;wf_is_started&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-leave_request-edit"></a><div class="api-block"><h3>接口名称：更新</h3><div class="api-line">POST  /admin/leave_request/edit</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>type</td><td>int</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>status</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>start_datetime</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>end_datetime</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>request_range</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr><tr><td>reason</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>remark</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>form_page_code</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>approve_no</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>approve_cur_node</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>wf_is_started</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_commit_user_id</td><td>int</td><td>form-data</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_commit_user_info</td><td>string</td><td>form-data</td><td>否</td><td></td><td></td></tr><tr><td>id</td><td>float64</td><td>form-data</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;approve_cur_node&#34;: &#34;&#34;,
+  &#34;approve_no&#34;: &#34;&#34;,
+  &#34;end_datetime&#34;: &#34;示例内容&#34;,
+  &#34;form_page_code&#34;: &#34;&#34;,
+  &#34;id&#34;: 1,
+  &#34;reason&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;request_range&#34;: 1,
+  &#34;start_datetime&#34;: &#34;示例内容&#34;,
+  &#34;status&#34;: 0,
+  &#34;title&#34;: &#34;示例内容&#34;,
+  &#34;type&#34;: 1,
+  &#34;wf_commit_user_id&#34;: 0,
+  &#34;wf_commit_user_info&#34;: &#34;&#34;,
+  &#34;wf_is_started&#34;: 0
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-leave_request-destroy"></a><div class="api-block"><h3>接口名称：删除</h3><div class="api-line">POST  /admin/leave_request/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>ids</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;ids&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div></section><section class="group panel" id="group-purchase_contract"><h2>20、purchase_contract 采购合同（主表+明细子表） - 需要审批流程</h2><a id="get-admin-purchase_contract-list"></a><div class="api-block"><h3>接口名称：查询采购合同列表</h3><div class="api-line">GET  /admin/purchase_contract/list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>query</td><td>否</td><td></td><td></td></tr><tr><td>type</td><td>int</td><td>query</td><td>是</td><td>1</td><td></td></tr><tr><td>page</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr><tr><td>limit</td><td>float64</td><td>query</td><td>否</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;limit&#34;: 1,
+  &#34;page&#34;: 1,
+  &#34;title&#34;: &#34;&#34;,
+  &#34;type&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div><a id="post-admin-purchase_contract-create"></a><div class="api-block"><h3>接口名称：新增 + 开启操作审计日志</h3><div class="api-line">POST  /admin/purchase_contract/create</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>fk_users_id_draft</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>type</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>part_a_company</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>total_money</td><td>float64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>summary</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>file_path</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>wf_commit_user_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_commit_user_info</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>children[].id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].fk_purchase_contract_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].name</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>children[].spec</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children[].num</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>children[].price</td><td>float64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].total</td><td>float64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children[].created_at</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children[].updated_at</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children_deleted_ids</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;children&#34;: [
+    {
+      &#34;created_at&#34;: &#34;&#34;,
+      &#34;fk_purchase_contract_id&#34;: 0,
+      &#34;id&#34;: 0,
+      &#34;name&#34;: &#34;示例内容&#34;,
+      &#34;num&#34;: 1,
+      &#34;price&#34;: 0,
+      &#34;remark&#34;: &#34;&#34;,
+      &#34;spec&#34;: &#34;&#34;,
+      &#34;total&#34;: 0,
+      &#34;updated_at&#34;: &#34;&#34;
+    }
+  ],
+  &#34;children_deleted_ids&#34;: &#34;&#34;,
+  &#34;file_path&#34;: &#34;&#34;,
+  &#34;fk_users_id_draft&#34;: 1,
+  &#34;part_a_company&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;summary&#34;: &#34;&#34;,
+  &#34;title&#34;: &#34;示例内容&#34;,
+  &#34;total_money&#34;: 0,
+  &#34;type&#34;: 1,
+  &#34;wf_commit_user_id&#34;: 0,
+  &#34;wf_commit_user_info&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-purchase_contract-edit"></a><div class="api-block"><h3>接口名称：更新 + 开启操作审计日志</h3><div class="api-line">POST  /admin/purchase_contract/edit</div><div class="api-line">鉴权：需要 token        入参类型：json</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>id</td><td>float64</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>title</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>fk_users_id_draft</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>type</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>part_a_company</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>total_money</td><td>float64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>summary</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>file_path</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>wf_commit_user_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>wf_commit_user_info</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children</td><td>object[]</td><td>json</td><td>否</td><td>[{...}]</td><td></td></tr><tr><td>children[].id</td><td>int64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].fk_purchase_contract_id</td><td>int</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].name</td><td>string</td><td>json</td><td>是</td><td>示例内容</td><td></td></tr><tr><td>children[].spec</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children[].num</td><td>int</td><td>json</td><td>是</td><td>1</td><td></td></tr><tr><td>children[].price</td><td>float64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].total</td><td>float64</td><td>json</td><td>否</td><td>0</td><td></td></tr><tr><td>children[].remark</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children[].created_at</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children[].updated_at</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr><tr><td>children_deleted_ids</td><td>string</td><td>json</td><td>否</td><td></td><td></td></tr></table><div class="api-line">入参示例（json）：</div><pre><code>{
+  &#34;children&#34;: [
+    {
+      &#34;created_at&#34;: &#34;&#34;,
+      &#34;fk_purchase_contract_id&#34;: 0,
+      &#34;id&#34;: 0,
+      &#34;name&#34;: &#34;示例内容&#34;,
+      &#34;num&#34;: 1,
+      &#34;price&#34;: 0,
+      &#34;remark&#34;: &#34;&#34;,
+      &#34;spec&#34;: &#34;&#34;,
+      &#34;total&#34;: 0,
+      &#34;updated_at&#34;: &#34;&#34;
+    }
+  ],
+  &#34;children_deleted_ids&#34;: &#34;&#34;,
+  &#34;file_path&#34;: &#34;&#34;,
+  &#34;fk_users_id_draft&#34;: 1,
+  &#34;id&#34;: 1,
+  &#34;part_a_company&#34;: &#34;示例内容&#34;,
+  &#34;remark&#34;: &#34;&#34;,
+  &#34;summary&#34;: &#34;&#34;,
+  &#34;title&#34;: &#34;示例内容&#34;,
+  &#34;total_money&#34;: 0,
+  &#34;type&#34;: 1,
+  &#34;wf_commit_user_id&#34;: 0,
+  &#34;wf_commit_user_info&#34;: &#34;&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="post-admin-purchase_contract-destroy"></a><div class="api-block"><h3>接口名称：批量删除 + 开启操作审计日志</h3><div class="api-line">POST  /admin/purchase_contract/destroy</div><div class="api-line">鉴权：需要 token        入参类型：form-data</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>ids</td><td>string</td><td>form-data</td><td>是</td><td>示例内容</td><td></td></tr></table><div class="api-line">入参示例（form-data）：</div><pre><code>{
+  &#34;ids&#34;: &#34;示例内容&#34;
+}
+</code></pre><div class="api-line"><b>出参：</b></div><pre><code>{
+  &#34;code&#34;: 200,  // 业务状态码
+  &#34;msg&#34;: &#34;Success&#34;,  // 提示信息
+  &#34;data&#34;: &#34;&#34;,  // 业务数据
+}
+</code></pre><div class="src warn">出参来源：统一模板（写操作接口，未真实执行）</div></div><a id="get-admin-purchase_contract-children_list"></a><div class="api-block"><h3>接口名称：根据主表id查询明细子表数据</h3><div class="api-line">GET  /admin/purchase_contract/children_list</div><div class="api-line">鉴权：需要 token        入参类型：query</div><div class="api-line"><b>入参：</b></div><table><tr><th>字段名称</th><th>类型</th><th>入参类型</th><th>是否必填</th><th>示例值</th><th>字段含义解释</th></tr><tr><td>fk_purchase_contract_id</td><td>int</td><td>query</td><td>是</td><td>1</td><td></td></tr></table><div class="api-line">入参示例（query）：</div><pre><code>{
+  &#34;fk_purchase_contract_id&#34;: 1
+}
+</code></pre><div class="api-line"><b>出参：</b></div><div class="api-line"><b>（未获取出参）</b></div><div class="src warn">出参来源：未采样（web 服务未启动或请求失败）</div></div></section><div class="pending-box panel" id="panel-pending"><h2>出参含义待补充清单（0）</h2><p>无，全部出参字段含义已补充。</p></div></div></main></div>
+<script>
+// 面板切换：右侧内容区同一时刻只显示一个章节
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+  var t = document.getElementById(id);
+  if (t) t.classList.add('active');
+  document.querySelector('.content').scrollTop = 0;
+}
+function setActive(el) {
+  document.querySelectorAll('.intro-link, .nav-link, .group-apis a').forEach(function (x) { x.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+// 点击路由组标题：显示该组面板，并切换展开/收起子列表
+function openGroup(head, panelId) {
+  showPanel(panelId);
+  setActive(null);
+  var ul = head.nextElementSibling;
+  if (ul.classList.contains('closed')) {
+    ul.classList.remove('closed');
+    head.classList.remove('closed');
+  } else {
+    ul.classList.add('closed');
+    head.classList.add('closed');
+  }
+}
+// 点击具体接口：显示该组面板并滚动到接口位置
+function openApi(a, panelId, anchor) {
+  showPanel(panelId);
+  setActive(a);
+  var ul = a.closest ? a.closest('ul.group-apis') : null;
+  if (ul) {
+    ul.classList.remove('closed');
+    if (ul.previousElementSibling) ul.previousElementSibling.classList.remove('closed');
+  }
+  var t = document.getElementById(anchor);
+  if (t) t.scrollIntoView({ block: 'start' });
+}
+// 搜索左侧菜单：匹配路由组名称/注释、接口路径（不搜索正文）。
+// 只要组或组内任一接口命中，整个组（含全部子接口）都完整显示并自动展开。
+function searchMenu() {
+  var kw = document.getElementById('search-input').value.trim().toLowerCase();
+  var groups = document.querySelectorAll('nav .group');
+  var empty = document.getElementById('search-empty');
+  var hit = 0;
+  groups.forEach(function (g) {
+    var head = g.querySelector('.group-head');
+    var ul = g.querySelector('.group-apis');
+    if (kw === '') {
+      g.style.display = '';
+      ul.querySelectorAll('a').forEach(function (a) { a.parentElement.style.display = ''; });
+      hit++;
+      return;
+    }
+    var matched = head.textContent.toLowerCase().indexOf(kw) !== -1;
+    if (!matched) {
+      var items = ul.querySelectorAll('a');
+      for (var i = 0; i < items.length; i++) {
+        var t = (items[i].textContent + ' ' + (items[i].title || '')).toLowerCase();
+        if (t.indexOf(kw) !== -1) { matched = true; break; }
+      }
+    }
+    if (matched) {
+      // 命中：整组 + 全部子接口完整显示，并自动展开
+      g.style.display = '';
+      ul.querySelectorAll('a').forEach(function (a) { a.parentElement.style.display = ''; });
+      ul.classList.remove('closed');
+      head.classList.remove('closed');
+      hit++;
+    } else {
+      g.style.display = 'none';
+    }
+  });
+  empty.style.display = (kw !== '' && hit === 0) ? 'block' : 'none';
+}
+// 左右分隔条拖动：调整侧边栏宽度（200px ~ 屏宽的一半）
+(function () {
+  var resizer = document.getElementById('resizer');
+  var sidebar = document.querySelector('.sidebar');
+  var startX = 0, startW = 0, dragging = false;
+  resizer.addEventListener('mousedown', function (e) {
+    dragging = true;
+    startX = e.clientX;
+    startW = sidebar.getBoundingClientRect().width;
+    resizer.classList.add('dragging');
+    document.body.classList.add('resizing');
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    var w = startW + (e.clientX - startX);
+    var max = Math.floor(window.innerWidth / 2);
+    if (w < 200) w = 200;
+    if (w > max) w = max;
+    sidebar.style.width = w + 'px';
+    sidebar.style.minWidth = w + 'px';
+  });
+  document.addEventListener('mouseup', function () {
+    if (!dragging) return;
+    dragging = false;
+    resizer.classList.remove('dragging');
+    document.body.classList.remove('resizing');
+  });
+})();
+</script>
+</body>
+</html>

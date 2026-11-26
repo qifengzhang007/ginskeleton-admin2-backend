@@ -1,4 +1,4 @@
----
+﻿---
 name: 后端api新接口开发、api接口调用链追踪
 description: 当用户需要新开发后端api接口，或者修改、升级已有api接口功能，请通过本文档提供的信息，可以快速锁定具体的接口调用链代码。
 ---
@@ -196,190 +196,53 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 |POST| /admin/users/edit | ✅️ |
 |POST| /admin/users/destroy | ✅️ |
 
+
 4.3 输出前端请求接口时所需要的js文件接口内容
-为了前端 SKILL 更加友好识别后端接口的入参、输出结果，请按照如下模板输出前端接口所需要的接口定义js文件内容，用户只需要复制到前端接口目录，即可被前端项目识别，调用。
-以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
+后端接口开发完毕后，按以下流程输出前端接口文件内容（接口详情不再手写，全部通过 MCP 查询获取）：
 
-```feonted-api-template.js
-import axios from '@/libs/api_request'  // 固定导入的前端 axios 基础功能包
+4.3.1 生成并补全接口文档（必做）
+1. 接口开发完成后，调用 MCP 工具 `gen_api`（参数 entry=入口类型 web/api/grpc，用户未明确时先询问；参数 groups=本次开发的路由组名称，如 `purchase_contract`；多个用英文逗号拼接；`all` 表示全部），生成 `docs-api/<entry>/<路由组>.md` 接口文档。
+2. 若 gen_api 返回「待补充字段清单」：通过 mcp dbx 连接本地开发 mysql（数据库名以 config/gorm_v2.yml 为准），结合各接口的出参字段名与所在业务模块，从数据库表字段注释提取核心含义（枚举字段列出枚举值），写入 `docs-api/<entry>/field-notes.yml`（按接口路径分组，格式：字段名: 含义）。只读取数据库，不修改任何数据与后端业务代码。
+3. 再次调用 `gen_api` 重新生成，直到待补充字段为 0。
 
-// list-查询接口输入参数：
-/**
-{
-"title":"",  // 合同标题
-"type":-1,  // -1：所有合同类型，其他枚举值合同类型：1|固定资产合同；2|无形资产合同(软件类)；3|框架协议合同
-"page":1,  // 页码
-"limit":20  // 每页数量，默认20条
-}
- */
+4.3.2 输出简洁的 js-api 片段
+接口详情（入参、出参、注释）通过 MCP `query_api`（如 groups=purchase_contract）查询获取，js 文件只保留函数定义。以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
+
+```js-api
+import axios from '@/libs/api_request'
+
+// 请查询 gin-skeleton-admin2-mcp-api 获取 purchase_contract 的所有接口入参、出参、注释
+
 export const list = (params) => {
     return axios.get('/purchase_contract/list', params)
 }
-// list-查询接口后台输出数据：
-/**
-{
-  "code": 200,
-  "msg": "Success",
-  "data": {
-    "count": 12,
-    "data": [
-      {
-        "id": 3,
-        "created_at": "2026-10-31 10:20:11",
-        "updated_at": "2026-10-31 10:20:11",
-        "title": "2026年度服务器采购合同",
-        "fk_users_id_draft": 1,
-        "type": 1,
-        "part_a_company": "XX科技有限公司",
-        "total_money": 128000.00,
-        "summary": "采购机架式服务器4台",
-        "file_path": "/public/uploads/20261031/contract_3.pdf",
-        "remark": "",
-        "fk_users_id_draft_name": "admin",
-        "type_name": "固定资产合同",
-        "detail_counts": 4
-      }
-    ]
-  }
-}
- */
-
-// 如果涉及到子表接口查询，那么需要定义子表数据查询接口，如果只有单表业务就不需要定义子表查询接口
-// childrenList-子表查询接口输入参数：
-/**
-{
-  "fk_purchase_contract_id": 3
-}
+// 主表+子表业务才有子表查询接口，单表业务无需定义
 export const childrenList = (fk_purchase_contract_id) => {
     return axios.get('/purchase_contract/children_list', {"fk_purchase_contract_id": fk_purchase_contract_id})
 }
-// childrenList-子表查询接口后台输出数据：
-/**
-{
-  "code": 200,
-  "msg": "Success",
-  "data": {
-    "count": 2,
-    "data": [
-      {
-        "id": 7,
-        "fk_purchase_contract_id": 3,
-        "name": "机架式服务器",
-        "spec": "2U/64G/2*1T SSD",
-        "num": 4,
-        "price": 30000.00,
-        "total": 120000.00,
-        "remark": ""
-      }
-    ]
-  }
-}
- */
 
-
-// create-新增接口输入参数：
-//如果是单表业务，新增数据时，前端提交函数为 axios.post，前端提交数据时会按照content-type:application/x-www-form-urlencoded提交。
-//如果是主表+子表业务，前端提交函数为 axios.post_raw，前端提交数据时会按照content-type:application/json; charset=utf-8 提交。
-/**
-{
-  "title": "2026年度服务器采购合同",
-  "fk_users_id_draft": 1,
-  "type": 1,
-  "part_a_company": "XX科技有限公司",
-  "total_money": 128000,
-  "summary": "采购机架式服务器4台",
-  "file_path": "/public/uploads/20261031/contract_3.pdf",
-  "remark": "含三年维保",
-  "children": [
-    {
-      "name": "机架式服务器",
-      "spec": "2U/64G/2*1T SSD",
-      "num": 4,
-      "price": 30000,
-      "total": 120000,
-      "remark": ""
-    }
-  ]
-}
- */
 export const create = (data) => {
     return axios.post_raw('/purchase_contract/create', data)
 }
-// create-新增接口后台输出数据：
-/**
-{
-  "code": 200,
-  "msg": "Success",
-  "data": ""
-}
-*/
 
-// edit-编辑/修改接口输入参数：
-//如果是单表业务，编辑数据时，前端提交函数为 axios.post，前端提交数据时会按照content-type:application/x-www-form-urlencoded提交。
-//如果是主表+子表业务，编辑数据时，前端提交函数为 axios.post_raw，前端提交数据时会按照content-type:application/json; charset=utf-8 提交。
-/**
-{
-  "id": 3,
-  "title": "2026年度服务器采购合同(修订)",
-  "fk_users_id_draft": 1,
-  "type": 1,
-  "part_a_company": "XX科技有限公司",
-  "total_money": 135000,
-  "summary": "采购机架式服务器4台+交换机1台",
-  "file_path": "/public/uploads/20261031/contract_3_v2.pdf",
-  "remark": "",
-  "children_deleted_ids": "9,10",
-  "children": [
-    {
-      "id": 7,
-      "fk_purchase_contract_id": 3,
-      "name": "机架式服务器",
-      "spec": "2U/64G/2*1T SSD",
-      "num": 4,
-      "price": 30000,
-      "total": 120000,
-      "remark": ""
-    },
-    {
-      "id": 0,
-      "name": "万兆交换机",
-      "spec": "24口",
-      "num": 1,
-      "price": 15000,
-      "total": 15000,
-      "remark": "新增明细"
-    }
-  ]
-}
- */
 export const edit = (data) => {
     return axios.post_raw('/purchase_contract/edit', data)
 }
-// edit-编辑接口后台输出数据：
-/**
-{
-    "code": 200,
-    "data": 200,
-    "msg": "Success"
-}
-*/
 
-// destroy-批量删除接口输入参数：
-/**
-{
-  "ids": "3,4"
-}
- */
 export const destroy = (ids) => {
     return axios.post('/purchase_contract/destroy', { ids: ids })
 }
-// destroy-批量删除接口后台输出数据：
-/**
-{
-    "code": 200,  // 只有200表示操作成功
-    "data": "",
-    "msg": "Success"
-}
- */
-
 ```
+
+函数内调用方式由接口提交格式决定：
+
+| 接口提交格式 | 前端调用 |
+| --- | --- |
+| GET（query） | `axios.get(url, params)` |
+| POST + 表单（单表业务） | `axios.post(url, data)` |
+| POST + JSON（主表+子表业务） | `axios.post_raw(url, data)` |
+
+4.3.3 首次使用 MCP 的人工操作（一次性）
+1. 在 `docs-api-mcp/` 目录内执行 `go build -o docs-api-mcp.exe .` 编译 MCP。
+2. 手动执行一次 `go run cmd/cli/main.go gen-api all`，得到 `docs-api/trae-mcp.json`（每次执行 gen-api 都会自动更新该文件并在控制台打印）。
+3. 把 `trae-mcp.json` 的内容添加到后端与前端两个工作区的 Trae MCP 配置中。

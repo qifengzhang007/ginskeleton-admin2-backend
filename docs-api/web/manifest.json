@@ -1,0 +1,777 @@
+{
+  "project_key": "gin-skeleton-admin2",
+  "description": "gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分",
+  "mcp_name": "GS22ApiMcp-mcp-api",
+  "generated_at": "2026-11-26 20:39:28",
+  "groups": [
+    {
+      "name": "root",
+      "comment": "",
+      "file": "root.md",
+      "api_count": 3,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 3,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "GET",
+          "method": "GET",
+          "path": "/",
+          "anchor": "get-"
+        },
+        {
+          "title": "处理静态资源",
+          "method": "GET",
+          "path": "/public/*filepath",
+          "anchor": "get-public-*filepath"
+        },
+        {
+          "title": "创建一个调试路由 - 测试定时任务-提交流畅审批中的定时节点",
+          "method": "GET",
+          "path": "/debug",
+          "anchor": "get-debug"
+        }
+      ]
+    },
+    {
+      "name": "captcha",
+      "comment": "验证码路由",
+      "file": "captcha.md",
+      "api_count": 3,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 3,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "验证码业务，该业务无需专门校验参数，所以可以直接调用控制器",
+          "method": "GET",
+          "path": "/captcha/",
+          "anchor": "get-captcha"
+        },
+        {
+          "title": ":captcha_id",
+          "method": "GET",
+          "path": "/captcha/:captcha_id",
+          "anchor": "get-captcha--captcha_id"
+        },
+        {
+          "title": ":captcha_value",
+          "method": "GET",
+          "path": "/captcha/:captcha_id/:captcha_value",
+          "anchor": "get-captcha--captcha_id--captcha_value"
+        }
+      ]
+    },
+    {
+      "name": "admin",
+      "comment": "创建一个后端接口路由组",
+      "file": "admin.md",
+      "api_count": 1,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "创建一个websocket,如果ws需要账号密码登录才能使用，就写在需要鉴权的分组，这里暂定是开放式…",
+          "method": "GET",
+          "path": "/admin/ws",
+          "anchor": "get-admin-ws"
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "comment": "用户组路由",
+      "file": "users.md",
+      "api_count": 10,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 10,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "用户登录路由",
+          "method": "POST",
+          "path": "/admin/users/login",
+          "anchor": "post-admin-users-login"
+        },
+        {
+          "title": "刷新token，当过期的token在允许失效的延长时间范围内，用旧token换取新token",
+          "method": "POST",
+          "path": "/admin/users/refreshtoken",
+          "anchor": "post-admin-users-refreshtoken"
+        },
+        {
+          "title": "查询用户列表",
+          "method": "GET",
+          "path": "/admin/users/list",
+          "anchor": "get-admin-users-list"
+        },
+        {
+          "title": "新增 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/users/create",
+          "anchor": "post-admin-users-create"
+        },
+        {
+          "title": "更新 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/users/edit",
+          "anchor": "post-admin-users-edit"
+        },
+        {
+          "title": "删除 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/users/destroy",
+          "anchor": "post-admin-users-destroy"
+        },
+        {
+          "title": "用户获取动态菜单",
+          "method": "GET",
+          "path": "/admin/users/info",
+          "anchor": "get-admin-users-info"
+        },
+        {
+          "title": "获取个人信息，每个用户获取属于自己的账号信息",
+          "method": "GET",
+          "path": "/admin/users/personal_info",
+          "anchor": "get-admin-users-personal_info"
+        },
+        {
+          "title": "编辑个人信息",
+          "method": "POST",
+          "path": "/admin/users/personal_edit",
+          "anchor": "post-admin-users-personal_edit"
+        },
+        {
+          "title": "用户获取视图页面拥有的权限按钮",
+          "method": "GET",
+          "path": "/admin/users/has_view_button_list",
+          "anchor": "get-admin-users-has_view_button_list"
+        }
+      ]
+    },
+    {
+      "name": "jimu_report_url",
+      "comment": "积木报表请求的地址-鉴权校验路由",
+      "file": "jimu_report_url.md",
+      "api_count": 1,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表",
+          "method": "POST",
+          "path": "/admin/jimu_report_url/is_allow_visitor",
+          "anchor": "post-admin-jimu_report_url-is_allow_visitor"
+        }
+      ]
+    },
+    {
+      "name": "upload",
+      "comment": "文件上传公共路由",
+      "file": "upload.md",
+      "api_count": 1,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "上传文件",
+          "method": "POST",
+          "path": "/admin/upload/files",
+          "anchor": "post-admin-upload-files"
+        }
+      ]
+    },
+    {
+      "name": "organization",
+      "comment": "组织机构、岗位",
+      "file": "organization.md",
+      "api_count": 6,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 6,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "根据fid查询组织机构、岗位列表",
+          "method": "GET",
+          "path": "/admin/organization/get_by_fid",
+          "anchor": "get-admin-organization-get_by_fid"
+        },
+        {
+          "title": "根据组织机构名称查询组织机构列表",
+          "method": "GET",
+          "path": "/admin/organization/get_org_list_by_names",
+          "anchor": "get-admin-organization-get_org_list_by_names"
+        },
+        {
+          "title": "查询组织机构、岗位列表",
+          "method": "GET",
+          "path": "/admin/organization/list",
+          "anchor": "get-admin-organization-list"
+        },
+        {
+          "title": "新增组织机构、岗位",
+          "method": "POST",
+          "path": "/admin/organization/create",
+          "anchor": "post-admin-organization-create"
+        },
+        {
+          "title": "更新组织机构、岗位",
+          "method": "POST",
+          "path": "/admin/organization/edit",
+          "anchor": "post-admin-organization-edit"
+        },
+        {
+          "title": "删除组织机构、岗位",
+          "method": "POST",
+          "path": "/admin/organization/destroy",
+          "anchor": "post-admin-organization-destroy"
+        }
+      ]
+    },
+    {
+      "name": "post_members",
+      "comment": "岗位成员",
+      "file": "post_members.md",
+      "api_count": 5,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 5,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询岗位成员列表",
+          "method": "GET",
+          "path": "/admin/post_members/list",
+          "anchor": "get-admin-post_members-list"
+        },
+        {
+          "title": "新增岗位成员",
+          "method": "POST",
+          "path": "/admin/post_members/create",
+          "anchor": "post-admin-post_members-create"
+        },
+        {
+          "title": "更新岗位成员",
+          "method": "POST",
+          "path": "/admin/post_members/edit",
+          "anchor": "post-admin-post_members-edit"
+        },
+        {
+          "title": "删除岗位成员",
+          "method": "POST",
+          "path": "/admin/post_members/destroy",
+          "anchor": "post-admin-post_members-destroy"
+        },
+        {
+          "title": "查询岗位扩展的数据权限节点",
+          "method": "GET",
+          "path": "/admin/post_members/extra_org_list",
+          "anchor": "get-admin-post_members-extra_org_list"
+        }
+      ]
+    },
+    {
+      "name": "button_cn_en",
+      "comment": "按钮公共模块",
+      "file": "button_cn_en.md",
+      "api_count": 1,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询按钮公共模块列表",
+          "method": "GET",
+          "path": "/admin/button_cn_en/list",
+          "anchor": "get-admin-button_cn_en-list"
+        }
+      ]
+    },
+    {
+      "name": "system_menu",
+      "comment": "系统菜单",
+      "file": "system_menu.md",
+      "api_count": 10,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 10,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "根据fid查询系统菜单列表",
+          "method": "GET",
+          "path": "/admin/system_menu/get_by_fid",
+          "anchor": "get-admin-system_menu-get_by_fid"
+        },
+        {
+          "title": "查询系统菜单列表",
+          "method": "GET",
+          "path": "/admin/system_menu/list",
+          "anchor": "get-admin-system_menu-list"
+        },
+        {
+          "title": "新增系统菜单",
+          "method": "POST",
+          "path": "/admin/system_menu/create",
+          "anchor": "post-admin-system_menu-create"
+        },
+        {
+          "title": "更新系统菜单",
+          "method": "POST",
+          "path": "/admin/system_menu/edit",
+          "anchor": "post-admin-system_menu-edit"
+        },
+        {
+          "title": "删除系统菜单",
+          "method": "POST",
+          "path": "/admin/system_menu/destroy",
+          "anchor": "post-admin-system_menu-destroy"
+        },
+        {
+          "title": "系统菜单拥有的待分配所有权限按钮",
+          "method": "GET",
+          "path": "/admin/system_menu/mount_auth_button",
+          "anchor": "get-admin-system_menu-mount_auth_button"
+        },
+        {
+          "title": "为部门、岗位分配菜单、按钮权限",
+          "method": "POST",
+          "path": "/admin/system_menu/assgin_to_org",
+          "anchor": "post-admin-system_menu-assgin_to_org"
+        },
+        {
+          "title": "删除已分配给部门岗位的系统菜单、按钮",
+          "method": "POST",
+          "path": "/admin/system_menu/del_auth_from_org",
+          "anchor": "post-admin-system_menu-del_auth_from_org"
+        },
+        {
+          "title": "待分配系统菜单、按钮属性列表",
+          "method": "GET",
+          "path": "/admin/system_menu/all_list",
+          "anchor": "get-admin-system_menu-all_list"
+        },
+        {
+          "title": "已分配给部门、岗位的菜单、按钮",
+          "method": "GET",
+          "path": "/admin/system_menu/assgined_list",
+          "anchor": "get-admin-system_menu-assgined_list"
+        }
+      ]
+    },
+    {
+      "name": "auth_analysis",
+      "comment": "权限分析",
+      "file": "auth_analysis.md",
+      "api_count": 4,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 4,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询用户拥有的岗位列表",
+          "method": "GET",
+          "path": "/admin/auth_analysis/user_list_with_post",
+          "anchor": "get-admin-auth_analysis-user_list_with_post"
+        },
+        {
+          "title": "查询用户已分配的权限列表",
+          "method": "GET",
+          "path": "/admin/auth_analysis/has_auth_list",
+          "anchor": "get-admin-auth_analysis-has_auth_list"
+        },
+        {
+          "title": "查询用户垂直岗位名称",
+          "method": "GET",
+          "path": "/admin/auth_analysis/user_with_vertical_post_name",
+          "anchor": "get-admin-auth_analysis-user_with_vertical_post_name"
+        },
+        {
+          "title": "模拟其他用户登录",
+          "method": "POST",
+          "path": "/admin/auth_analysis/moc_other_user",
+          "anchor": "post-admin-auth_analysis-moc_other_user"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "comment": "按钮模块",
+      "file": "button.md",
+      "api_count": 4,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 4,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询",
+          "method": "GET",
+          "path": "/admin/button/list",
+          "anchor": "get-admin-button-list"
+        },
+        {
+          "title": "新增",
+          "method": "POST",
+          "path": "/admin/button/create",
+          "anchor": "post-admin-button-create"
+        },
+        {
+          "title": "更新",
+          "method": "POST",
+          "path": "/admin/button/edit",
+          "anchor": "post-admin-button-edit"
+        },
+        {
+          "title": "删除",
+          "method": "POST",
+          "path": "/admin/button/destroy",
+          "anchor": "post-admin-button-destroy"
+        }
+      ]
+    },
+    {
+      "name": "province_city",
+      "comment": "省份城市",
+      "file": "province_city.md",
+      "api_count": 5,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 5,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询",
+          "method": "GET",
+          "path": "/admin/province_city/list",
+          "anchor": "get-admin-province_city-list"
+        },
+        {
+          "title": "新增",
+          "method": "POST",
+          "path": "/admin/province_city/create",
+          "anchor": "post-admin-province_city-create"
+        },
+        {
+          "title": "更新",
+          "method": "POST",
+          "path": "/admin/province_city/edit",
+          "anchor": "post-admin-province_city-edit"
+        },
+        {
+          "title": "删除",
+          "method": "POST",
+          "path": "/admin/province_city/destroy",
+          "anchor": "post-admin-province_city-destroy"
+        },
+        {
+          "title": "根据id查询子级数据",
+          "method": "GET",
+          "path": "/admin/province_city/get_sublist",
+          "anchor": "get-admin-province_city-get_sublist"
+        }
+      ]
+    },
+    {
+      "name": "index_wait_hand_msg_exclude_users",
+      "comment": "流程待办消息-首页展示时需要排除的人员",
+      "file": "index_wait_hand_msg_exclude_users.md",
+      "api_count": 4,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 4,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询",
+          "method": "GET",
+          "path": "/admin/index_wait_hand_msg_exclude_users/list",
+          "anchor": "get-admin-index_wait_hand_msg_exclude_users-list"
+        },
+        {
+          "title": "新增 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/index_wait_hand_msg_exclude_users/create",
+          "anchor": "post-admin-index_wait_hand_msg_exclude_users-create"
+        },
+        {
+          "title": "更新 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/index_wait_hand_msg_exclude_users/edit",
+          "anchor": "post-admin-index_wait_hand_msg_exclude_users-edit"
+        },
+        {
+          "title": "删除 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/index_wait_hand_msg_exclude_users/destroy",
+          "anchor": "post-admin-index_wait_hand_msg_exclude_users-destroy"
+        }
+      ]
+    },
+    {
+      "name": "operate_log",
+      "comment": "操作审计日志",
+      "file": "operate_log.md",
+      "api_count": 1,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询（支持关键词模糊匹配：用户账号、url、form、body 参数）",
+          "method": "GET",
+          "path": "/admin/operate_log/list",
+          "anchor": "get-admin-operate_log-list"
+        }
+      ]
+    },
+    {
+      "name": "wf_design",
+      "comment": "工作流模板设计 - 相关的路由",
+      "file": "wf_design.md",
+      "api_count": 5,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 5,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询单条工作流模板设计详情",
+          "method": "GET",
+          "path": "/admin/wf_design/get_one",
+          "anchor": "get-admin-wf_design-get_one"
+        },
+        {
+          "title": "查询工作流模板设计列表",
+          "method": "GET",
+          "path": "/admin/wf_design/list",
+          "anchor": "get-admin-wf_design-list"
+        },
+        {
+          "title": "新增工作流模板设计",
+          "method": "POST",
+          "path": "/admin/wf_design/create",
+          "anchor": "post-admin-wf_design-create"
+        },
+        {
+          "title": "更新工作流模板设计",
+          "method": "POST",
+          "path": "/admin/wf_design/edit",
+          "anchor": "post-admin-wf_design-edit"
+        },
+        {
+          "title": "删除工作流模板设计",
+          "method": "POST",
+          "path": "/admin/wf_design/destroy",
+          "anchor": "post-admin-wf_design-destroy"
+        }
+      ]
+    },
+    {
+      "name": "wf_approve",
+      "comment": "工作流审批操作",
+      "file": "wf_approve.md",
+      "api_count": 12,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 12,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询工作流当前步骤信息",
+          "method": "GET",
+          "path": "/admin/wf_approve/get_cur_step_info",
+          "anchor": "get-admin-wf_approve-get_cur_step_info"
+        },
+        {
+          "title": "处理工作流操作动作(正常的提交、退回到上一步等)",
+          "method": "POST",
+          "path": "/admin/wf_approve/handler_action",
+          "anchor": "post-admin-wf_approve-handler_action"
+        },
+        {
+          "title": "保存当前步骤审批信息",
+          "method": "POST",
+          "path": "/admin/wf_approve/save_current_step",
+          "anchor": "post-admin-wf_approve-save_current_step"
+        },
+        {
+          "title": "撤回 + 退回到开始节点",
+          "method": "POST",
+          "path": "/admin/wf_approve/recall_backtostart",
+          "anchor": "post-admin-wf_approve-recall_backtostart"
+        },
+        {
+          "title": "提交时支持 加签（前置）",
+          "method": "POST",
+          "path": "/admin/wf_approve/cur_step_add_approve_user",
+          "anchor": "post-admin-wf_approve-cur_step_add_approve_user"
+        },
+        {
+          "title": "工作流完成 - 抄送流程",
+          "method": "POST",
+          "path": "/admin/wf_approve/wf_finish_notify",
+          "anchor": "post-admin-wf_approve-wf_finish_notify"
+        },
+        {
+          "title": "阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号)",
+          "method": "POST",
+          "path": "/admin/wf_approve/read_mention_msg",
+          "anchor": "post-admin-wf_approve-read_mention_msg"
+        },
+        {
+          "title": "中止流程",
+          "method": "POST",
+          "path": "/admin/wf_approve/wf_abort",
+          "anchor": "post-admin-wf_approve-wf_abort"
+        },
+        {
+          "title": "流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点",
+          "method": "GET",
+          "path": "/admin/wf_approve/intervention_steps",
+          "anchor": "get-admin-wf_approve-intervention_steps"
+        },
+        {
+          "title": "流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息",
+          "method": "GET",
+          "path": "/admin/wf_approve/intervention_step_join_users",
+          "anchor": "get-admin-wf_approve-intervention_step_join_users"
+        },
+        {
+          "title": "流程干预 - 干预确认(参数使用json方式一次性提交)",
+          "method": "POST",
+          "path": "/admin/wf_approve/intervention_confirm",
+          "anchor": "post-admin-wf_approve-intervention_confirm"
+        },
+        {
+          "title": "删除流程",
+          "method": "POST",
+          "path": "/admin/wf_approve/wf_destroy",
+          "anchor": "post-admin-wf_approve-wf_destroy"
+        }
+      ]
+    },
+    {
+      "name": "wf_manage",
+      "comment": "工作流管理",
+      "file": "wf_manage.md",
+      "api_count": 3,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 3,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询工作流管理列表",
+          "method": "GET",
+          "path": "/admin/wf_manage/list",
+          "anchor": "get-admin-wf_manage-list"
+        },
+        {
+          "title": "查询我的待办列表",
+          "method": "GET",
+          "path": "/admin/wf_manage/my_wait_list",
+          "anchor": "get-admin-wf_manage-my_wait_list"
+        },
+        {
+          "title": "根据业务表单编码 + id 查询被审批的不同业务表的单条数据",
+          "method": "GET",
+          "path": "/admin/wf_manage/get_business_one_item",
+          "anchor": "get-admin-wf_manage-get_business_one_item"
+        }
+      ]
+    },
+    {
+      "name": "leave_request",
+      "comment": "请假业务表单",
+      "file": "leave_request.md",
+      "api_count": 4,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 4,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询",
+          "method": "GET",
+          "path": "/admin/leave_request/list",
+          "anchor": "get-admin-leave_request-list"
+        },
+        {
+          "title": "新增",
+          "method": "POST",
+          "path": "/admin/leave_request/create",
+          "anchor": "post-admin-leave_request-create"
+        },
+        {
+          "title": "更新",
+          "method": "POST",
+          "path": "/admin/leave_request/edit",
+          "anchor": "post-admin-leave_request-edit"
+        },
+        {
+          "title": "删除",
+          "method": "POST",
+          "path": "/admin/leave_request/destroy",
+          "anchor": "post-admin-leave_request-destroy"
+        }
+      ]
+    },
+    {
+      "name": "purchase_contract",
+      "comment": "采购合同（主表+明细子表） - 需要审批流程",
+      "file": "purchase_contract.md",
+      "api_count": 5,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 5,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "查询采购合同列表",
+          "method": "GET",
+          "path": "/admin/purchase_contract/list",
+          "anchor": "get-admin-purchase_contract-list"
+        },
+        {
+          "title": "新增 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/purchase_contract/create",
+          "anchor": "post-admin-purchase_contract-create"
+        },
+        {
+          "title": "更新 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/purchase_contract/edit",
+          "anchor": "post-admin-purchase_contract-edit"
+        },
+        {
+          "title": "批量删除 + 开启操作审计日志",
+          "method": "POST",
+          "path": "/admin/purchase_contract/destroy",
+          "anchor": "post-admin-purchase_contract-destroy"
+        },
+        {
+          "title": "根据主表id查询明细子表数据",
+          "method": "GET",
+          "path": "/admin/purchase_contract/children_list",
+          "anchor": "get-admin-purchase_contract-children_list"
+        }
+      ]
+    }
+  ],
+  "pending_fields": null
+}
