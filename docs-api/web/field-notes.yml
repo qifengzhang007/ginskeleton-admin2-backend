@@ -1,0 +1,4 @@
+/admin/purchase_contract/list:
+  title: 合同标题
+  total_money: 合同总金额
+  detail_counts: 合同明细条数

@@ -67,7 +67,7 @@ func InitWebRouter() *gin.Engine {
 	// 创建一个调试路由 - 测试定时任务-提交流畅审批中的定时节点
 	router.GET("/debug", wf_ctrl.Debug)
 
-	// 创建一个验证码路由
+	// 验证码路由
 	verifyCode := router.Group("captcha")
 	{
 		// 验证码业务，该业务无需专门校验参数，所以可以直接调用控制器
@@ -84,6 +84,7 @@ func InitWebRouter() *gin.Engine {
 		//  【不需要token】中间件验证的路由  用户注册、登录
 		noAuth := backend.Group("users") //authorization.CheckCasbinAuth()
 		{
+			// 用户登录路由
 			// 关于路由的第二个参数用法说明
 			// 1.编写一个表单参数验证器结构体，参见代码：   app/http/validator/web/users/register.go
 			// 2.将以上表单参数验证器注册，遵守 键 =》值 格式注册即可 ，app/http/validator/common/register_validator/register_validator.go  20行就是注册时候的键 consts.ValidatorPrefix+"UsersRegister"
@@ -99,7 +100,7 @@ func InitWebRouter() *gin.Engine {
 			refreshToken.Use(authorization.RefreshTokenConditionCheck()).POST("refreshtoken", validatorFactory.Create(consts.ValidatorPrefix+"RefreshToken"))
 		}
 
-		// 增加一个积木报表请求的地址-鉴权校验路由
+		// 积木报表请求的地址-鉴权校验路由
 		jiMuReport := backend.Group("jimu_report_url")
 		{
 			// 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表
@@ -114,7 +115,8 @@ func InitWebRouter() *gin.Engine {
 			// 用户组路由
 			users := backend.Group("users")
 			{
-				// 查询 ，这里的验证器直接从容器获取，是因为程序启动时，将验证器注册在了容器，具体代码位置：app\http\validator\common\register_validator\web_register_validator.go
+				// 查询用户列表
+				// 这里的验证器直接从容器获取，是因为程序启动时，将验证器注册在了容器，具体代码位置：app\http\validator\common\register_validator\web_register_validator.go
 				users.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"UserList"))
 				// 新增 + 开启操作审计日志
 				users.POST("create", operate_log.RecordOperate(), validatorFactory.Create(consts.ValidatorPrefix+"UserCreate"))
@@ -124,32 +126,45 @@ func InitWebRouter() *gin.Engine {
 				users.POST("destroy", operate_log.RecordOperate(), validatorFactory.Create(consts.ValidatorPrefix+"UserDestroy"))
 				// 用户获取动态菜单
 				users.GET("info", (&web.Users{}).UserInfo)
-				users.GET("personal_info", (&web.Users{}).GetPersonalInfo)                              // 每个用户获取属于自己的账号信息
-				users.POST("personal_edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit")) // 每个用户编辑属于自己的账号信息
+				// 获取个人信息，每个用户获取属于自己的账号信息
+				users.GET("personal_info", (&web.Users{}).GetPersonalInfo) 
+				// 编辑个人信息
+				users.POST("personal_edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit")) 
 				// 用户获取视图页面拥有的权限按钮
 				users.GET("has_view_button_list", validatorFactory.Create(consts.ValidatorPrefix+"ViewButtonList"))
 			}
 			//文件上传公共路由
 			uploadFiles := backend.Group("upload")
 			{
+				// 上传文件
 				uploadFiles.POST("files", validatorFactory.Create(consts.ValidatorPrefix+"UploadFiles"))
 			}
 			// 组织机构、岗位
 			authOrganizationPost := backend.Group("organization")
 			{
+				// 根据fid查询组织机构、岗位列表
 				authOrganizationPost.GET("get_by_fid", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByFid"))
+				// 根据组织机构名称查询组织机构列表
 				authOrganizationPost.GET("get_org_list_by_names", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostListByNames"))
+				// 查询组织机构、岗位列表
 				authOrganizationPost.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostList"))
+				// 新增组织机构、岗位
 				authOrganizationPost.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostCreate"))
+				// 更新组织机构、岗位
 				authOrganizationPost.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostEdit"))
+				// 删除组织机构、岗位
 				authOrganizationPost.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostDestroy"))
 			}
 			// 岗位成员
 			postMembers := backend.Group("post_members")
 			{
+				// 查询岗位成员列表
 				postMembers.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersList"))
+				// 新增岗位成员
 				postMembers.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersCreate"))
+				// 更新岗位成员
 				postMembers.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersEdit"))
+				// 删除岗位成员
 				postMembers.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersDestroy"))
 				// 查询岗位扩展的数据权限节点
 				postMembers.GET("extra_org_list", validatorFactory.Create(consts.ValidatorPrefix+"PostMembersExtraOrgList"))
@@ -158,16 +173,22 @@ func InitWebRouter() *gin.Engine {
 			// 按钮公共模块
 			buttonCnEn := backend.Group("button_cn_en")
 			{
+				// 查询按钮公共模块列表
 				buttonCnEn.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"ButtonCnEnList"))
 			}
 
 			// 系统菜单
 			systemMenuList := backend.Group("system_menu")
 			{
+				// 根据fid查询系统菜单列表
 				systemMenuList.GET("get_by_fid", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuGetByFid"))
+				// 查询系统菜单列表
 				systemMenuList.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuList"))
+				// 新增系统菜单
 				systemMenuList.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuCreate"))
+				// 更新系统菜单
 				systemMenuList.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuEdit"))
+				// 删除系统菜单
 				systemMenuList.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"SystemMenuDestroy"))
 				//系统菜单拥有的待分配所有权限按钮
 				systemMenuList.GET("mount_auth_button", validatorFactory.Create(consts.ValidatorPrefix+"SysMenuMountButton"))
@@ -185,9 +206,13 @@ func InitWebRouter() *gin.Engine {
 			// 权限分析
 			authAnalysis := backend.Group("auth_analysis")
 			{
+				// 查询用户拥有的岗位列表
 				authAnalysis.GET("user_list_with_post", validatorFactory.Create(consts.ValidatorPrefix+"UserListWithPost"))
+				// 查询用户已分配的权限列表
 				authAnalysis.GET("has_auth_list", validatorFactory.Create(consts.ValidatorPrefix+"OrgPostGetByUserId"))
+				// 查询用户垂直岗位名称
 				authAnalysis.GET("user_with_vertical_post_name", validatorFactory.Create(consts.ValidatorPrefix+"VerticalPostName"))
+				// 模拟其他用户登录
 				authAnalysis.POST("moc_other_user", validatorFactory.Create(consts.ValidatorPrefix+"UserMocOtherUser"))
 			}
 			// 按钮模块
@@ -237,10 +262,15 @@ func InitWebRouter() *gin.Engine {
 			// 工作流模板设计 - 相关的路由
 			wfDesign := backend.Group("wf_design")
 			{
+				// 查询单条工作流模板设计详情
 				wfDesign.GET("get_one", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignGetOne"))
+				// 查询工作流模板设计列表
 				wfDesign.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignList"))
+				// 新增工作流模板设计
 				wfDesign.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignCreate"))
+				// 更新工作流模板设计
 				wfDesign.POST("edit", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignEdit"))
+				// 删除工作流模板设计
 				wfDesign.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"WfDesignDestroy"))
 			}
 			// 工作流审批操作
@@ -275,7 +305,9 @@ func InitWebRouter() *gin.Engine {
 			// 工作流管理
 			wfManage := backend.Group("wf_manage")
 			{
+				// 查询工作流管理列表
 				wfManage.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"WfManageList"))
+				// 查询我的待办列表
 				wfManage.GET("my_wait_list", validatorFactory.Create(consts.ValidatorPrefix+"WfMyWaitList"))
 				// 根据业务表单编码 + id 查询被审批的不同业务表的单条数据
 				wfManage.GET("get_business_one_item", validatorFactory.Create(consts.ValidatorPrefix+"WfGetBusinessOneItem"))
@@ -297,7 +329,7 @@ func InitWebRouter() *gin.Engine {
 			// 采购合同（主表+明细子表） - 需要审批流程
 			purchaseContract := backend.Group("purchase_contract")
 			{
-				// 查询
+				// 查询采购合同列表
 				purchaseContract.GET("list", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractList"))
 				// 新增 + 开启操作审计日志
 				purchaseContract.POST("create", validatorFactory.Create(consts.ValidatorPrefix+"PurchaseContractCreate"))

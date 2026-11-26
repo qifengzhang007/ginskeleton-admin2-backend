@@ -51,7 +51,7 @@
   - [ ] SubTask 9.2: 建立独立 go module（目录内自带 go.mod），stdio 传输；不 import 后端项目任何包
   - [ ] SubTask 9.3: 启动参数 `--docs-dir`（指向 `docs-api/`）、`--go`（go 可执行文件绝对路径，未传则从 PATH 查找）；读取 manifest.json
   - [ ] SubTask 9.4: 实现 `list_groups`：返回 project_key、MCP 名称、数据生成时间、路由组名称、中文说明、接口数量
-  - [ ] SubTask 9.5: 实现 `query_api`：`groups` 支持逗号拼接多个路由组，按路由组分段原样返回 `<路由组>.md`；路由组不存在时返回不存在的名称与全部可用路由组并提示可调用 `gen_api`
+  - [ ] SubTask 9.5: 实现 `query_api`：接受 2 个参数——`entry`（项目入口 web/api/grpc，必填）与 `api`（具体接口路径关键词，如 `/system_menu/edit` 或 `system_menu/get_by_fid`，必填）；按关键词匹配 manifest 中的接口（优先全路径相等或以 `/关键词` 结尾的精确匹配，无精确结果时退化为包含匹配），按接口锚点从所属路由组 `<路由组>.md` 中截取单个接口的文档片段原样返回；未命中时返回不存在的关键词与全部可用接口路径（按路由组归纳）并提示可调用 `gen_api`
   - [ ] SubTask 9.6: `routers/web.go` 修改时间晚于路由组文档生成时间时，在返回头部提示调用 `gen_api` 重新生成
 
 - [ ] Task 10: gen_api 生成工具
@@ -64,7 +64,7 @@
 - [ ] Task 11: 编译 MCP 并验证
   - [ ] SubTask 11.1: 在 `docs-api-mcp/` 目录内执行 `go build -o docs-api-mcp.exe .`
   - [ ] SubTask 11.2: 按 `docs-api/trae-mcp.json` 中的 `command` 与 `args` 启动 MCP，通过 stdio 发送工具调用
-  - [ ] SubTask 11.3: 验证 `list_groups` 与 `query_api(groups="leave_request,purchase_contract")` 返回正确
+  - [ ] SubTask 11.3: 验证 `list_groups` 返回正确；验证 `query_api(entry="web", api="/system_menu/edit")` 与 `query_api(entry="web", api="system_menu/get_by_fid")` 返回单个接口的入参、出参文档，不存在的接口关键词返回全部可用接口路径提示
   - [ ] SubTask 11.4: 验证 `gen_api(groups="purchase_contract")` 能触发文档生成并返回摘要、待补充清单与下一步指令；`gen_api(groups="不合法;字符")` 被拒绝
 
 ## 第三部分：技能文档

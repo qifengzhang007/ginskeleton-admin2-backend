@@ -1,0 +1,57 @@
+{
+  "project_key": "gin-skeleton-admin2",
+  "description": "gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分",
+  "mcp_name": "GS22ApiMcp-mcp-api",
+  "generated_at": "2026-11-26 20:39:31",
+  "groups": [
+    {
+      "name": "root",
+      "comment": "",
+      "file": "root.md",
+      "api_count": 2,
+      "generated_at": "2026-11-26 20:39:31",
+      "sampled": 0,
+      "not_sampled": 2,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "GET",
+          "method": "GET",
+          "path": "/",
+          "anchor": "get-"
+        },
+        {
+          "title": "router.GET(\"/index_show\", (\u0026api.Index{}).IndexShow…",
+          "method": "GET",
+          "path": "/public/*filepath",
+          "anchor": "get-public-*filepath"
+        }
+      ]
+    },
+    {
+      "name": "portal",
+      "comment": "router.Static(\"/storage/img\", \"./storage/img\")   /…",
+      "file": "portal.md",
+      "api_count": 2,
+      "generated_at": "2026-11-26 20:39:31",
+      "sampled": 0,
+      "not_sampled": 2,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "创建一个websocket,如果ws需要账号密码登录才能使用，就写在需要鉴权的分组，这里暂定是开放式…",
+          "method": "GET",
+          "path": "/api/v1/portal/ws",
+          "anchor": "get-api-v1-portal-ws"
+        },
+        {
+          "title": "news 新闻列表",
+          "method": "GET",
+          "path": "/api/v1/portal/news",
+          "anchor": "get-api-v1-portal-news"
+        }
+      ]
+    }
+  ],
+  "pending_fields": null
+}
