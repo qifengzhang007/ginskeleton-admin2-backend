@@ -211,10 +211,6 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 ```js-api
 import axios from '@/libs/api_request'
 
-// 每个接口的入参、出参请通过 gs2-admin-mcp-api 查询详情：
-// @param `entry` 项目入口,当前值固定值：web
-// @param `api` 请求的具体接口，例如：/purchase_contract/list
-
 export const list = (params) => {
     return axios.get('/purchase_contract/list', params)
 }

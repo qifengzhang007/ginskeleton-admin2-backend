@@ -1,13 +1,16 @@
 // docs-api-mcp：面向 Trae 的接口文档 MCP 服务（独立 go module，不 import 后端项目任何包）
-//
-// 提供 3 个工具：
-//   - gen_api      生成接口文档（子进程执行后端项目的 gen-api 命令，属写操作）
-//   - list_groups  查询全部路由组概要
-//   - query_api    按项目入口 + 接口路径关键词查询单个接口的入参、出参文档
+// 项目编译命令：  go  build  -o  docs-api-mcp.exe  -ldflags "-w -s"  -trimpath   ./main.go
+
+// 提供 4 个工具：
+//   - gen_api                    生成接口文档（子进程执行后端项目的 gen-api 命令，属写操作）
+//   - get_groups                 查询全部路由组概要
+//   - get_frontend_apis_by_group 按路由组生成前端 axios 接口代码
+//   - query_api                  按项目入口 + 接口路径关键词查询单个接口的入参、出参文档
 //
 // 启动参数：
-//   --docs-dir  后端项目 docs-api 目录绝对路径（必填）
-//   --go        go 可执行文件绝对路径（可选，未传则从 PATH 查找）
+//
+//	--docs-dir  后端项目 docs-api 目录绝对路径（必填）
+//	--go        go 可执行文件绝对路径（可选，未传则从 PATH 查找）
 package main
 
 import (
@@ -91,13 +94,18 @@ func main() {
 	}, handleGenApi)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "list_groups",
+		Name:        "get_groups",
 		Description: "列出接口文档中的全部路由组：名称、中文说明、接口数量，以及数据生成时间。入参 entry：入口类型 web/api/grpc（可选，默认 web）。",
-	}, handleListGroups)
+	}, handleGetGroups)
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "get_frontend_apis_by_group",
+		Description: "按路由组生成前端 axios 接口代码（可直接复制为前端 api 文件）。入参 entry：入口可选值- `web`、`api`（默认 web）；group：路由组名称，如 leave_request。返回 import 头 + 每个接口的 export 函数，路径已去掉后端 /admin 前缀。",
+	}, handleGetFrontendApisByGroup)
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "query_api",
-		Description: "查询单个接口的入参、出参文档。入参 entry：项目入口 web/api/grpc（必填）；api：具体接口关键词，即前端请求路径，如 /system_menu/edit 或 system_menu/get_by_fid（必填）。前端接口文件中可加注释提示 AI 调用本工具查询接口详情。",
+		Description: "查询单个接口的入参、出参文档。入参 entry：项目入口可选值- `web`、`api`（默认 web）；api：具体接口关键词，即前端请求路径，如 `/system_menu/edit` 或 `/system_menu/get_by_fid` 。前端接口文件中可加注释提示 AI 调用本工具查询接口详情。",
 	}, handleQueryApi)
 
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
@@ -285,13 +293,13 @@ func groupOfPath(apiPath string) string {
 	return parts[0]
 }
 
-// ---------- 工具 2：list_groups ----------
+// ---------- 工具 2：get_groups ----------
 
-type listGroupsIn struct {
+type getGroupsIn struct {
 	Entry *string `json:"entry,omitempty" jsonschema:"入口类型：web/api/grpc（可选，默认 web）"`
 }
 
-func handleListGroups(ctx context.Context, req *mcp.CallToolRequest, in listGroupsIn) (*mcp.CallToolResult, any, error) {
+func handleGetGroups(ctx context.Context, req *mcp.CallToolRequest, in getGroupsIn) (*mcp.CallToolResult, any, error) {
 	entry, err := entryPtr(in.Entry)
 	if err != nil {
 		return nil, nil, err
@@ -425,4 +433,188 @@ func handleQueryApi(ctx context.Context, req *mcp.CallToolRequest, in queryApiIn
 		sb.WriteString(fmt.Sprintf("\n===== 路由组：%s，接口：%s =====\n\n%s\n", mt.grp.Name, mt.api.Path, section))
 	}
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: sb.String()}}}, nil, nil
+}
+
+// ---------- 工具 4：get_frontend_apis_by_group ----------
+
+type getFrontendApisIn struct {
+	Entry *string `json:"entry,omitempty" jsonschema:"入口类型：web/api（可选，默认 web；grpc 无前端接口）"`
+	Group string  `json:"group" jsonschema:"路由组名称，如 leave_request（必填，可先调用 get_groups 查询）"`
+}
+
+var (
+	groupNameRegex = regexp.MustCompile(`^[a-zA-Z0-9_\-]+$`)
+	jsIdentRegex   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+)
+
+func handleGetFrontendApisByGroup(ctx context.Context, req *mcp.CallToolRequest, in getFrontendApisIn) (*mcp.CallToolResult, any, error) {
+	entry, err := entryPtr(in.Entry)
+	if err != nil {
+		return nil, nil, err
+	}
+	if entry == "grpc" {
+		return nil, nil, fmt.Errorf("entry=grpc 没有前端 axios 接口，请传 web 或 api")
+	}
+	group := strings.TrimSpace(in.Group)
+	if group == "" {
+		return nil, nil, fmt.Errorf("group 必填：路由组名称，如 leave_request（可先调用 get_groups 查询）")
+	}
+	if !groupNameRegex.MatchString(group) {
+		return nil, nil, fmt.Errorf("group 含不合法字符，只允许字母、数字、下划线、中划线：%q", group)
+	}
+
+	m, err := loadManifest(entry)
+	if err != nil {
+		return nil, nil, err
+	}
+	var grp *manifestGroup
+	names := make([]string, 0, len(m.Groups))
+	for i := range m.Groups {
+		names = append(names, m.Groups[i].Name)
+		if strings.EqualFold(m.Groups[i].Name, group) {
+			grp = &m.Groups[i]
+		}
+	}
+	if grp == nil {
+		return nil, nil, fmt.Errorf("入口 %s 下未找到路由组 %q。可用路由组：%s（可调用 get_groups 查看说明）",
+			entry, group, strings.Join(names, "、"))
+	}
+
+	// 读取路由组文档，用于识别单入参接口（如 destroy 的 ids）
+	docText := ""
+	if data, rErr := os.ReadFile(filepath.Join(docsDir, entry, grp.File)); rErr == nil {
+		docText = string(data)
+	}
+
+	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf("路由组：%s %s（入口：%s），共 %d 个接口\n", grp.Name, grp.Comment, entry, grp.ApiCount))
+	sb.WriteString("前端请求路径已去掉后端 /admin 前缀；入参、出参详情可用 query_api 查询。\n")
+	if hint := staleHint(entry); hint != "" {
+		sb.WriteString(hint + "\n")
+	}
+	sb.WriteString("\n```js-api\n")
+	sb.WriteString(buildFrontendApis(entry, *grp, docText))
+	sb.WriteString("```\n")
+	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: sb.String()}}}, nil, nil
+}
+
+// buildFrontendApis 生成前端 api 文件内容（import 头 + 每个接口一个 export 函数）
+func buildFrontendApis(entry string, grp manifestGroup, docText string) string {
+	var sb strings.Builder
+	sb.WriteString("import axios from '@/libs/api_request'\n")
+
+	used := map[string]int{}
+	for _, api := range grp.Apis {
+		name := jsVarName(api.Path)
+		used[name]++
+		if used[name] > 1 {
+			name = fmt.Sprintf("%s_%d", name, used[name])
+		}
+
+		path := frontendPath(entry, api.Path)
+		method := strings.ToLower(strings.TrimSpace(api.Method))
+		if method == "" {
+			method = "get"
+		}
+		comment := strings.Join(strings.Fields(api.Title), " ")
+		if comment == "" {
+			comment = strings.ToUpper(method)
+		}
+
+		// 单入参接口（如 destroy 只接收 ids）：函数入参直接用该字段名
+		param := ""
+		if section, ok := extractApiSection(docText, api.Anchor); ok {
+			param = sectionSingleParam(section)
+		}
+
+		sb.WriteString("\n// " + comment + "\n")
+		switch method {
+		case "get", "head":
+			fmt.Fprintf(&sb, "export const %s = (params) => {\n    return axios.%s('%s', params)\n}\n", name, method, path)
+		case "delete":
+			if param != "" {
+				fmt.Fprintf(&sb, "export const %s = (%s) => {\n    return axios.delete('%s', { data: { %s: %s } })\n}\n", name, param, path, param, param)
+			} else {
+				fmt.Fprintf(&sb, "export const %s = (data) => {\n    return axios.delete('%s', { data: data })\n}\n", name, path)
+			}
+		default:
+			if param != "" {
+				fmt.Fprintf(&sb, "export const %s = (%s) => {\n    return axios.%s('%s', { %s: %s })\n}\n", name, param, method, path, param, param)
+			} else {
+				fmt.Fprintf(&sb, "export const %s = (data) => {\n    return axios.%s('%s', data)\n}\n", name, method, path)
+			}
+		}
+	}
+	return sb.String()
+}
+
+// jsVarName 由接口路径末段生成合法的 JS 变量名：/admin/leave_request/list → list
+func jsVarName(apiPath string) string {
+	trimmed := strings.Trim(apiPath, "/")
+	seg := ""
+	if trimmed != "" {
+		parts := strings.Split(trimmed, "/")
+		seg = parts[len(parts)-1]
+	}
+	seg = strings.TrimLeft(seg, ":*")
+
+	var sb strings.Builder
+	for _, r := range seg {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_' || r == '-' {
+			sb.WriteRune(r)
+		}
+	}
+	name := strings.ReplaceAll(sb.String(), "-", "_")
+	if name == "" {
+		return "api"
+	}
+	if name[0] >= '0' && name[0] <= '9' {
+		return "api" + name
+	}
+	return name
+}
+
+// frontendPath 返回前端实际请求路径：web 入口去掉后端 /admin 路由前缀
+func frontendPath(entry, apiPath string) string {
+	if entry != "web" {
+		return apiPath
+	}
+	if apiPath == "/admin" {
+		return "/"
+	}
+	if strings.HasPrefix(apiPath, "/admin/") {
+		return strings.TrimPrefix(apiPath, "/admin")
+	}
+	return apiPath
+}
+
+// sectionSingleParam 从接口文档片段中解析唯一入参字段名；
+// 解析不到或字段不止一个时返回空字符串（调用方退化为 data 整体传参）
+func sectionSingleParam(section string) string {
+	var fields []string
+	inTable := false
+	for _, line := range strings.Split(section, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "入参：" {
+			inTable = true
+			continue
+		}
+		if !inTable {
+			continue
+		}
+		if strings.HasPrefix(line, "|") {
+			field := strings.TrimSpace(strings.Split(strings.Trim(line, "|"), "|")[0])
+			if field != "" && field != "字段名称" && !strings.HasPrefix(field, "---") {
+				fields = append(fields, field)
+			}
+			continue
+		}
+		if line != "" {
+			break
+		}
+	}
+	if len(fields) == 1 && jsIdentRegex.MatchString(fields[0]) {
+		return fields[0]
+	}
+	return ""
 }
