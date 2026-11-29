@@ -1,7 +1,7 @@
-### trae  编辑器配置本项目 mcp 指南
+### trae  编辑器配置本项目后端接口 mcp 指南
 
-1、首先，打开 TRAE —— 设置 ——MCP —— 添加(手动添加) —— 将如下json字符串复制进去即可。  
-2、复制 json 内容前，由于每个人的项目路径不同，需要修改以下路径：  
+####  1、首先，打开 TRAE —— 设置 ——MCP —— 添加(手动添加) —— 将如下json字符串复制进去即可。  
+####  2、复制 json 内容前，由于每个人的项目路径不同，需要修改以下路径：  
 
 ```edit
 
@@ -16,21 +16,20 @@ E:/project2025/gin-skeleton-admin2-backend/docs-api  // 该路径是我电脑的
 --go // 表示go语言可执行文件路径
 D:/Go/bin/go.exe  // 该路径是我电脑的go语言可执行文件路径
 
-
 ```
-3、按照以上要求将路径替换以后，复制json字符串到TRAE中即可。
+
+####  3、按照以上要求将路径替换以后，复制json字符串到TRAE中即可。
 
 ```json
 
 {
   "mcpServers": {
     "gs2-admin-mcp-api": {
-       "command": "E:/project2025/gin-skeleton-admin2-backend/docs-api-mcp/docs-api-mcp.exe"
+       "command": "E:/project2025/gin-skeleton-admin2-backend/docs-api-mcp/docs-api-mcp.exe",
       "args": [
         "--docs-dir",  "E:/project2025/gin-skeleton-admin2-backend/docs-api",
         "--go", "D:/Go/bin/go.exe"
-      ],
-     
+      ]
     }
   }
 }
@@ -38,7 +37,7 @@ D:/Go/bin/go.exe  // 该路径是我电脑的go语言可执行文件路径
 ```
 
 
-4、多个项目同时开发，mcp配置示例：
+####  4、多个项目同时开发，mcp配置示例： 
 ```json
 {
   "mcpServers": {
@@ -57,3 +56,5 @@ D:/Go/bin/go.exe  // 该路径是我电脑的go语言可执行文件路径
   }
 }
 ```
+
+####  5、如果 mcp 配置后，相关的路径参数出现了变化，请通过 trae 配置界面卸载、重新添加即可。

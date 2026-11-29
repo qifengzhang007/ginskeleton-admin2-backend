@@ -1,5 +1,12 @@
 ### GinSkeleton-Admin2 (后端部分)
-> 基于 GinSkeleton v1.5.xx 开发的全新后台管理系统.
+> 基于 GinSkeleton v1.5.xx 开发的全新后台管理系统.、
+
+#### 后端开发者现在的角色  
+> **注意：后端项目开发者需要检查的配置项**  。
+
+1、项目配置目录 config 。  
+2、后端接口 MCP 配置目录 docs-api-mcp。  
+3、梳理需求、设计数据库表结构、编写业务需求文档，给 AI IDE（例如：TRAE） 发送指令开始开发。  
 
 
 ###  [在线文档](https://www.yuque.com/xiaofensinixidaouxiang/qmanaq/qmucb4)
