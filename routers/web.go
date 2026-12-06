@@ -100,11 +100,11 @@ func InitWebRouter() *gin.Engine {
 			refreshToken.Use(authorization.RefreshTokenConditionCheck()).POST("refreshtoken", validatorFactory.Create(consts.ValidatorPrefix+"RefreshToken"))
 		}
 
-		// 积木报表请求的地址-鉴权校验路由
-		jiMuReport := backend.Group("jimu_report_url")
+		// 第三方外部报表请求的地址-鉴权校验路由
+		thridReport := backend.Group("thrid_report_url")
 		{
 			// 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表
-			jiMuReport.Use(authorization.CheckTokenAuth(), authorization.CheckCasbinAuthForJiMuReport()).POST("is_allow_visitor", func(context *gin.Context) {
+			thridReport.Use(authorization.CheckTokenAuth(), authorization.CheckCasbinAuthForThridReport()).POST("is_allow_visitor", func(context *gin.Context) {
 				response.Success(context, "ok", nil)
 			})
 		}
@@ -127,9 +127,9 @@ func InitWebRouter() *gin.Engine {
 				// 用户获取动态菜单
 				users.GET("info", (&web.Users{}).UserInfo)
 				// 获取个人信息，每个用户获取属于自己的账号信息
-				users.GET("personal_info", (&web.Users{}).GetPersonalInfo) 
+				users.GET("personal_info", (&web.Users{}).GetPersonalInfo)
 				// 编辑个人信息
-				users.POST("personal_edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit")) 
+				users.POST("personal_edit", validatorFactory.Create(consts.ValidatorPrefix+"UserEdit"))
 				// 用户获取视图页面拥有的权限按钮
 				users.GET("has_view_button_list", validatorFactory.Create(consts.ValidatorPrefix+"ViewButtonList"))
 			}

@@ -1,7 +1,6 @@
 package authorization
 
 import (
-	"fmt"
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/service/users/curd"
@@ -100,26 +99,26 @@ func CheckCasbinAuth() gin.HandlerFunc {
 }
 
 // 验证外部报表地址是否已经在本系统授权给请求用户
-// 例如本系统对接的积木报表地址，在访问时，需要积木报表程序请求本接口，由本项目完成鉴权认证。
+// 例如本系统对接的第三方报表地址，在访问时，需要第三方报表程序请求本接口，由本项目完成鉴权认证。
 // 请求体为 JSON 对象数组，任一地址未授权则整体校验失败。
-func CheckCasbinAuthForJiMuReport() gin.HandlerFunc {
+func CheckCasbinAuthForThridReport() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var requestParams []struct {
-			RequestJiMuReportURL string `json:"request_jimu_report_url" binding:"required"`
+			RequestThridReportURL string `json:"request_thrid_report_url" binding:"required"`
 		}
 		if err := c.ShouldBindJSON(&requestParams); err != nil || len(requestParams) == 0 {
-			response.ErrorCasbinAuthFail(c, "request_jimu_report_url 参数不能为空或格式错误")
+			response.ErrorCasbinAuthFail(c, "request_thrid_report_url 参数不能为空或格式错误")
 			return
 		}
 		method := c.Request.Method
 		orgIds := curd.CreateUserCurdFactory().GetUserOrgIdsByRedis(c)
 		for _, requestParam := range requestParams {
-			fmt.Println("requestParam:", requestParam.RequestJiMuReportURL)
+			// fmt.Println("requestParam:", requestParam.RequestThridReportURL)
 			var isPass bool
 			for _, roleId := range orgIds {
-				pass, err := variable.Enforcer.Enforce(strconv.Itoa(roleId), requestParam.RequestJiMuReportURL, method)
+				pass, err := variable.Enforcer.Enforce(strconv.Itoa(roleId), requestParam.RequestThridReportURL, method)
 				if err != nil {
-					response.ErrorCasbinAuthFail(c, "外部报表地址未被授权:"+requestParam.RequestJiMuReportURL)
+					response.ErrorCasbinAuthFail(c, "外部报表地址未被授权:"+requestParam.RequestThridReportURL)
 					return
 				}
 				if pass {
@@ -128,7 +127,7 @@ func CheckCasbinAuthForJiMuReport() gin.HandlerFunc {
 				}
 			}
 			if !isPass {
-				response.ErrorCasbinAuthFail(c, "接口["+requestParam.RequestJiMuReportURL+"]未被授权")
+				response.ErrorCasbinAuthFail(c, "接口["+requestParam.RequestThridReportURL+"]未被授权")
 				return
 			}
 		}
