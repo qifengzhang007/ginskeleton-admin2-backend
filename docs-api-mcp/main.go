@@ -105,7 +105,7 @@ func main() {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "query_api",
-		Description: "查询单个接口的入参、出参文档。入参 entry：项目入口可选值- `web`、`api`（默认 web）；api：具体接口关键词，即前端请求路径，如 `/system_menu/edit` 或 `/system_menu/get_by_fid` 。前端接口文件中可加注释提示 AI 调用本工具查询接口详情。",
+		Description: "查询单个接口的入参、出参文档。入参 entry：项目入口可选值- `web`、`api`（默认 web）；api：前端请求的接口地址关键词，即前端请求路径，如 `/system_menu/edit` 或 `/system_menu/get_by_fid` 。前端接口文件中可加注释提示 AI 调用本工具查询接口详情。",
 	}, handleQueryApi)
 
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
@@ -215,10 +215,10 @@ func handleGenApi(ctx context.Context, req *mcp.CallToolRequest, in genApiIn) (*
 
 	// 读取 manifest 汇总生成结果
 	var sb strings.Builder
-	sb.WriteString("【执行状态】成功（入口：" + entry + "）\n\n")
+	fmt.Fprintf(&sb, "【执行状态】成功（入口：%s）\n\n", entry)
 	m, mErr := loadManifest(entry)
 	if mErr != nil {
-		sb.WriteString("生成结果摘要读取失败：" + mErr.Error() + "\n")
+		fmt.Fprintf(&sb, "生成结果摘要读取失败：%v\n", mErr)
 		return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: sb.String()}}}, nil, nil
 	}
 
@@ -267,12 +267,12 @@ func handleGenApi(ctx context.Context, req *mcp.CallToolRequest, in genApiIn) (*
 
 	sb.WriteString("\n【下一步指令】\n")
 	if len(pendingInTargets) > 0 {
-		sb.WriteString("请通过 mcp dbx 连接本地开发 mysql（数据库名以 config/gorm_v2.yml 为准），结合各接口的出参字段名与所在业务模块，从数据库表字段注释提取核心含义（枚举字段列出枚举值）；结果写入 docs-api/" + entry + "/field-notes.yml 后再次调用 gen_api 重新生成。只读取数据库，不修改任何数据与后端业务代码。\n")
+		fmt.Fprintf(&sb, "请通过 mcp dbx 连接本地开发 mysql（数据库名以 config/gorm_v2.yml 为准），结合各接口的出参字段名与所在业务模块，从数据库表字段注释提取核心含义（枚举字段列出枚举值）；结果写入 docs-api/%s/field-notes.yml 后再次调用 gen_api 重新生成。只读取数据库，不修改任何数据与后端业务代码。\n", entry)
 	} else {
 		sb.WriteString("该路由组接口文档已完整，前端可通过 query_api 查询。\n")
 	}
 	if hint := staleHint(entry); hint != "" {
-		sb.WriteString("\n" + hint + "\n")
+		fmt.Fprintf(&sb, "\n%s\n", hint)
 	}
 	return &mcp.CallToolResult{Content: []mcp.Content{&mcp.TextContent{Text: sb.String()}}}, nil, nil
 }
@@ -309,11 +309,11 @@ func handleGetGroups(ctx context.Context, req *mcp.CallToolRequest, in getGroups
 		return nil, nil, err
 	}
 	var sb strings.Builder
-	sb.WriteString("project_key：" + m.ProjectKey + "（入口：" + entry + "）\n")
-	sb.WriteString("MCP 名称：" + m.McpName + "\n")
-	sb.WriteString("数据生成时间：" + m.GeneratedAt + "\n")
+	fmt.Fprintf(&sb, "project_key：%s（入口：%s）\n", m.ProjectKey, entry)
+	fmt.Fprintf(&sb, "MCP 名称：%s\n", m.McpName)
+	fmt.Fprintf(&sb, "数据生成时间：%s\n", m.GeneratedAt)
 	if hint := staleHint(entry); hint != "" {
-		sb.WriteString(hint + "\n")
+		fmt.Fprintf(&sb, "%s\n", hint)
 	}
 	sb.WriteString(fmt.Sprintf("\n共 %d 个路由组（按采集顺序）：\n", len(m.Groups)))
 	for i, grp := range m.Groups {
@@ -414,9 +414,9 @@ func handleQueryApi(ctx context.Context, req *mcp.CallToolRequest, in queryApiIn
 
 	var sb strings.Builder
 	sb.WriteString(fmt.Sprintf("project_key：%s（入口：%s）\n", m.ProjectKey, entry))
-	sb.WriteString("数据生成时间：" + m.GeneratedAt + "\n")
+	fmt.Fprintf(&sb, "数据生成时间：%s\n", m.GeneratedAt)
 	if hint := staleHint(entry); hint != "" {
-		sb.WriteString(hint + "\n")
+		fmt.Fprintf(&sb, "%s\n", hint)
 	}
 	sb.WriteString(fmt.Sprintf("匹配到 %d 个接口：\n", len(matches)))
 	for _, mt := range matches {
@@ -490,7 +490,7 @@ func handleGetFrontendApisByGroup(ctx context.Context, req *mcp.CallToolRequest,
 	sb.WriteString(fmt.Sprintf("路由组：%s %s（入口：%s），共 %d 个接口\n", grp.Name, grp.Comment, entry, grp.ApiCount))
 	sb.WriteString("前端请求路径已去掉后端 /admin 前缀；入参、出参详情可用 query_api 查询。\n")
 	if hint := staleHint(entry); hint != "" {
-		sb.WriteString(hint + "\n")
+		fmt.Fprintln(&sb, hint)
 	}
 	sb.WriteString("\n```js-api\n")
 	sb.WriteString(buildFrontendApis(entry, *grp, docText))
@@ -527,7 +527,7 @@ func buildFrontendApis(entry string, grp manifestGroup, docText string) string {
 			param = sectionSingleParam(section)
 		}
 
-		sb.WriteString("\n// " + comment + "\n")
+		fmt.Fprintf(&sb, "\n// %s\n", comment)
 		switch method {
 		case "get", "head":
 			fmt.Fprintf(&sb, "export const %s = (params) => {\n    return axios.%s('%s', params)\n}\n", name, method, path)

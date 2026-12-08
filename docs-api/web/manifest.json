@@ -1,8 +1,8 @@
 {
   "project_key": "gin-skeleton-admin2",
   "description": "gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分",
-  "mcp_name": "GS22ApiMcp-mcp-api",
-  "generated_at": "2026-11-26 20:39:28",
+  "mcp_name": "gs2-admin-mcp-api",
+  "generated_at": "2026-12-08 22:09:08",
   "groups": [
     {
       "name": "root",
@@ -151,24 +151,6 @@
           "method": "GET",
           "path": "/admin/users/has_view_button_list",
           "anchor": "get-admin-users-has_view_button_list"
-        }
-      ]
-    },
-    {
-      "name": "jimu_report_url",
-      "comment": "积木报表请求的地址-鉴权校验路由",
-      "file": "jimu_report_url.md",
-      "api_count": 1,
-      "generated_at": "2026-11-26 20:39:28",
-      "sampled": 0,
-      "not_sampled": 1,
-      "pending_count": 0,
-      "apis": [
-        {
-          "title": "凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表",
-          "method": "POST",
-          "path": "/admin/jimu_report_url/is_allow_visitor",
-          "anchor": "post-admin-jimu_report_url-is_allow_visitor"
         }
       ]
     },
@@ -699,9 +681,9 @@
       "comment": "请假业务表单",
       "file": "leave_request.md",
       "api_count": 4,
-      "generated_at": "2026-11-26 20:39:28",
-      "sampled": 0,
-      "not_sampled": 4,
+      "generated_at": "2026-12-08 22:09:08",
+      "sampled": 1,
+      "not_sampled": 3,
       "pending_count": 0,
       "apis": [
         {
@@ -769,6 +751,24 @@
           "method": "GET",
           "path": "/admin/purchase_contract/children_list",
           "anchor": "get-admin-purchase_contract-children_list"
+        }
+      ]
+    },
+    {
+      "name": "jimu_report_url",
+      "comment": "积木报表请求的地址-鉴权校验路由",
+      "file": "jimu_report_url.md",
+      "api_count": 1,
+      "generated_at": "2026-11-26 20:39:28",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表",
+          "method": "POST",
+          "path": "/admin/jimu_report_url/is_allow_visitor",
+          "anchor": "post-admin-jimu_report_url-is_allow_visitor"
         }
       ]
     }

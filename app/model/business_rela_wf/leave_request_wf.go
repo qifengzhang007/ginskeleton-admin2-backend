@@ -56,7 +56,7 @@ func (l *LeaveRequestModel) List(id int, title string, limitStart, limitItems in
 	sql := `
 			SELECT a.id, cast(a.id as  char) as  form_id_uuid, a.title,a.type,
 			(case a.type  when 1 then '事假' when  2 then  '病假' when  3 then  '调休'  
-			when  4 then  '年假' when  999 then  '产假' else  '未定义(未知状态)'end) as type_name,
+			when  4 then  '年假' when  5 then  '产假' else  '未定义(未知状态)'end) as type_name,
 			a.status,
 			(case a.status  when 1 then '创建' when  2 then  '审批中' when  3 then  '被退回'  
 			when  4 then  '审批完成' when  999 then  '流程中止' else  '未定义(未知状态)'end) as status_name,
