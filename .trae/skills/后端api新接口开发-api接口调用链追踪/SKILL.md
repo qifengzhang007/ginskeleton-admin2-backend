@@ -1,5 +1,5 @@
 ﻿---
-name: 后端api新接口开发、api接口调用链追踪
+name: 后端api新接口开发、api接口调用链追踪  
 description: 当用户需要新开发后端api接口，或者修改、升级已有api接口功能，请通过本文档提供的信息，可以快速锁定具体的接口调用链代码。
 ---
 
@@ -276,8 +276,3 @@ export const destroy = (ids) => {
 | GET（query） | `axios.get(url, params)` |
 | POST + 表单（单表业务） | `axios.post(url, data)` |
 | POST + JSON（主表+子表业务） | `axios.post_raw(url, data)` |
-
-4.3.3 首次使用 MCP 的人工操作（一次性）
-1. 在 `docs-api-mcp/` 目录内执行 `go build -o docs-api-mcp.exe .` 编译 MCP。
-2. 手动执行一次 `go run cmd/cli/main.go gen-api all`，得到 `docs-api/trae-mcp.json`（每次执行 gen-api 都会自动更新该文件并在控制台打印）。
-3. 把 `trae-mcp.json` 的内容添加到后端与前端两个工作区的 Trae MCP 配置中。
