@@ -11,6 +11,8 @@ type PurchaseContractSelect struct {
 
 // 采购合同主表 + 明细子表新增参数
 type PurchaseContractCreate struct {
+	Action           string                   `form:"action" json:"action" binding:"required,min=1"`
+	Id               float64                  `form:"id" json:"id" binding:"required_if=Action update"` // 更新、审批时必填
 	Title            string                   `form:"title" json:"title" binding:"required,min=1,max=255"`
 	FkUsersIdDraft   int                      `form:"fk_users_id_draft" json:"fk_users_id_draft" binding:"required,min=1"`
 	Type             int                      `form:"type" json:"type" binding:"required"`
@@ -27,7 +29,6 @@ type PurchaseContractCreate struct {
 
 // 采购合同主表 + 明细子表更新参数
 type PurchaseContractEdit struct {
-	common_data_type.Id
 	PurchaseContractCreate
 }
 

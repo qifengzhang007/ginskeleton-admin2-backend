@@ -48,8 +48,9 @@ func (s *LeaveRequest) Create(context *gin.Context) {
 
 // 3.请假更新(update)
 func (s *LeaveRequest) Edit(context *gin.Context) {
-	if business_rela_wf.CreateLeaveRequestFactory("").UpdateData(context) {
-		response.Success(context, consts.CurdStatusOkMsg, "")
+	if res, id := business_rela_wf.CreateLeaveRequestFactory("").UpdateData(context); res {
+		// 凡是需要进行流程审批的表单 model，更新接口，都必须返回主表id
+		response.Success(context, consts.CurdStatusOkMsg, gin.H{"id": id})
 	} else {
 		response.Fail(context, consts.CurdUpdateFailCode, consts.CurdUpdateFailMsg, "")
 	}

@@ -1,6 +1,7 @@
 package business_rela_wf
 
 import (
+	"fmt"
 	"ginskeleton/app/global/variable"
 	"ginskeleton/app/utils/data_bind"
 
@@ -105,19 +106,21 @@ func (l *LeaveRequestModel) InsertData(c *gin.Context) bool {
 }
 
 // 更新
-func (l *LeaveRequestModel) UpdateData(c *gin.Context) bool {
+// @return bool, int ， 分别表示更新结果和最新Id
+func (l *LeaveRequestModel) UpdateData(c *gin.Context) (bool, int64) {
 	var tmp LeaveRequestModel
 	if err := data_bind.ShouldBindFormDataToModel(c, &tmp); err == nil {
 		// Omit 表示忽略指定字段(CreatedAt)，其他字段全量更新
 		if res := l.Omit("CreatedAt").Save(&tmp); res.Error != nil {
+			fmt.Println("更新结果：", tmp)
 			variable.ZapLog.Error("LeaveRequestModel 数据修改出错", zap.Error(res.Error))
 		} else {
-			return true
+			return true, tmp.Id
 		}
 	} else {
 		variable.ZapLog.Error("LeaveRequestModel 数据绑定出错", zap.Error(err))
 	}
-	return false
+	return false, 0
 }
 
 // 删除

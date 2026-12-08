@@ -4,7 +4,6 @@ import (
 	"ginskeleton/app/global/consts"
 	"ginskeleton/app/http/controller/web/business_rela_wf"
 	"ginskeleton/app/http/validator/core/data_transfer"
-	"ginskeleton/app/http/validator/web/auth/common_data_type"
 	"ginskeleton/app/utils/response"
 
 	"github.com/gin-gonic/gin"
@@ -12,7 +11,6 @@ import (
 
 type LeaveRequestEdit struct {
 	BaseField
-	common_data_type.Id
 }
 
 // 验证器语法，参见 Register.go文件，有详细说明

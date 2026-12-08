@@ -38,8 +38,9 @@ func (p *PurchaseContractCtrl) Create(ctx *gin.Context) {
 // 更新（主表 + 明细子表）
 func (p *PurchaseContractCtrl) Edit(ctx *gin.Context) {
 	M := purchase_contract.PurchaseContractFactory("")
-	if M.UpdateData(ctx) {
-		response.Success(ctx, consts.CurdStatusOkMsg, "")
+	if res, id := M.UpdateData(ctx); res {
+		// 凡是需要进行流程审批的表单 model，更新接口，都必须返回主表id
+		response.Success(ctx, consts.CurdStatusOkMsg, gin.H{"id": id})
 	} else {
 		response.Fail(ctx, consts.CurdUpdateFailCode, consts.CurdUpdateFailMsg, "")
 	}

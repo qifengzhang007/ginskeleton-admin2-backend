@@ -149,17 +149,17 @@ func (p *PurchaseContractModel) InsertData(ctx *gin.Context) bool {
 }
 
 // 更新（主表 + 明细子表，同一个事务）
-func (p *PurchaseContractModel) UpdateData(ctx *gin.Context) bool {
+func (p *PurchaseContractModel) UpdateData(ctx *gin.Context) (bool, int64) {
 	data, isOk := ctx.MustGet(variable.PurchaseContractKeyEdit).(types.PurchaseContractEdit)
 	if !isOk {
 		variable.ZapLog.Error("PurchaseContractModel 获取更新参数失败")
-		return false
+		return false, 0
 	}
 
 	var tmp PurchaseContractModel
 	if err := data_bind.ShouldBindFormDataToModel(ctx, &tmp); err != nil {
 		variable.ZapLog.Error("PurchaseContractModel 数据绑定出错", zap.Error(err))
-		return false
+		return false, 0
 	}
 
 	err := p.DB.Transaction(func(tx *gorm.DB) error {
@@ -179,9 +179,9 @@ func (p *PurchaseContractModel) UpdateData(ctx *gin.Context) bool {
 	})
 	if err != nil {
 		variable.ZapLog.Error("PurchaseContractModel 更新出错", zap.Error(err))
-		return false
+		return false, 0
 	}
-	return true
+	return true, tmp.Id
 }
 
 // 批量删除（主表 + 明细子表，同一个事务）

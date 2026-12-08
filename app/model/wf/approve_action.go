@@ -91,6 +91,9 @@ func (w *WfApproveActionModel) WfSaveCurrentStepV2(ctx *gin.Context) (err error)
 				return errors.New("保存流程出错，请联系管理员排查后台日志")
 			}
 
+			// 最后调用hook函数，将流程编号回写到业务表单字段中
+			wf_rela_business_hook.SaveWf(w.DB, tmp.PageCode, tmp.FormIdUuid, wfApproveNo)
+
 		} else {
 			// 保存时，存在流程编号，简单更新一下意见即可
 			err = w.wfSaveCurrentStep(tmp.WfApproveNo, tmp.PageCode, tmp.WfNodeId, tmp.WfApproveIdeas)

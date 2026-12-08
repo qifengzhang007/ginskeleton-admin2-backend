@@ -31,7 +31,42 @@ app\http\validator\web\users\create.go  // 验证器定义
 app\http\controller\web\users_controller.go  // 控制器定义
 ↓ ↓ ↓
 app\model\users\users.go // model层定义，操作数据库，例如：curd 操作对接数据库表等。
+↓ ↓ ↓
+针对CURD等绝大部分场景，接口的新增、更新、删除返回的数格式如下：
+
+//  curd - 查询接口的返回格式
+```json
+
+{
+    "code": 200,
+    "data": {
+        "count": 1,
+        "data": [
+            {  (业务字段) }
+           
+        ]
+    },
+    "msg": "Success"
+}
 ```
+
+//  curd - 新增/修改/删除 接口的返回格式
+```json
+
+{"code":200,"data":"","msg":"Success"}
+
+```
+
+//  对于需要进行流程审批的表单，只有**修改**接口返回必须包含被修改的数据id，其他接口与普通curd 一致，格式格式如下：
+```json
+// data 中必须包含当前数据的id，这样表单和审批流程相关的逻辑就能顺利结合。
+{"code":200,
+"data":{"id":84},
+"msg":"Success"
+}
+```
+
+
 
 # 2、开发一个新的api接口全链路过程
 实际开发新的业务接口时，和接口通过浏览器访问接口的顺序是相反的，即：首先在数据库创建业务模型表(单个或者主表+子表结构以及多个有关联的表等) -> model层定义 -> 控制器定义、[service层定义]-> 验证器定义、验证器注册 -> 路由组、api接口定义.

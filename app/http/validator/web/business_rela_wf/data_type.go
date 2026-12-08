@@ -1,6 +1,8 @@
 package business_rela_wf
 
 type BaseField struct {
+	Action           string  `form:"action" json:"action" binding:"required,min=1"`
+	Id               float64 `form:"id" json:"id" binding:"required_if=Action update"` // 更新、审批时必填
 	Title            string  `form:"title" json:"title" binding:"required,min=1"`
 	Type             int     `form:"type" json:"type"  binding:"required,min=1"`
 	Status           int     `form:"status" json:"status" `
