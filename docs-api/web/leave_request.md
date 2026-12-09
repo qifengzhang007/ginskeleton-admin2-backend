@@ -25,9 +25,41 @@ GET  /admin/leave_request/list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "approve_cur_node": "",  // 当前审批节点
+        "approve_no": "wf-LeaveRequestForm-2026-0000084",  // 审批编号（工作流流程编号）
+        "created_at": "2026-11-08 20:56:02",  // 创建时间
+        "end_datetime": "2026-11-09 00:00:00",  // 请假截止时间
+        "form_id_uuid": "82",  // 业务表单主键ID（id 的字符串形式，供工作流追踪关联）
+        "form_page_code": "LeaveRequestForm",  // 表单页面编码（工作流追踪使用，示例：LeaveRequestForm）
+        "id": 82,  // 主键ID
+        "reason": "121212",  // 请假事由
+        "remark": "开始节点 - 通过js表达式修改备注信息",  // 备注
+        "request_range": 3.07,  // 请假时长（小时）
+        "start_datetime": "2026-11-08 20:55:59",  // 请假开始时间
+        "status": 2,  // 状态
+        "status_name": "审批中",  // 状态名称——1=创建;2=审批中;3=被退回;4=审批完成;999=流程中止
+        "title": "开发测试20261108-002",  // 请假流程标题
+        "type": 1,  // 请假类型——1=事假;2=病假;3=调休;4=年假;5=产假
+        "type_name": "事假",  // 请假类型名称（由 type 映射：事假/病假/调休/年假/产假）
+        "updated_at": "2026-11-08 21:14:14",  // 更新时间
+        "wf_commit_user_id": 1,  // 工作流提交用户id
+        "wf_commit_user_info": "上海xxxx股份有限公司 / 信息化中心/管理员",  // 工作流提交用户信息（组织机构/部门/姓名）
+        "wf_is_started": 1,  // 工作流是否已启动——1=已启动;0=未启动
+      }
+    ]  // 业务数据
+    "count": 79,  // 总条数
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-08 22:09:08）
 
 <a id="post-admin-leave_request-create"></a>
 ### 接口名称：新增
@@ -38,6 +70,8 @@ POST  /admin/leave_request/create
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
+| action | string | form-data | 是 | 示例内容 |  |
+| id | float64 | form-data | 是 | 1 |  |
 | title | string | form-data | 是 | 示例内容 |  |
 | type | int | form-data | 是 | 1 |  |
 | status | int | form-data | 否 | 0 |  |
@@ -57,10 +91,12 @@ POST  /admin/leave_request/create
 
 ```json
 {
+  "action": "示例内容",
   "approve_cur_node": "",
   "approve_no": "",
   "end_datetime": "示例内容",
   "form_page_code": "",
+  "id": 1,
   "reason": "示例内容",
   "remark": "",
   "request_range": 1,
@@ -95,6 +131,8 @@ POST  /admin/leave_request/edit
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
+| action | string | form-data | 是 | 示例内容 |  |
+| id | float64 | form-data | 是 | 1 |  |
 | title | string | form-data | 是 | 示例内容 |  |
 | type | int | form-data | 是 | 1 |  |
 | status | int | form-data | 否 | 0 |  |
@@ -109,12 +147,12 @@ POST  /admin/leave_request/edit
 | wf_is_started | int | form-data | 否 | 0 |  |
 | wf_commit_user_id | int | form-data | 否 | 0 |  |
 | wf_commit_user_info | string | form-data | 否 |  |  |
-| id | float64 | form-data | 是 | 1 |  |
 
 入参示例（form-data）：
 
 ```json
 {
+  "action": "示例内容",
   "approve_cur_node": "",
   "approve_no": "",
   "end_datetime": "示例内容",
