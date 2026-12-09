@@ -122,3 +122,11 @@ select   *  from tb_wf_approve_step_current  order  by   id desc
 
 ```
 
+## 完整开发一个流程的步骤
+
+### 前端部分
+
+
+### 后端部分
+
+
