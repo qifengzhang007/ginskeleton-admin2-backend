@@ -242,8 +242,8 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 2. 若 gen_api 返回「待补充字段清单」：通过 mcp dbx 连接本地开发 mysql（数据库名以 config/gorm_v2.yml 为准），结合各接口的出参字段名与所在业务模块，从数据库表字段注释提取核心含义（枚举字段列出枚举值），写入 `docs-api/<entry>/field-notes.yml`（按接口路径分组，格式：字段名: 含义）。只读取数据库，不修改任何数据与后端业务代码。
 3. 再次调用 `gen_api` 重新生成，直到待补充字段为 0。
 
-4.3.2 输出简洁的 js-api 片段
-接口详情（入参、出参、注释）通过 MCP `query_api`（entry=web，api=接口路径关键词，如 `/system_menu/edit` 或 `system_menu/get_by_fid`）查询获取，js 文件只保留函数定义。以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
+4.3.2 输出简洁的 js-api 前端接口定义文件内容
+接口详情（入参、出参、注释）通过后端接口 MCP(真实的接口mcp查询参考：config/docs_api.yml中 Mcp.Name 定义的值) `query_api`（entry=web，api=接口路径关键词，如 `/system_menu/edit` 或 `system_menu/get_by_fid`）查询获取，js 文件只保留函数定义。以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
 
 ```js-api
 import axios from '@/libs/api_request'
@@ -271,8 +271,8 @@ export const destroy = (ids) => {
 
 函数内调用方式由接口提交格式决定：
 
-| 接口提交格式 | 前端调用 |
-| --- | --- |
-| GET（query） | `axios.get(url, params)` |
-| POST + 表单（单表业务） | `axios.post(url, data)` |
-| POST + JSON（主表+子表业务） | `axios.post_raw(url, data)` |
+| 接口提交格式 | 前端调用 |说明|
+| --- | --- | --- |
+| GET（query） | `axios.get(url, params)` | 用于查询列表 |
+| POST + 表单（单表业务） | `axios.post(url, data)` | 用于创建、更新等，参数通过form-data提交 |
+| POST + JSON（主表+子表业务） | `axios.post_raw(url, data)` | 用于创建、更新等，参数存在嵌套，适合json块传递 |
