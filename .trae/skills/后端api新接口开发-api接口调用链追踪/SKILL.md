@@ -1,6 +1,6 @@
 ﻿---
 name: 后端api新接口开发、api接口调用链追踪
-description: 当用户需要新开发后端api接口，或者修改、升级已有api接口功能，请通过本文档提供的信息，可以快速锁定具体的接口调用链代码。
+description: 当用户需要新开发后端api接口，或者修改、升级已有api接口功能，请通过本文档提供的信息，可以快速锁定具体的接口调用链代码
 ---
 
 # 1、api接口调用链追踪/查看、修改、优化等，快速定位代码调用链
@@ -31,7 +31,44 @@ app\http\validator\web\users\create.go  // 验证器定义
 app\http\controller\web\users_controller.go  // 控制器定义
 ↓ ↓ ↓
 app\model\users\users.go // model层定义，操作数据库，例如：curd 操作对接数据库表等。
+↓ ↓ ↓
+针对CURD等绝大部分场景，接口的新增、更新、删除返回的数格式如下：
+
+//  curd - 查询接口的返回格式
+```json
+
+{
+    "code": 200,
+    "data": {
+        "count": 1,
+        "data": [
+            {  (业务字段) }
+           
+        ]
+    },
+    "msg": "Success"
+}
 ```
+
+//  curd - 新增/修改/删除 接口的返回格式
+```json
+
+{"code":200,"data":"","msg":"Success"}
+
+```
+
+//  对于需要进行流程审批的表单，只有**修改**接口返回必须包含被修改的数据id，其他接口与普通curd 一致，格式格式如下：
+```json
+// data 中必须包含当前数据的id，这样表单和审批流程相关的逻辑就能顺利结合。
+{"code":200,
+"data":{"id":84},
+"msg":"Success"
+}
+```
+
+对于curd之外的接口，需要根实际业务难易程度、复杂度，基于curd接口模式进行扩展即可。
+
+
 
 # 2、开发一个新的api接口全链路过程
 实际开发新的业务接口时，和接口通过浏览器访问接口的顺序是相反的，即：首先在数据库创建业务模型表(单个或者主表+子表结构以及多个有关联的表等) -> model层定义 -> 控制器定义、[service层定义]-> 验证器定义、验证器注册 -> 路由组、api接口定义.
@@ -206,12 +243,10 @@ app\model\users\users.go // model层定义，操作数据库，例如：curd 操
 3. 再次调用 `gen_api` 重新生成，直到待补充字段为 0。
 
 4.3.2 输出简洁的 js-api 片段
-接口详情（入参、出参、注释）通过 MCP `query_api`（如 groups=purchase_contract）查询获取，js 文件只保留函数定义。以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
+接口详情（入参、出参、注释）通过 MCP `query_api`（entry=web，api=接口路径关键词，如 `/system_menu/edit` 或 `system_menu/get_by_fid`）查询获取，js 文件只保留函数定义。以采购合同接口(purchase_contract)为例，建议前端接口文件名：purchase_contract.js。
 
 ```js-api
 import axios from '@/libs/api_request'
-
-// 请查询 gin-skeleton-admin2-mcp-api 获取 purchase_contract 的所有接口入参、出参、注释
 
 export const list = (params) => {
     return axios.get('/purchase_contract/list', params)
@@ -241,8 +276,3 @@ export const destroy = (ids) => {
 | GET（query） | `axios.get(url, params)` |
 | POST + 表单（单表业务） | `axios.post(url, data)` |
 | POST + JSON（主表+子表业务） | `axios.post_raw(url, data)` |
-
-4.3.3 首次使用 MCP 的人工操作（一次性）
-1. 在 `docs-api-mcp/` 目录内执行 `go build -o docs-api-mcp.exe .` 编译 MCP。
-2. 手动执行一次 `go run cmd/cli/main.go gen-api all`，得到 `docs-api/trae-mcp.json`（每次执行 gen-api 都会自动更新该文件并在控制台打印）。
-3. 把 `trae-mcp.json` 的内容添加到后端与前端两个工作区的 Trae MCP 配置中。
