@@ -1,5 +1,13 @@
 ## 在 trae 编辑器，手动配置本项目后端接口 mcp 指南
 
+- 首先在当前目录手动编译 mcp 可执行文件。
+```bash
+
+go build -o docs-api-mcp.exe  -ldflags "-w -s"  -trimpath  ./main.go
+
+```
+
+
 ###  1、首先，打开 TRAE —— 设置 ——MCP —— 添加(手动添加) —— 将如下json字符串复制进去即可。  
 ###  2、复制 json 内容前，由于每个人的项目路径不同，需要修改以下路径：  
 
