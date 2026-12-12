@@ -6,10 +6,11 @@ import (
 	"ginskeleton/app/http/middleware/cors"
 	validatorFactory "ginskeleton/app/http/validator/core/factory"
 	"ginskeleton/app/utils/gin_release"
+	"net/http"
+
 	"github.com/gin-contrib/pprof"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
-	"net/http"
 )
 
 // 该路由主要设置门户类网站等前台路由
@@ -68,10 +69,10 @@ func InitApiRouter() *gin.Engine {
 		vApi.GET("ws", validatorFactory.Create(consts.ValidatorPrefix+"WebsocketConnect"))
 
 		// news 新闻列表
-		// 第二个参数说明：
-		// 1.它是一个表单参数验证器函数代码段，该函数从容器中解析，整个代码段略显复杂，但是对于使用者，您只需要了解用法即可，使用很简单，看下面 ↓↓↓
-		// 2.编写该接口的验证器，位置：app/http/validator/api/home/news.go
-		// 3.将以上验证器注册在容器：app/http/validator/common/register_validator/register_validator.go  46行为注册时的键（consts.ValidatorPrefix + "HomeNews"）。那么获取的时候就用该键即可从容器获取
+		// 第二个函数validatorFactory.Create(consts.ValidatorPrefix+"HomeNews")参数说明：
+		// 1.它获取的是一个表单参数验证器函数代码段，该函数代码存在容器中，整个代码段略显复杂，但是对于使用者，您只需要了解用法即可，使用很简单，看下面 ↓↓↓
+		// 2.编写该接口的验证器，位置：app/http/validator/common/register_validator/api_register_validator.go
+		// 3.将以上验证器注册在容器：app/http/validator/common/register_validator/api_register_validator.go  18 行为注册时的键（consts.ValidatorPrefix + "HomeNews"）。那么获取的时候就用该键即可从容器获取
 		vApi.GET("news", validatorFactory.Create(consts.ValidatorPrefix+"HomeNews"))
 
 	}

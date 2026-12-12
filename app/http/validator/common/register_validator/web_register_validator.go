@@ -24,6 +24,8 @@ import (
 )
 
 // 各个业务模块验证器必须进行注册（初始化），程序启动时会自动加载到容器
+// 注意：containers 底层是一个 map，在整个项目中只有一个实例，api注册的验证器和web注册的验证器共用，
+// 因此，如果一个表单参数验证器校验的参数相同，那么在api和web中只需要注册一次即可。
 func WebRegisterValidator() {
 	//创建容器
 	containers := container.CreateContainersFactory()
