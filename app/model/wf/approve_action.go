@@ -238,13 +238,15 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 							curUserIsJoinApprove = true
 							// 已经审批过(首次提交失败后的重复提交场景)不再重复更新状态、重复记录历史
 							if item.Status == 0 {
-								// 更新当前步骤参与审批人表状态为已审批,
-								// 但是当前审批人的记录不能是本人为加签人员的情况，否则自己还没有审批就直接更新为已审批了
-								if ExistsAdditionUser && item.AddSignatureUsersId == 0 {
-									_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
-								} else if !ExistsAdditionUser {
-									_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
+								// 当前审批人的记录如果是本人在本次提交中加签(后置)产生的记录，本人还没有审批，
+								// 不能更新为已审批、也不能记录历史，否则加签人会被直接跳过，流程会越过当前节点流转到下一个节点
+								// 注意：只排除加签(后置)记录(add_signature_users_id=本人)，加签(前置)产生的记录属于正常审批，需要正常更新状态
+								if ExistsAdditionUser && item.AddSignatureUsersId == userId &&
+									strings.Contains(","+tmpApproveActionParams.ApproveAction.AdditionUserIds+",", ","+strconv.FormatInt(item.FkJoinUsersId, 10)+",") {
+									continue
 								}
+								// 更新当前步骤参与审批人表状态为已审批
+								_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)
 
 								// 记录步骤到历史表, 当 noApproveUserCounts = 1 说明是最后一个审批人，历史记录在后端的代码统一记录
 								if noApproveUserCounts > 1 {
@@ -375,7 +377,7 @@ func (w *WfApproveActionModel) getApproveMethodById(wfApproveStepCurrentId int) 
 func (w *WfApproveActionModel) getCurStepJoinUserInfo(wfApprovestepCurrentId int) (list []WfApproveCurrentStepJoinUser, counts int) {
 	sql := `
 	select   a.id,a.fid,
-	b.id  as   wf_approve_step_current_join_users_id,  b.fk_join_users_id, b.wf_priority, b.status
+	b.id  as   wf_approve_step_current_join_users_id,  b.fk_join_users_id, b.wf_priority, b.status, b.add_signature_users_id
 	from     tb_wf_approve_step_current  a  ,  tb_wf_approve_step_current_join_users  b
 	where
 	a.id=b.fk_wf_approve_step_current_id

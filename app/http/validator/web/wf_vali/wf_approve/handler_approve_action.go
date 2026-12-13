@@ -20,6 +20,12 @@ func (h HandlerApproveAction) CheckParams(context *gin.Context) {
 		return
 	}
 
+	// 将前端编码后的 sql 表达式还原为明文（sql_expr 中的 sqlCode / sqlCodeReplaced）
+	for i := range h.ApproveActionParams.SqlExpr {
+		h.ApproveActionParams.SqlExpr[i].SqlCode = sqlDecode(h.ApproveActionParams.SqlExpr[i].SqlCode)
+		h.ApproveActionParams.SqlExpr[i].SqlCodeReplaced = sqlDecode(h.ApproveActionParams.SqlExpr[i].SqlCodeReplaced)
+	}
+
 	context.Set(variable.SystemWfActionParamsKey, h.ApproveActionParams)
 	(&wf_ctrl.WfApproveActionCtrl{}).HandlerAction(context)
 

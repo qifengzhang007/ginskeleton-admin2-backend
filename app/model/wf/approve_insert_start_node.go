@@ -4,7 +4,6 @@ import (
 	"errors"
 	"ginskeleton/app/http/validator/web/wf_vali/wf_approve/data_type"
 	"strconv"
-	"strings"
 )
 
 // 流程新开始时插入开始节点
@@ -12,11 +11,9 @@ import (
 // @lastId  返回插入后的当前表id
 func (w *WfApproveActionModel) insertStartNode(ApproveActionParams data_type.ApproveActionParams) (err error, lastId int) {
 	if (ApproveActionParams.ApproveAction.WfAction == "wfNext" || ApproveActionParams.ApproveAction.WfAction == "wfNextAfter") && ApproveActionParams.ApproveAction.WfNodeType == "custom-start" {
-		// 加签(后置)审批人 + 发起人 合并后去重，避免出现 3,3 这样的重复值
-		approveFinalUsers := strings.TrimLeft(ApproveActionParams.ApproveAction.AdditionUserIds+","+strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId), ",")
-		if tmpUsers := w.sortAndDeduplicateUserIds(approveFinalUsers); tmpUsers != "" {
-			approveFinalUsers = tmpUsers
-		}
+		// 开始节点的审批人只有流程发起人，与先保存流程时写入的 approve_final_users(发起人)保持一致
+		// 加签(后置)人员记录在 tb_wf_approve_step_current_join_users 表，不能写入该字段，否则加签人会出现在"我发起的流程"列表中
+		approveFinalUsers := strconv.Itoa(ApproveActionParams.ApproveAction.WfCommitUserId)
 		sql := `
 		insert   into   tb_wf_approve_step_current (wf_approve_no,wf_version,form_id_uuid,wf_node_type,wf_cur_node_id,wf_cur_node_title,status,approve_final_users,remark,wf_title,wf_sub_title)
 		select  ?,?,?,?,?,?,?,?,?,?,?  from   dual  where   not  exists (select 1  from  tb_wf_approve_step_current a where  a.wf_approve_no=? and  a.wf_cur_node_id=?) 

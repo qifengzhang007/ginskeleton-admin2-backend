@@ -14,14 +14,14 @@ func HandlerWfActionRelaBusinessLogic(db *gorm.DB, wfParams data_type.ApproveAct
 		switch wfParams.ApproveAction.PageCode {
 		case "LeaveRequestForm":
 			sql := `
-			UPDATE  tb_leave_request_wf   SET   approve_no=?,wf_commit_user_id=?,wf_commit_user_info=?,wf_is_started=1,updated_at=now() WHERE  id=? and  approve_no=''
+			UPDATE  tb_leave_request_wf   SET   approve_no=?,wf_commit_user_id=?,wf_commit_user_info=?,wf_is_started=1,updated_at=now() WHERE  id=?
 			`
 			_ = db.Exec(sql, wfParams.ApproveAction.WfApproveNo,
 				wfParams.ApproveAction.WfCommitUserId, wfParams.ApproveAction.WfCommitUserInfo,
 				wfParams.ApproveAction.FormIdUuid)
 		case "PurchaseContractForm":
 			sql := `
-			UPDATE  tb_purchase_contract   SET   approve_no=?,wf_commit_user_id=?,wf_commit_user_info=?,wf_is_started=1,updated_at=now() WHERE  id=? and  approve_no=''
+			UPDATE  tb_purchase_contract   SET   approve_no=?,wf_commit_user_id=?,wf_commit_user_info=?,wf_is_started=1,updated_at=now() WHERE  id=? 
 			`
 			_ = db.Exec(sql, wfParams.ApproveAction.WfApproveNo,
 				wfParams.ApproveAction.WfCommitUserId, wfParams.ApproveAction.WfCommitUserInfo,

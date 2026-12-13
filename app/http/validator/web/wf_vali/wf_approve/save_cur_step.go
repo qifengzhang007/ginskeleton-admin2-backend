@@ -20,6 +20,10 @@ func (w WfSaveCurrentStep) CheckParams(context *gin.Context) {
 		response.ValidatorError(context, err)
 		return
 	}
+	// 将可能涉及到的sql表达式还原出明文
+	// fmt.Println("加密sql：",w.WfSaveCurrentStep.SqlCode)
+	w.WfSaveCurrentStep.SqlCode = sqlDecode(w.WfSaveCurrentStep.SqlCode)
+	// fmt.Println("解密sql：",w.WfSaveCurrentStep.SqlCode)
 
 	//  该函数主要是将本结构体的字段（成员）按照 consts.ValidatorPrefix+ json标签对应的 键 => 值 形式直接传递给下一步（控制器）
 	extraAddBindDataContext := data_transfer.DataAddContext(w, consts.ValidatorPrefix, context)

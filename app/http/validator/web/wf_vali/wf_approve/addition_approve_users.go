@@ -20,6 +20,8 @@ func (w AdditionApproveUsers) CheckParams(context *gin.Context) {
 		response.ValidatorError(context, err)
 		return
 	}
+	// 将前端编码后的 sql 表达式还原为明文
+	w.AdditionApproveUser.SqlCode = sqlDecode(w.AdditionApproveUser.SqlCode)
 
 	//  该函数主要是将本结构体的字段（成员）按照 consts.ValidatorPrefix+ json标签对应的 键 => 值 形式直接传递给下一步（控制器）
 	extraAddBindDataContext := data_transfer.DataAddContext(w, consts.ValidatorPrefix, context)
