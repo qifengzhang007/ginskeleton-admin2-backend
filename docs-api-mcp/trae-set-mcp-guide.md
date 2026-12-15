@@ -1,6 +1,6 @@
 ## 在 trae 编辑器，手动配置本项目后端接口 mcp 指南
 
-- 首先在当前目录手动编译 mcp 可执行文件。
+- 首先在当前目录（docs-api-mcp）手动编译 mcp 可执行文件。
 ```bash
 
 go build -o docs-api-mcp.exe  -ldflags "-w -s"  -trimpath  ./main.go

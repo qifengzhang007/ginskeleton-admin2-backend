@@ -159,6 +159,14 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		var wfApproveNo string      // 工作流编号，发起人首次提交的流程没有编号，需要后台生成
 
 		tmpApproveActionParams.ApproveAction.AdditionUserIds = strings.TrimRight(tmpApproveActionParams.ApproveAction.AdditionUserIds, ",")
+		// 加签(后置)人员参数：用户id|审批优先级，多个用户使用英文逗号分隔；审批顺序完全以前端传值为准，
+		// 格式错误直接中断，不做任何写入
+		var additionUsers []additionApproveUserItem
+		if tmpApproveActionParams.ApproveAction.AdditionUserIds != "" {
+			if additionUsers, err = parseAdditionApproveUsers(tmpApproveActionParams.ApproveAction.AdditionUserIds); err != nil {
+				return err
+			}
+		}
 
 		if tmpApproveActionParams.ApproveAction.WfApproveNo == "" || tmpApproveActionParams.ApproveAction.WfApproveStepCurrentId == 0 {
 			// 优先复用数据库已经存在的流程信息(同一个表单已经停留在开始节点、且状态为进行中的流程)
@@ -192,11 +200,11 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 		}
 
 		// 提交流程时 - 可能存在加签(后置)的情况 - 需要在逻辑执行前处理相关的审批方式
-		var ExistsAdditionUser = len(tmpApproveActionParams.ApproveAction.AdditionUserIds) >= 1 // 是否存在加签人员
+		var ExistsAdditionUser = len(additionUsers) > 0 // 是否存在加签人员
 		if tmpApproveActionParams.ApproveAction.WfAction == "wfNextAfter" {
 			if ExistsAdditionUser {
 				// 存在加签(后置)
-				tmpApproveActionParams = w.commitAfterAddApproveUser(tmpApproveActionParams, userId)
+				tmpApproveActionParams = w.commitAfterAddApproveUser(tmpApproveActionParams, userId, additionUsers)
 			} else {
 				return errors.New("提交流程(加签后置) - 加签人为空，请选择加签人")
 			}
@@ -241,9 +249,17 @@ func (w *WfApproveActionModel) WfAction(ctx *gin.Context, userId int64) (err err
 								// 当前审批人的记录如果是本人在本次提交中加签(后置)产生的记录，本人还没有审批，
 								// 不能更新为已审批、也不能记录历史，否则加签人会被直接跳过，流程会越过当前节点流转到下一个节点
 								// 注意：只排除加签(后置)记录(add_signature_users_id=本人)，加签(前置)产生的记录属于正常审批，需要正常更新状态
-								if ExistsAdditionUser && item.AddSignatureUsersId == userId &&
-									strings.Contains(","+tmpApproveActionParams.ApproveAction.AdditionUserIds+",", ","+strconv.FormatInt(item.FkJoinUsersId, 10)+",") {
-									continue
+								if ExistsAdditionUser && item.AddSignatureUsersId == userId {
+									var isAdditionUser bool
+									for _, additionUser := range additionUsers {
+										if additionUser.userId == item.FkJoinUsersId {
+											isAdditionUser = true
+											break
+										}
+									}
+									if isAdditionUser {
+										continue
+									}
 								}
 								// 更新当前步骤参与审批人表状态为已审批
 								_ = w.updateCurStepJoinUserStatus(item.WfApproveStepCurrentJoinUsersId, 1)

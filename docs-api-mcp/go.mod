@@ -1,6 +1,6 @@
 module docs-api-mcp
 
-go 1.27.4
+go 1.26.10
 
 require github.com/modelcontextprotocol/go-sdk v1.8.0
 
