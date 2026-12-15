@@ -16,7 +16,7 @@
 
 ### 更新日志
 #### v2.3.00  2026-12-15
-> 本版本需要搭配 **[gin-skeleton-admin2-frontend](https://gitee.com/daitougege/gin-skeleton-admin2-frontend)** ≥ v2.1.00 .
+> 本版本需要搭配 **[gin-skeleton-admin2-frontend](https://gitee.com/daitougege/gin-skeleton-admin2-frontend)** ≥ v2.3.00 .
 **更新**
 - 1、为Ai时代打造的“全栈开发、垂直开发，前后端0成本互通的全新开发框架” 。
 - 2、功能很多，等你体验。
