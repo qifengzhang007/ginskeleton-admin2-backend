@@ -28,9 +28,19 @@ LoginPolicy:                #账号登陆策略，建议开发者配置redis，�
   MaxLoginFailTimes: 3      #登陆连续失败的最大次数
   LoginFailCountDown: 120   #连续登陆失败超限后限制120秒(请自行修改)内禁止登陆
 
+UserPassCheckRules:
+  Open: 1 #是否开启检查密码复杂度，默认为1，表示开启
+  PassLenMin: 6 #密码最小长度，默认为6位,小于6位会被程序强制按照6位长度校验
+  PassLenMax: 20 #密码最大长度，必须>=6.
+  HasUpper: 1 #是否必须包含大写字母，默认为1，表示必须包含
+  HasLower: 1 #是否必须包含小写字母，默认为1，表示必须包含
+  HasNumber: 1 #是否包含数字，默认为1，表示包含
+  HasSpecial: 0 #是否包含特殊字符，默认为0，表示不包含
+  
+
 Logs:
   GinLogName: "/storage/logs/gin.log"                  #设置 gin 框架的接口访问日志，v1.5.xx 以后的版本不再生成gin原生的接口访问日志
-  ginskeletonLogName: "/storage/logs/ginskeleton.log"    #设置ginskeleton项目骨架运行时日志文件名，注意该名称不要与上一条重复 ,避免和 gin 框架的日志掺杂一起，造成混乱。
+  GinskeletonLogName: "/storage/logs/ginskeleton.log"    #设置ginskeleton项目骨架运行时日志文件名，注意该名称不要与上一条重复 ,避免和 gin 框架的日志掺杂一起，造成混乱。
   TextFormat: "json"                                   #记录日志的格式，参数选项：console、json ， console 表示一般的文本格式
   TimePrecision: "millisecond"                   #记录日志时，相关的时间精度，该参数选项：second  、 millisecond ， 分别表示 秒 和 毫秒 ,默认为毫秒级别
   MaxSize: 10                                             #每个日志的最大尺寸(以MB为单位）， 超过该值，系统将会自动进行切割

@@ -2,7 +2,7 @@ package users
 
 type BaseField struct {
 	UserName                 string `form:"user_name" json:"user_name" binding:"required,min=4"`
-	Pass                     string `form:"pass" json:"pass" binding:"required,min=6"`
+	Pass                     string `form:"pass" json:"pass" binding:"required"`
 	RealName                 string `form:"real_name" json:"real_name" binding:"required,min=2"`
 	Avatar                   string `form:"avatar" json:"avatar"`
 	Phone                    string `form:"phone" json:"phone"`
