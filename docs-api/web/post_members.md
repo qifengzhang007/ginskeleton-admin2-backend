@@ -3,9 +3,9 @@
 <a id="get-admin-post_members-list"></a>
 ### 接口名称：查询岗位成员列表
 GET  /admin/post_members/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -34,9 +34,9 @@ GET  /admin/post_members/list
 <a id="post-admin-post_members-create"></a>
 ### 接口名称：新增岗位成员
 POST  /admin/post_members/create
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -90,9 +90,9 @@ POST  /admin/post_members/create
 <a id="post-admin-post_members-edit"></a>
 ### 接口名称：更新岗位成员
 POST  /admin/post_members/edit
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -148,9 +148,9 @@ POST  /admin/post_members/edit
 <a id="post-admin-post_members-destroy"></a>
 ### 接口名称：删除岗位成员
 POST  /admin/post_members/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -179,9 +179,9 @@ POST  /admin/post_members/destroy
 <a id="get-admin-post_members-extra_org_list"></a>
 ### 接口名称：查询岗位扩展的数据权限节点
 GET  /admin/post_members/extra_org_list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

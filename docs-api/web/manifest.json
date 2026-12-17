@@ -2,14 +2,14 @@
   "project_key": "gin-skeleton-admin2",
   "description": "gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分",
   "mcp_name": "gs2-admin-mcp-api",
-  "generated_at": "2026-12-08 22:09:08",
+  "generated_at": "2026-12-17 15:08:03",
   "groups": [
     {
       "name": "root",
       "comment": "",
       "file": "root.md",
       "api_count": 3,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 3,
       "pending_count": 0,
@@ -39,10 +39,10 @@
       "comment": "验证码路由",
       "file": "captcha.md",
       "api_count": 3,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 3,
-      "pending_count": 0,
+      "pending_count": 3,
       "apis": [
         {
           "title": "验证码业务，该业务无需专门校验参数，所以可以直接调用控制器",
@@ -69,7 +69,7 @@
       "comment": "创建一个后端接口路由组",
       "file": "admin.md",
       "api_count": 1,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -87,7 +87,7 @@
       "comment": "用户组路由",
       "file": "users.md",
       "api_count": 10,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 10,
       "pending_count": 0,
@@ -155,11 +155,29 @@
       ]
     },
     {
+      "name": "thrid_report_url",
+      "comment": "第三方外部报表请求的地址-鉴权校验路由",
+      "file": "thrid_report_url.md",
+      "api_count": 1,
+      "generated_at": "2026-12-17 15:08:03",
+      "sampled": 0,
+      "not_sampled": 1,
+      "pending_count": 0,
+      "apis": [
+        {
+          "title": "凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表",
+          "method": "POST",
+          "path": "/admin/thrid_report_url/is_allow_visitor",
+          "anchor": "post-admin-thrid_report_url-is_allow_visitor"
+        }
+      ]
+    },
+    {
       "name": "upload",
       "comment": "文件上传公共路由",
       "file": "upload.md",
       "api_count": 1,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -177,7 +195,7 @@
       "comment": "组织机构、岗位",
       "file": "organization.md",
       "api_count": 6,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 6,
       "pending_count": 0,
@@ -225,7 +243,7 @@
       "comment": "岗位成员",
       "file": "post_members.md",
       "api_count": 5,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 5,
       "pending_count": 0,
@@ -267,7 +285,7 @@
       "comment": "按钮公共模块",
       "file": "button_cn_en.md",
       "api_count": 1,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -285,7 +303,7 @@
       "comment": "系统菜单",
       "file": "system_menu.md",
       "api_count": 10,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 10,
       "pending_count": 0,
@@ -357,7 +375,7 @@
       "comment": "权限分析",
       "file": "auth_analysis.md",
       "api_count": 4,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 4,
       "pending_count": 0,
@@ -393,7 +411,7 @@
       "comment": "按钮模块",
       "file": "button.md",
       "api_count": 4,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 4,
       "pending_count": 0,
@@ -429,7 +447,7 @@
       "comment": "省份城市",
       "file": "province_city.md",
       "api_count": 5,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 5,
       "pending_count": 0,
@@ -471,7 +489,7 @@
       "comment": "流程待办消息-首页展示时需要排除的人员",
       "file": "index_wait_hand_msg_exclude_users.md",
       "api_count": 4,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 4,
       "pending_count": 0,
@@ -507,7 +525,7 @@
       "comment": "操作审计日志",
       "file": "operate_log.md",
       "api_count": 1,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -525,7 +543,7 @@
       "comment": "工作流模板设计 - 相关的路由",
       "file": "wf_design.md",
       "api_count": 5,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 5,
       "pending_count": 0,
@@ -567,7 +585,7 @@
       "comment": "工作流审批操作",
       "file": "wf_approve.md",
       "api_count": 12,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 12,
       "pending_count": 0,
@@ -609,7 +627,7 @@
           "anchor": "post-admin-wf_approve-wf_finish_notify"
         },
         {
-          "title": "阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号)",
+          "title": "阅读流程（将知会/抄送消息全部置为已读） - 将该流程编号下属于当前用户的知会消息全部置为已读(只需…",
           "method": "POST",
           "path": "/admin/wf_approve/read_mention_msg",
           "anchor": "post-admin-wf_approve-read_mention_msg"
@@ -651,7 +669,7 @@
       "comment": "工作流管理",
       "file": "wf_manage.md",
       "api_count": 3,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 3,
       "pending_count": 0,
@@ -681,9 +699,9 @@
       "comment": "请假业务表单",
       "file": "leave_request.md",
       "api_count": 4,
-      "generated_at": "2026-12-08 22:09:08",
-      "sampled": 1,
-      "not_sampled": 3,
+      "generated_at": "2026-12-17 15:08:03",
+      "sampled": 0,
+      "not_sampled": 4,
       "pending_count": 0,
       "apis": [
         {
@@ -717,7 +735,7 @@
       "comment": "采购合同（主表+明细子表） - 需要审批流程",
       "file": "purchase_contract.md",
       "api_count": 5,
-      "generated_at": "2026-11-26 20:39:28",
+      "generated_at": "2026-12-17 15:08:03",
       "sampled": 0,
       "not_sampled": 5,
       "pending_count": 0,
@@ -753,25 +771,20 @@
           "anchor": "get-admin-purchase_contract-children_list"
         }
       ]
-    },
-    {
-      "name": "jimu_report_url",
-      "comment": "积木报表请求的地址-鉴权校验路由",
-      "file": "jimu_report_url.md",
-      "api_count": 1,
-      "generated_at": "2026-11-26 20:39:28",
-      "sampled": 0,
-      "not_sampled": 1,
-      "pending_count": 0,
-      "apis": [
-        {
-          "title": "凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表",
-          "method": "POST",
-          "path": "/admin/jimu_report_url/is_allow_visitor",
-          "anchor": "post-admin-jimu_report_url-is_allow_visitor"
-        }
-      ]
     }
   ],
-  "pending_fields": null
+  "pending_fields": [
+    {
+      "path": "/captcha/",
+      "field": "data.img_url"
+    },
+    {
+      "path": "/captcha/",
+      "field": "data.refresh"
+    },
+    {
+      "path": "/captcha/",
+      "field": "data.verify"
+    }
+  ]
 }

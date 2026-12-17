@@ -3,9 +3,9 @@
 <a id="get-admin-wf_approve-get_cur_step_info"></a>
 ### 接口名称：查询工作流当前步骤信息
 GET  /admin/wf_approve/get_cur_step_info
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -30,9 +30,9 @@ GET  /admin/wf_approve/get_cur_step_info
 <a id="post-admin-wf_approve-handler_action"></a>
 ### 接口名称：处理工作流操作动作(正常的提交、退回到上一步等)
 POST  /admin/wf_approve/handler_action
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -239,9 +239,9 @@ POST  /admin/wf_approve/handler_action
 <a id="post-admin-wf_approve-save_current_step"></a>
 ### 接口名称：保存当前步骤审批信息
 POST  /admin/wf_approve/save_current_step
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -302,9 +302,9 @@ POST  /admin/wf_approve/save_current_step
 <a id="post-admin-wf_approve-recall_backtostart"></a>
 ### 接口名称：撤回 + 退回到开始节点
 POST  /admin/wf_approve/recall_backtostart
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -343,9 +343,9 @@ POST  /admin/wf_approve/recall_backtostart
 <a id="post-admin-wf_approve-cur_step_add_approve_user"></a>
 ### 接口名称：提交时支持 加签（前置）
 POST  /admin/wf_approve/cur_step_add_approve_user
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -382,9 +382,9 @@ POST  /admin/wf_approve/cur_step_add_approve_user
 <a id="post-admin-wf_approve-wf_finish_notify"></a>
 ### 接口名称：工作流完成 - 抄送流程
 POST  /admin/wf_approve/wf_finish_notify
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -417,11 +417,11 @@ POST  /admin/wf_approve/wf_finish_notify
 出参来源：统一模板（写操作接口，未真实执行）
 
 <a id="post-admin-wf_approve-read_mention_msg"></a>
-### 接口名称：阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号)
+### 接口名称：阅读流程（将知会/抄送消息全部置为已读） - 将该流程编号下属于当前用户的知会消息全部置为已读(只需…
 POST  /admin/wf_approve/read_mention_msg
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -450,9 +450,9 @@ POST  /admin/wf_approve/read_mention_msg
 <a id="post-admin-wf_approve-wf_abort"></a>
 ### 接口名称：中止流程
 POST  /admin/wf_approve/wf_abort
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -485,9 +485,9 @@ POST  /admin/wf_approve/wf_abort
 <a id="get-admin-wf_approve-intervention_steps"></a>
 ### 接口名称：流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点
 GET  /admin/wf_approve/intervention_steps
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -510,9 +510,9 @@ GET  /admin/wf_approve/intervention_steps
 <a id="get-admin-wf_approve-intervention_step_join_users"></a>
 ### 接口名称：流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息
 GET  /admin/wf_approve/intervention_step_join_users
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -535,9 +535,9 @@ GET  /admin/wf_approve/intervention_step_join_users
 <a id="post-admin-wf_approve-intervention_confirm"></a>
 ### 接口名称：流程干预 - 干预确认(参数使用json方式一次性提交)
 POST  /admin/wf_approve/intervention_confirm
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -579,9 +579,9 @@ POST  /admin/wf_approve/intervention_confirm
 <a id="post-admin-wf_approve-wf_destroy"></a>
 ### 接口名称：删除流程
 POST  /admin/wf_approve/wf_destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

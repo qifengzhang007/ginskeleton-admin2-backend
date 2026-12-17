@@ -82,8 +82,8 @@ D:/Go/bin/go.exe  // 该路径是我电脑的go语言可执行文件路径
 3、查询项目所有的路由组，你可以说：
  请通过 mcp -> gs2-admin-mcp-api 查询项目所有的路由组,项目入口：web 。
 
-4、生成路由组相关的前端接口定义模板文件,你可以说：
- 请通过 mcp -> gs2-admin-mcp-api 生成前端 axios 接口代码,项目入口：web,路由组：leave_request 。
+4、查询/生成路由组相关的前端接口定义模板文件,前端封装的 axios 可以直接使用,你可以说：
+ 请通过 mcp -> gs2-admin-mcp-api 查询/生成前端接口代码,项目入口：web,路由组：leave_request 。
 
 5、查询特定接口的入参和出参数据结构,你可以说：
  请通过 mcp -> gs2-admin-mcp-api 查询接口的入参、出参,项目入口：web,接口地址：/leave_request/list 。

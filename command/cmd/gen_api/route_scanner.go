@@ -179,11 +179,7 @@ func ScanRoutes(entry string) (routes []RouteInfo, groupOrder []string, err erro
 			}
 			cur = groups[cur.parent]
 		}
-		p := strings.Join(segs, "/")
-		if !strings.HasPrefix(p, "/") {
-			p = "/" + p
-		}
-		return p
+		return normalizePath(strings.Join(segs, "/"))
 	}
 
 	// recordRoute 登记一条路由
@@ -389,6 +385,14 @@ func joinHandlerOf(e ast.Expr) string {
 
 func joinPath(prefix, rel string) string {
 	p := strings.TrimSuffix(prefix, "/") + "/" + strings.TrimPrefix(rel, "/")
+	return normalizePath(p)
+}
+
+// normalizePath 合并重复的斜杠并确保以 / 开头，保留末尾斜杠
+func normalizePath(p string) string {
+	for strings.Contains(p, "//") {
+		p = strings.ReplaceAll(p, "//", "/")
+	}
 	if !strings.HasPrefix(p, "/") {
 		p = "/" + p
 	}

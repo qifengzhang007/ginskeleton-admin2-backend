@@ -183,6 +183,8 @@ app\model\users\users.go   // 负责操作数据库 curd 操作，这里定义�
  1、优先通过项目本地文档查询项目基本概况，优先阅读本地源代码了解核心。
  2、除了项目概述提到的底层、基础依赖包相关的技术文档之外，本项目在封装以后，也提供了自有的在线文档，该文档主要介绍了，每个被组合的包在本项目中，是如何被使用的。
  请通过 mcp context7查看ginskeleton基线文档:https://www.yuque.com/xiaofensinixidaouxiang/bkfhct、以及ginskeleton-admin2后端文档： https://www.yuque.com/xiaofensinixidaouxiang/qmanaq 。
+ 3、后端项目提供了本地 mcpserver: gs2-admin-mcp-api，可以生成整个项目接口文档，查询路由组、查询路由组相关的前端接口定义模板文件。
+ 4、此外通过本地 mcpserver：dbx 连接数据库也可以查询项目搭配的数据库表信息,以便深度将代码逻辑和数据库表数据打通，实现代码逻辑嗯哼数据库表数据之间的逻辑一致性,让业务链路完美闭环。
  特别说明：在线文档内容比较多，更多偏重新手使用,注重新开发者上手，实际开发时，优先参考本项目已经集成的模块代码，这样可以快速获得生产级代码开发能力。
 
   ##  危险行为清单

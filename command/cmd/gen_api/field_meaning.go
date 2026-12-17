@@ -49,18 +49,20 @@ func LoadFieldNotes(entry string) map[string]map[string]string {
 	return res
 }
 
-// meaningFor 查询字段含义：通用字段 -> field-notes -> ""（待补充）
+// meaningFor 查询字段含义：field-notes -> 通用字段 -> ""（待补充）
 func meaningFor(fieldNotes map[string]map[string]string, apiPath, parentPath, key string) string {
+	if notes, ok := fieldNotes[apiPath]; ok {
+		if parentPath != "" {
+			if v, ok := notes[parentPath+"."+key]; ok && v != "" {
+				return v
+			}
+		}
+		if v, ok := notes[key]; ok && v != "" {
+			return v
+		}
+	}
 	if m, ok := commonFieldMeaning[key]; ok {
 		return m
-	}
-	if notes, ok := fieldNotes[apiPath]; ok {
-		if v, ok := notes[key]; ok {
-			return v
-		}
-		if v, ok := notes[parentPath+"."+key]; ok {
-			return v
-		}
 	}
 	return ""
 }

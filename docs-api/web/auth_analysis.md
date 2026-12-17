@@ -3,9 +3,9 @@
 <a id="get-admin-auth_analysis-user_list_with_post"></a>
 ### 接口名称：查询用户拥有的岗位列表
 GET  /admin/auth_analysis/user_list_with_post
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -32,9 +32,9 @@ GET  /admin/auth_analysis/user_list_with_post
 <a id="get-admin-auth_analysis-has_auth_list"></a>
 ### 接口名称：查询用户已分配的权限列表
 GET  /admin/auth_analysis/has_auth_list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -57,9 +57,9 @@ GET  /admin/auth_analysis/has_auth_list
 <a id="get-admin-auth_analysis-user_with_vertical_post_name"></a>
 ### 接口名称：查询用户垂直岗位名称
 GET  /admin/auth_analysis/user_with_vertical_post_name
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -82,9 +82,9 @@ GET  /admin/auth_analysis/user_with_vertical_post_name
 <a id="post-admin-auth_analysis-moc_other_user"></a>
 ### 接口名称：模拟其他用户登录
 POST  /admin/auth_analysis/moc_other_user
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

@@ -97,6 +97,19 @@ func NewGenerator(cfg *DocsApiConfig, entry string, routes []RouteInfo, groupOrd
 	}
 }
 
+// GenerateIndex 仅根据现有 manifest 与路由组文档重新生成 index.html（用于编辑 project-intro.md 后快速刷新内嵌快照，不重新采样接口）
+func (g *Generator) GenerateIndex() error {
+	if err := os.MkdirAll(docsEntryDir(g.entry), 0777); err != nil {
+		return err
+	}
+	g.ensureProjectIntro()
+	if err := g.writeIndexHtml(); err != nil {
+		return err
+	}
+	fmt.Println("[gen-api] 已刷新 index.html：docs-api/" + g.entry + "/index.html（已载入最新 project-intro.md）")
+	return nil
+}
+
 // Generate 生成目标路由组文档并合并更新 README、manifest、trae-mcp.json
 func (g *Generator) Generate(targets []string) error {
 	if err := os.MkdirAll(docsEntryDir(g.entry), 0777); err != nil {
@@ -197,7 +210,10 @@ func (g *Generator) generateGroup(groupName string) error {
 		params := ExtractParams(r)
 
 		var sample *SampleResult
-		if r.Method == "GET" {
+		fixed, hasFixed := g.cfg.OutputExamples[strings.ToLower(r.Path)]
+		if hasFixed {
+			sample = &SampleResult{Source: "出参格式示例", Raw: fixed.Json}
+		} else if r.Method == "GET" {
 			if g.cfg.SampleIsOpen != 1 {
 				sample = &SampleResult{Source: "未采样（采样开关 Sample.IsOpen 未开启）", Raw: ""}
 			} else if g.tokenErr != nil {
@@ -228,16 +244,16 @@ func (g *Generator) generateGroup(groupName string) error {
 			authDesc = "无需 token（需要图形验证码校验）"
 		}
 		if r.NeedToken {
-			authDesc = "需要 token"
+			authDesc = "Header 需要 token 鉴权，参考项目介绍提供的鉴权示例"
 		}
-		sb.WriteString("鉴权：" + authDesc + "        入参类型：" + formatLabel(params.Format) + "\n")
+		sb.WriteString("鉴权：" + authDesc + "\n")
 		if r.AuditLog {
 			sb.WriteString("审计日志：开启（自动记录操作人、请求参数等）\n")
 		}
 		sb.WriteString("\n")
 
 		// 入参
-		sb.WriteString("入参：\n\n")
+		sb.WriteString("入参类型 - " + formatLabel(params.Format) + " - 示例：\n\n")
 		if params.Note == "无参数验证器" {
 			sb.WriteString("无参数验证器（直接调用控制器，无表单参数定义）\n\n")
 		} else {
@@ -251,7 +267,21 @@ func (g *Generator) generateGroup(groupName string) error {
 
 		// 出参
 		sb.WriteString("出参：\n")
-		if sample.Raw == "" {
+		if hasFixed {
+			sb.WriteString("\n")
+			if fixed.Text != "" {
+				sb.WriteString(fixed.Text + "\n\n")
+			}
+			if fixed.Json != "" {
+				rendered := g.renderOutput(r.Path, fixed.Json)
+				sb.WriteString("```json\n" + rendered + "\n```\n\n")
+			}
+			note := fixed.Note
+			if note == "" {
+				note = "接口返回值动态变化，以上仅为出参格式示例"
+			}
+			sb.WriteString("出参格式示例：" + note + "\n\n")
+		} else if sample.Raw == "" {
 			sb.WriteString("\n（未获取出参）\n\n出参来源：" + sample.Source + "\n\n")
 		} else {
 			rendered := g.renderOutput(r.Path, sample.Raw)
@@ -426,9 +456,16 @@ func groupFromApiPath(apiPath string) string {
 
 // rebuildPending 汇总待补充清单：旧清单中未重新生成的组保留，重新生成的组用最新明细替换
 func (g *Generator) rebuildPending() {
+	// 本次重新生成的接口路径集合（按路由所属分组判断，兼容 api/grpc 等路径不含组名的入口）
+	targetPaths := map[string]bool{}
+	for _, r := range g.routes {
+		if g.targetSet[r.GroupName] {
+			targetPaths[r.Path] = true
+		}
+	}
 	var all []PendingField
 	for _, p := range g.oldPending {
-		if !g.targetSet[groupFromApiPath(p.Path)] {
+		if !targetPaths[p.Path] {
 			all = append(all, p)
 		}
 	}

@@ -3,9 +3,9 @@
 <a id="get-admin-index_wait_hand_msg_exclude_users-list"></a>
 ### 接口名称：查询
 GET  /admin/index_wait_hand_msg_exclude_users/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -32,9 +32,9 @@ GET  /admin/index_wait_hand_msg_exclude_users/list
 <a id="post-admin-index_wait_hand_msg_exclude_users-create"></a>
 ### 接口名称：新增 + 开启操作审计日志
 POST  /admin/index_wait_hand_msg_exclude_users/create
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -65,9 +65,9 @@ POST  /admin/index_wait_hand_msg_exclude_users/create
 <a id="post-admin-index_wait_hand_msg_exclude_users-edit"></a>
 ### 接口名称：更新 + 开启操作审计日志
 POST  /admin/index_wait_hand_msg_exclude_users/edit
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -100,9 +100,9 @@ POST  /admin/index_wait_hand_msg_exclude_users/edit
 <a id="post-admin-index_wait_hand_msg_exclude_users-destroy"></a>
 ### 接口名称：删除 + 开启操作审计日志
 POST  /admin/index_wait_hand_msg_exclude_users/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

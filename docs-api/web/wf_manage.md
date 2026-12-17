@@ -3,9 +3,9 @@
 <a id="get-admin-wf_manage-list"></a>
 ### 接口名称：查询工作流管理列表
 GET  /admin/wf_manage/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -36,9 +36,9 @@ GET  /admin/wf_manage/list
 <a id="get-admin-wf_manage-my_wait_list"></a>
 ### 接口名称：查询我的待办列表
 GET  /admin/wf_manage/my_wait_list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -63,9 +63,9 @@ GET  /admin/wf_manage/my_wait_list
 <a id="get-admin-wf_manage-get_business_one_item"></a>
 ### 接口名称：根据业务表单编码 + id 查询被审批的不同业务表的单条数据
 GET  /admin/wf_manage/get_business_one_item
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

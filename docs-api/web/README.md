@@ -5,7 +5,7 @@
 项目简介：gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分
 
 MCP 名称：gs2-admin-mcp-api  
-数据生成时间：2026-12-08 22:09:08
+数据生成时间：2026-12-17 15:08:03
 
 ## 0、项目介绍
 
@@ -13,32 +13,31 @@ MCP 名称：gs2-admin-mcp-api
 
 # 项目介绍
 
-> 本章为手动维护内容：请直接编辑 docs-api/web/project-intro.md，重新生成接口文档时不会被覆盖。
+- GinSkeleton-Admin2-Backend 接口文档由  gs2-admin-mcp-api 生成，当前文件主要用于介绍的基本信息、以及接口的使用方式，注意事项等.
+- 2、当前文件不会二次覆盖，因此个性化的内容请手动在这里编辑。
 
 ## 基本信息
 
-- 项目名称：
-- 项目版本：
-- 维护人员：
-- 最近更新：
+- 项目名称：GinSkeleton-Admin2-Backend
+- 项目版本：v2.3.xx
+- 最近更新：2026-12-17
 
-## 项目简介
+## 接口主要分为鉴权类和非鉴权类
 
-（请在此简要描述项目的业务背景、服务对象与核心功能）
+### 鉴权类接口都需要在请求头中添加 Authorization 字段，值为 Bearer + 令牌 。
+> 文档中后续涉及到需要鉴权的接口，都按照如下格式提交header参数. 
 
-## 技术栈
+- 1、例如用户列表查询： /admin/users/list 。  
 
-- 后端：Go + Gin + GORM
-- 数据库：MySQL
-- 中间件：Redis、RabbitMQ
+GET，/admin/users/list   。
+Header 头中 Authorization 字段值格式：Bearer+(空格)+(token), 这个是行业标准。
 
-## 快速开始
+| 参数字段 | 参数属性 | 类型 | 说明 | 默认值 |
+| --- | --- | --- | --- | --- |
+| Authorization | Headers | string | 必填 | Bearer eyJhbG... |
+| Accept | Headers | string | 其他参数示例 | application/json |
 
-（请描述如何启动服务、登录账号获取方式、访问地址等）
 
-## 注意事项
-
-（其他需要阅读者了解的信息，如：授权流程、部署要求等）
 
 
 ## 一、接口授权说明
@@ -104,13 +103,19 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 编辑个人信息 | POST | /admin/users/personal_edit |  | [查看](users.md#post-admin-users-personal_edit) |
 | 用户获取视图页面拥有的权限按钮 | GET | /admin/users/has_view_button_list |  | [查看](users.md#get-admin-users-has_view_button_list) |
 
-## 5、upload 文件上传公共路由
+## 5、thrid_report_url 第三方外部报表请求的地址-鉴权校验路由
+
+| 接口 | 方法 | 路径 | 说明 | 详情 |
+| --- | --- | --- | --- | --- |
+| 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表 | POST | /admin/thrid_report_url/is_allow_visitor |  | [查看](thrid_report_url.md#post-admin-thrid_report_url-is_allow_visitor) |
+
+## 6、upload 文件上传公共路由
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
 | 上传文件 | POST | /admin/upload/files |  | [查看](upload.md#post-admin-upload-files) |
 
-## 6、organization 组织机构、岗位
+## 7、organization 组织机构、岗位
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -121,7 +126,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 更新组织机构、岗位 | POST | /admin/organization/edit |  | [查看](organization.md#post-admin-organization-edit) |
 | 删除组织机构、岗位 | POST | /admin/organization/destroy |  | [查看](organization.md#post-admin-organization-destroy) |
 
-## 7、post_members 岗位成员
+## 8、post_members 岗位成员
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -131,13 +136,13 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 删除岗位成员 | POST | /admin/post_members/destroy |  | [查看](post_members.md#post-admin-post_members-destroy) |
 | 查询岗位扩展的数据权限节点 | GET | /admin/post_members/extra_org_list |  | [查看](post_members.md#get-admin-post_members-extra_org_list) |
 
-## 8、button_cn_en 按钮公共模块
+## 9、button_cn_en 按钮公共模块
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
 | 查询按钮公共模块列表 | GET | /admin/button_cn_en/list |  | [查看](button_cn_en.md#get-admin-button_cn_en-list) |
 
-## 9、system_menu 系统菜单
+## 10、system_menu 系统菜单
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -152,7 +157,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 待分配系统菜单、按钮属性列表 | GET | /admin/system_menu/all_list |  | [查看](system_menu.md#get-admin-system_menu-all_list) |
 | 已分配给部门、岗位的菜单、按钮 | GET | /admin/system_menu/assgined_list |  | [查看](system_menu.md#get-admin-system_menu-assgined_list) |
 
-## 10、auth_analysis 权限分析
+## 11、auth_analysis 权限分析
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -161,7 +166,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 查询用户垂直岗位名称 | GET | /admin/auth_analysis/user_with_vertical_post_name |  | [查看](auth_analysis.md#get-admin-auth_analysis-user_with_vertical_post_name) |
 | 模拟其他用户登录 | POST | /admin/auth_analysis/moc_other_user |  | [查看](auth_analysis.md#post-admin-auth_analysis-moc_other_user) |
 
-## 11、button 按钮模块
+## 12、button 按钮模块
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -170,7 +175,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 更新 | POST | /admin/button/edit |  | [查看](button.md#post-admin-button-edit) |
 | 删除 | POST | /admin/button/destroy |  | [查看](button.md#post-admin-button-destroy) |
 
-## 12、province_city 省份城市
+## 13、province_city 省份城市
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -180,7 +185,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 删除 | POST | /admin/province_city/destroy |  | [查看](province_city.md#post-admin-province_city-destroy) |
 | 根据id查询子级数据 | GET | /admin/province_city/get_sublist |  | [查看](province_city.md#get-admin-province_city-get_sublist) |
 
-## 13、index_wait_hand_msg_exclude_users 流程待办消息-首页展示时需要排除的人员
+## 14、index_wait_hand_msg_exclude_users 流程待办消息-首页展示时需要排除的人员
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -189,13 +194,13 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 更新 + 开启操作审计日志 | POST | /admin/index_wait_hand_msg_exclude_users/edit |  | [查看](index_wait_hand_msg_exclude_users.md#post-admin-index_wait_hand_msg_exclude_users-edit) |
 | 删除 + 开启操作审计日志 | POST | /admin/index_wait_hand_msg_exclude_users/destroy |  | [查看](index_wait_hand_msg_exclude_users.md#post-admin-index_wait_hand_msg_exclude_users-destroy) |
 
-## 14、operate_log 操作审计日志
+## 15、operate_log 操作审计日志
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
 | 查询（支持关键词模糊匹配：用户账号、url、form、body 参数） | GET | /admin/operate_log/list |  | [查看](operate_log.md#get-admin-operate_log-list) |
 
-## 15、wf_design 工作流模板设计 - 相关的路由
+## 16、wf_design 工作流模板设计 - 相关的路由
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -205,7 +210,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 更新工作流模板设计 | POST | /admin/wf_design/edit |  | [查看](wf_design.md#post-admin-wf_design-edit) |
 | 删除工作流模板设计 | POST | /admin/wf_design/destroy |  | [查看](wf_design.md#post-admin-wf_design-destroy) |
 
-## 16、wf_approve 工作流审批操作
+## 17、wf_approve 工作流审批操作
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -215,14 +220,14 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 撤回 + 退回到开始节点 | POST | /admin/wf_approve/recall_backtostart |  | [查看](wf_approve.md#post-admin-wf_approve-recall_backtostart) |
 | 提交时支持 加签（前置） | POST | /admin/wf_approve/cur_step_add_approve_user |  | [查看](wf_approve.md#post-admin-wf_approve-cur_step_add_approve_user) |
 | 工作流完成 - 抄送流程 | POST | /admin/wf_approve/wf_finish_notify |  | [查看](wf_approve.md#post-admin-wf_approve-wf_finish_notify) |
-| 阅读流程 - 将该流程编号下属于当前用户的知会消息全部置为已读(只需流程编号) | POST | /admin/wf_approve/read_mention_msg |  | [查看](wf_approve.md#post-admin-wf_approve-read_mention_msg) |
+| 阅读流程（将知会/抄送消息全部置为已读） - 将该流程编号下属于当前用户的知会消息全部置为已读(只需… | POST | /admin/wf_approve/read_mention_msg |  | [查看](wf_approve.md#post-admin-wf_approve-read_mention_msg) |
 | 中止流程 | POST | /admin/wf_approve/wf_abort |  | [查看](wf_approve.md#post-admin-wf_approve-wf_abort) |
 | 流程干预 - 根据流程审批编号查询该流程可以被干预的所有审批节点 | GET | /admin/wf_approve/intervention_steps |  | [查看](wf_approve.md#get-admin-wf_approve-intervention_steps) |
 | 流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息 | GET | /admin/wf_approve/intervention_step_join_users |  | [查看](wf_approve.md#get-admin-wf_approve-intervention_step_join_users) |
 | 流程干预 - 干预确认(参数使用json方式一次性提交) | POST | /admin/wf_approve/intervention_confirm |  | [查看](wf_approve.md#post-admin-wf_approve-intervention_confirm) |
 | 删除流程 | POST | /admin/wf_approve/wf_destroy |  | [查看](wf_approve.md#post-admin-wf_approve-wf_destroy) |
 
-## 17、wf_manage 工作流管理
+## 18、wf_manage 工作流管理
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -230,7 +235,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 查询我的待办列表 | GET | /admin/wf_manage/my_wait_list |  | [查看](wf_manage.md#get-admin-wf_manage-my_wait_list) |
 | 根据业务表单编码 + id 查询被审批的不同业务表的单条数据 | GET | /admin/wf_manage/get_business_one_item |  | [查看](wf_manage.md#get-admin-wf_manage-get_business_one_item) |
 
-## 18、leave_request 请假业务表单
+## 19、leave_request 请假业务表单
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -239,7 +244,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 更新 | POST | /admin/leave_request/edit |  | [查看](leave_request.md#post-admin-leave_request-edit) |
 | 删除 | POST | /admin/leave_request/destroy |  | [查看](leave_request.md#post-admin-leave_request-destroy) |
 
-## 19、purchase_contract 采购合同（主表+明细子表） - 需要审批流程
+## 20、purchase_contract 采购合同（主表+明细子表） - 需要审批流程
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -249,12 +254,10 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 批量删除 + 开启操作审计日志 | POST | /admin/purchase_contract/destroy |  | [查看](purchase_contract.md#post-admin-purchase_contract-destroy) |
 | 根据主表id查询明细子表数据 | GET | /admin/purchase_contract/children_list |  | [查看](purchase_contract.md#get-admin-purchase_contract-children_list) |
 
-## 20、jimu_report_url 积木报表请求的地址-鉴权校验路由
-
-| 接口 | 方法 | 路径 | 说明 | 详情 |
-| --- | --- | --- | --- | --- |
-| 凡是能通过token校验+报表请求地址校验的，说明用户有权限访问该报表 | POST | /admin/jimu_report_url/is_allow_visitor |  | [查看](jimu_report_url.md#post-admin-jimu_report_url-is_allow_visitor) |
-
 ## 出参含义待补充清单
 
-无，全部出参字段含义已补充。
+| 接口 | 字段 |
+| --- | --- |
+| /captcha/ | data.img_url |
+| /captcha/ | data.refresh |
+| /captcha/ | data.verify |

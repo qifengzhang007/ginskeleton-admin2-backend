@@ -8,10 +8,14 @@
 2、后端接口 MCP 配置目录 [docs-api-mcp](./docs-api-mcp/trae-set-mcp-guide.md) , 必须先手动编译出 `docs-api-mcp.exe` 可执行文件。  
 3、梳理需求、设计数据库表结构、编写业务需求文档，给 AI IDE（例如：TRAE） 发送指令开始开发。  
 4、在 AI IDE 中，例如：Trae 中安装 dbx mcp，在开发过程中，Ai IDE可以自动连接数据库。
-
+5、最后，几乎所有的开发就可以通过 Trae 使用自然语言指令来完成。
 
 ###  [在线文档](https://www.yuque.com/xiaofensinixidaouxiang/qmanaq/qmucb4)
 > 文档包含了最主要的使用功能说明、界面效果图、演示地址等.
+
+
+#### Ai时代垂直开发、全栈开发
+![full-stack-dev](./docs-api/images/gs-mcp-api.png)   
 
 
 ### 更新日志

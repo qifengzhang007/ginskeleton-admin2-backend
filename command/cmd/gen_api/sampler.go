@@ -83,10 +83,10 @@ func SampleRoute(cfg *DocsApiConfig, entry string, route RouteInfo, params *ApiP
 		}
 	}
 
-	// 按入口选择服务端口：web → HttpServer.Web.Port；api → HttpServer.Port
+	// 按入口选择服务端口：web → HttpServer.Web.Port；api → HttpServer.Api.Port
 	portKey := "HttpServer.Web.Port"
 	if entry == "api" {
-		portKey = "HttpServer.Port"
+		portKey = "HttpServer.Api.Port"
 	}
 	basePort := variable.ConfigYml.GetString(portKey)
 	baseURL := "http://127.0.0.1" + strings.TrimSuffix(basePort, "/")

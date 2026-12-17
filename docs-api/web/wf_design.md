@@ -3,9 +3,9 @@
 <a id="get-admin-wf_design-get_one"></a>
 ### 接口名称：查询单条工作流模板设计详情
 GET  /admin/wf_design/get_one
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -28,9 +28,9 @@ GET  /admin/wf_design/get_one
 <a id="get-admin-wf_design-list"></a>
 ### 接口名称：查询工作流模板设计列表
 GET  /admin/wf_design/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -61,9 +61,9 @@ GET  /admin/wf_design/list
 <a id="post-admin-wf_design-create"></a>
 ### 接口名称：新增工作流模板设计
 POST  /admin/wf_design/create
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -112,9 +112,9 @@ POST  /admin/wf_design/create
 <a id="post-admin-wf_design-edit"></a>
 ### 接口名称：更新工作流模板设计
 POST  /admin/wf_design/edit
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -165,9 +165,9 @@ POST  /admin/wf_design/edit
 <a id="post-admin-wf_design-destroy"></a>
 ### 接口名称：删除工作流模板设计
 POST  /admin/wf_design/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

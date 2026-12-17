@@ -3,9 +3,9 @@
 <a id="get-"></a>
 ### 接口名称：GET
 GET  /
-鉴权：无需 token        入参类型：query
+鉴权：无需 token
 
-入参：
+入参类型 - query - 示例：
 
 无参数验证器（直接调用控制器，无表单参数定义）
 
@@ -18,9 +18,9 @@ GET  /
 <a id="get-public-*filepath"></a>
 ### 接口名称：处理静态资源
 GET  /public/*filepath
-鉴权：无需 token        入参类型：query
+鉴权：无需 token
 
-入参：
+入参类型 - query - 示例：
 
 无参数验证器（直接调用控制器，无表单参数定义）
 
@@ -33,9 +33,9 @@ GET  /public/*filepath
 <a id="get-debug"></a>
 ### 接口名称：创建一个调试路由 - 测试定时任务-提交流畅审批中的定时节点
 GET  /debug
-鉴权：无需 token        入参类型：query
+鉴权：无需 token
 
-入参：
+入参类型 - query - 示例：
 
 无参数验证器（直接调用控制器，无表单参数定义）
 

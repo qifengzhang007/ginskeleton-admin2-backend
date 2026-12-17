@@ -3,11 +3,11 @@
     "gs2-admin-mcp-api": {
       "args": [
         "--docs-dir",
-        "E:/project2025/gin-skeleton-admin2-backend/docs-api",
+        "F:\\OpenSource\\gin-skeleton-admin2-backend\\docs-api",
         "--go",
-        "D:/Go/bin/go.exe"
+        "D:\\Go\\bin\\go.exe"
       ],
-      "command": "E:/project2025/gin-skeleton-admin2-backend/docs-api-mcp/docs-api-mcp.exe"
+      "command": "F:\\OpenSource\\gin-skeleton-admin2-backend\\docs-api-mcp\\docs-api-mcp.exe"
     }
   }
 }

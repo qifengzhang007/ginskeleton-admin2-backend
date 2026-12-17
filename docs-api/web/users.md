@@ -3,9 +3,9 @@
 <a id="post-admin-users-login"></a>
 ### 接口名称：用户登录路由
 POST  /admin/users/login
-鉴权：无需 token（需要图形验证码校验）        入参类型：form-data
+鉴权：无需 token（需要图形验证码校验）
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -36,9 +36,9 @@ POST  /admin/users/login
 <a id="post-admin-users-refreshtoken"></a>
 ### 接口名称：刷新token，当过期的token在允许失效的延长时间范围内，用旧token换取新token
 POST  /admin/users/refreshtoken
-鉴权：无需 token        入参类型：form-data
+鉴权：无需 token
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -67,9 +67,9 @@ POST  /admin/users/refreshtoken
 <a id="get-admin-users-list"></a>
 ### 接口名称：查询用户列表
 GET  /admin/users/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -98,10 +98,10 @@ GET  /admin/users/list
 <a id="post-admin-users-create"></a>
 ### 接口名称：新增 + 开启操作审计日志
 POST  /admin/users/create
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 审计日志：开启（自动记录操作人、请求参数等）
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -150,10 +150,10 @@ POST  /admin/users/create
 <a id="post-admin-users-edit"></a>
 ### 接口名称：更新 + 开启操作审计日志
 POST  /admin/users/edit
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 审计日志：开启（自动记录操作人、请求参数等）
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -204,10 +204,10 @@ POST  /admin/users/edit
 <a id="post-admin-users-destroy"></a>
 ### 接口名称：删除 + 开启操作审计日志
 POST  /admin/users/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 审计日志：开启（自动记录操作人、请求参数等）
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -236,9 +236,9 @@ POST  /admin/users/destroy
 <a id="get-admin-users-info"></a>
 ### 接口名称：用户获取动态菜单
 GET  /admin/users/info
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 无参数验证器（直接调用控制器，无表单参数定义）
 
@@ -251,9 +251,9 @@ GET  /admin/users/info
 <a id="get-admin-users-personal_info"></a>
 ### 接口名称：获取个人信息，每个用户获取属于自己的账号信息
 GET  /admin/users/personal_info
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 无参数验证器（直接调用控制器，无表单参数定义）
 
@@ -266,9 +266,9 @@ GET  /admin/users/personal_info
 <a id="post-admin-users-personal_edit"></a>
 ### 接口名称：编辑个人信息
 POST  /admin/users/personal_edit
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -319,9 +319,9 @@ POST  /admin/users/personal_edit
 <a id="get-admin-users-has_view_button_list"></a>
 ### 接口名称：用户获取视图页面拥有的权限按钮
 GET  /admin/users/has_view_button_list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

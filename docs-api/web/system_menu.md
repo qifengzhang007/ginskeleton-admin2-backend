@@ -3,9 +3,9 @@
 <a id="get-admin-system_menu-get_by_fid"></a>
 ### 接口名称：根据fid查询系统菜单列表
 GET  /admin/system_menu/get_by_fid
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -28,9 +28,9 @@ GET  /admin/system_menu/get_by_fid
 <a id="get-admin-system_menu-list"></a>
 ### 接口名称：查询系统菜单列表
 GET  /admin/system_menu/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -59,9 +59,9 @@ GET  /admin/system_menu/list
 <a id="post-admin-system_menu-create"></a>
 ### 接口名称：新增系统菜单
 POST  /admin/system_menu/create
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -131,9 +131,9 @@ POST  /admin/system_menu/create
 <a id="post-admin-system_menu-edit"></a>
 ### 接口名称：更新系统菜单
 POST  /admin/system_menu/edit
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -205,9 +205,9 @@ POST  /admin/system_menu/edit
 <a id="post-admin-system_menu-destroy"></a>
 ### 接口名称：删除系统菜单
 POST  /admin/system_menu/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -236,9 +236,9 @@ POST  /admin/system_menu/destroy
 <a id="get-admin-system_menu-mount_auth_button"></a>
 ### 接口名称：系统菜单拥有的待分配所有权限按钮
 GET  /admin/system_menu/mount_auth_button
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -261,9 +261,9 @@ GET  /admin/system_menu/mount_auth_button
 <a id="post-admin-system_menu-assgin_to_org"></a>
 ### 接口名称：为部门、岗位分配菜单、按钮权限
 POST  /admin/system_menu/assgin_to_org
-鉴权：需要 token        入参类型：json
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - json - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -320,9 +320,9 @@ POST  /admin/system_menu/assgin_to_org
 <a id="post-admin-system_menu-del_auth_from_org"></a>
 ### 接口名称：删除已分配给部门岗位的系统菜单、按钮
 POST  /admin/system_menu/del_auth_from_org
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -355,9 +355,9 @@ POST  /admin/system_menu/del_auth_from_org
 <a id="get-admin-system_menu-all_list"></a>
 ### 接口名称：待分配系统菜单、按钮属性列表
 GET  /admin/system_menu/all_list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -380,9 +380,9 @@ GET  /admin/system_menu/all_list
 <a id="get-admin-system_menu-assgined_list"></a>
 ### 接口名称：已分配给部门、岗位的菜单、按钮
 GET  /admin/system_menu/assgined_list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

@@ -3,9 +3,9 @@
 <a id="get-admin-province_city-list"></a>
 ### 接口名称：查询
 GET  /admin/province_city/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -34,9 +34,9 @@ GET  /admin/province_city/list
 <a id="post-admin-province_city-create"></a>
 ### 接口名称：新增
 POST  /admin/province_city/create
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -73,9 +73,9 @@ POST  /admin/province_city/create
 <a id="post-admin-province_city-edit"></a>
 ### 接口名称：更新
 POST  /admin/province_city/edit
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -114,9 +114,9 @@ POST  /admin/province_city/edit
 <a id="post-admin-province_city-destroy"></a>
 ### 接口名称：删除
 POST  /admin/province_city/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -145,9 +145,9 @@ POST  /admin/province_city/destroy
 <a id="get-admin-province_city-get_sublist"></a>
 ### 接口名称：根据id查询子级数据
 GET  /admin/province_city/get_sublist
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |

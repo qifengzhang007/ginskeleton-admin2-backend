@@ -3,9 +3,9 @@
 <a id="get-admin-organization-get_by_fid"></a>
 ### 接口名称：根据fid查询组织机构、岗位列表
 GET  /admin/organization/get_by_fid
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -28,9 +28,9 @@ GET  /admin/organization/get_by_fid
 <a id="get-admin-organization-get_org_list_by_names"></a>
 ### 接口名称：根据组织机构名称查询组织机构列表
 GET  /admin/organization/get_org_list_by_names
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -53,9 +53,9 @@ GET  /admin/organization/get_org_list_by_names
 <a id="get-admin-organization-list"></a>
 ### 接口名称：查询组织机构、岗位列表
 GET  /admin/organization/list
-鉴权：需要 token        入参类型：query
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - query - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -84,9 +84,9 @@ GET  /admin/organization/list
 <a id="post-admin-organization-create"></a>
 ### 接口名称：新增组织机构、岗位
 POST  /admin/organization/create
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -121,9 +121,9 @@ POST  /admin/organization/create
 <a id="post-admin-organization-edit"></a>
 ### 接口名称：更新组织机构、岗位
 POST  /admin/organization/edit
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
@@ -160,9 +160,9 @@ POST  /admin/organization/edit
 <a id="post-admin-organization-destroy"></a>
 ### 接口名称：删除组织机构、岗位
 POST  /admin/organization/destroy
-鉴权：需要 token        入参类型：form-data
+鉴权：Header 需要 token 鉴权，参考项目介绍提供的鉴权示例
 
-入参：
+入参类型 - form-data - 示例：
 
 | 字段名称 | 类型 | 入参类型 | 是否必填 | 示例值 | 字段含义解释 |
 | --- | --- | --- | --- | --- | --- |
