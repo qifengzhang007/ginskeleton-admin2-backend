@@ -15,7 +15,8 @@
 
 
 #### Ai时代垂直开发、全栈开发
-![full-stack-dev](./docs-api/images/gs-mcp-api.png)   
+
+![full-stack-dev](./docs-api/images/gs-mcp-api.jpg)   
 
 
 ### 更新日志
