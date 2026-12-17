@@ -32,19 +32,35 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 	} else {
 		// 首先获取当前步骤信息（多分支并审时可能存在多条待办）
 		sql = `
-		SELECT  
-		a.id as  wf_approve_step_current_id, a.form_id_uuid,a.wf_node_type,a.wf_cur_node_id,a.wf_cur_node_title,a.approve_ideas,
-		a.approve_method,(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
-		b.*,a.approve_final_users ,c.id as  fk_add_user_id,c.real_name  AS   fk_add_user_name,a.status  AS  wf_status,a.interv_flag
-		FROM   tb_wf_approve_step_current  a , tb_wf_approve_step_current_rela_full_graph b  , tb_users  c , tb_wf_approve_step_current_join_users d
-		WHERE 
-		a.status in(1,999) 
-		AND a.id=d.fk_wf_approve_step_current_id
-        AND d.fk_join_users_id=c.id AND  d.status=0
-		AND a.wf_approve_no=b.wf_approve_no  
-		AND a.wf_approve_no=?  AND  a.wf_version=b.wf_version
-		GROUP  BY a.id
-		ORDER BY a.id  ASC 
+			SELECT
+			a.id AS wf_approve_step_current_id, a.form_id_uuid, a.wf_node_type,
+			a.wf_cur_node_id, a.wf_cur_node_title, a.approve_ideas,
+			a.approve_method,
+			CASE a.approve_method
+			WHEN 1 THEN '单人单审'
+			WHEN 2 THEN '多人单审'
+			WHEN 3 THEN '多人并审'
+			WHEN 4 THEN '多人串审'
+			ELSE '未知' END AS approve_method_name,
+			b.*,
+			a.approve_final_users,
+			c.id AS fk_add_user_id,
+			c.real_name AS fk_add_user_name,
+			a.status AS wf_status,
+			a.interv_flag
+			FROM tb_wf_approve_step_current a
+			JOIN tb_wf_approve_step_current_rela_full_graph b
+			ON a.wf_approve_no = b.wf_approve_no
+			AND a.wf_version    = b.wf_version
+			JOIN tb_wf_approve_step_current_join_users d
+			ON a.id = d.fk_wf_approve_step_current_id
+			AND d.status = 0
+			JOIN tb_users c
+			ON c.id = d.fk_join_users_id
+			WHERE a.status IN (1, 999)
+			AND a.wf_approve_no =?
+			GROUP BY a.id, b.id, c.id
+			ORDER BY a.id ASC;
 		`
 		w.Raw(sql, approveNo).Find(&items)
 		// 循环补充每条待办的审批人信息
@@ -60,19 +76,47 @@ func (w *WfApproveActionModel) GetCurApproveStep(approveNo, formPageCode string,
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.ApproveActionParams)
 		// 查询历史审批步骤明细
 		sql = `
-			SELECT DISTINCT a.wf_node_type,a.wf_cur_node_title AS  node_title,a.wf_node_id,a.fk_approve_user_id,b.real_name, a.approve_user_info,
-			(case  a.approve_method  when 1 then  '单人单审'  when 2 then '多人单审'  when 3 then  '多人并审'  when  4  then  '多人串审'  else '未知' end) as approve_method_name,
-			a.approve_ideas,a.approve_action,
-			(case  a.approve_action  when 'wfNext' then  '提交'  when 'wfBack' then '退回'  when 'wfSave' then  '保存'   
-			when 'wfFinish'     then  '审批结束'    when 'wfBackToStart' then  '退回发起人' 
-			when 'wfBeforeNext' then  '加签(前置)'  when 'wfNextAfter'   then  '提交+加签(后置)'  else '未知' end) AS   approve_action_name,
-			a.start_datetime,a.created_at,
-			( SELECT   IFNULL(GROUP_CONCAT(CONCAT('@',c.real_name,'/',IF(EXISTS( SELECT  1  FROM  tb_wf_approve_step_his_mention_mgs  m  WHERE  m.fk_wf_approve_step_history_id=a.id  AND  m.fk_users_id=c.id  AND  m.is_read=1 ),'已读','未读'))  order  by c.id  SEPARATOR ', ' ),'')  FROM   tb_users  c    WHERE    FIND_IN_SET( c.id, a.mention_user_ids ) ) as  mention_users
-			FROM  tb_wf_approve_step_history a ,  tb_users  b  
-			WHERE   
-			a.fk_approve_user_id=b.id
-			AND a.wf_approve_no=? 
-			ORDER  BY  a.id  ASC , a.start_datetime   ASC 
+			SELECT
+			a.wf_node_type,
+			a.wf_cur_node_title AS node_title,
+			a.wf_node_id,
+			a.fk_approve_user_id,
+			b.real_name,
+			a.approve_user_info,
+			(CASE a.approve_method
+			WHEN 1 THEN '单人单审'
+			WHEN 2 THEN '多人单审'
+			WHEN 3 THEN '多人并审'
+			WHEN 4 THEN '多人串审'
+			ELSE '未知' END) AS approve_method_name,
+			a.approve_ideas,
+			a.approve_action,
+			(CASE a.approve_action
+			WHEN 'wfNext' THEN '提交'
+			WHEN 'wfBack' THEN '退回'
+			WHEN 'wfSave' THEN '保存'
+			WHEN 'wfFinish' THEN '审批结束'
+			WHEN 'wfBackToStart' THEN '退回发起人'
+			WHEN 'wfBeforeNext' THEN '加签(前置)'
+			WHEN 'wfNextAfter' THEN '提交+加签(后置)'
+			ELSE '未知' END) AS approve_action_name,
+			a.start_datetime,
+			a.created_at,
+			(SELECT IFNULL(
+			GROUP_CONCAT(
+			CONCAT('@', c.real_name, '/',
+			IF(EXISTS(SELECT 1
+			FROM tb_wf_approve_step_his_mention_mgs m
+			WHERE m.fk_wf_approve_step_history_id = a.id
+			AND m.fk_users_id = c.id
+			AND m.is_read = 1), '已读', '未读'))
+			ORDER BY c.id SEPARATOR ', '), '')
+			FROM tb_users c
+			WHERE FIND_IN_SET(c.id, a.mention_user_ids)) AS mention_users
+			FROM tb_wf_approve_step_history a
+			JOIN tb_users b ON a.fk_approve_user_id = b.id
+			WHERE a.wf_approve_no = ?
+			ORDER BY a.id ASC, a.start_datetime ASC;
 		`
 		w.Raw(sql, approveNo).Find(&wfCurApproveStep.HistoryApproveStepDetail)
 	}
