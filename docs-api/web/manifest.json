@@ -2,14 +2,14 @@
   "project_key": "gin-skeleton-admin2",
   "description": "gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分",
   "mcp_name": "gs2-admin-mcp-api",
-  "generated_at": "2026-12-17 15:08:03",
+  "generated_at": "2026-12-18 10:47:48",
   "groups": [
     {
       "name": "root",
       "comment": "",
       "file": "root.md",
       "api_count": 3,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:47",
       "sampled": 0,
       "not_sampled": 3,
       "pending_count": 0,
@@ -39,10 +39,10 @@
       "comment": "验证码路由",
       "file": "captcha.md",
       "api_count": 3,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:47",
       "sampled": 0,
       "not_sampled": 3,
-      "pending_count": 3,
+      "pending_count": 0,
       "apis": [
         {
           "title": "验证码业务，该业务无需专门校验参数，所以可以直接调用控制器",
@@ -69,7 +69,7 @@
       "comment": "创建一个后端接口路由组",
       "file": "admin.md",
       "api_count": 1,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:47",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -87,10 +87,10 @@
       "comment": "用户组路由",
       "file": "users.md",
       "api_count": 10,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 10,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:47",
+      "sampled": 4,
+      "not_sampled": 6,
+      "pending_count": 273,
       "apis": [
         {
           "title": "用户登录路由",
@@ -159,7 +159,7 @@
       "comment": "第三方外部报表请求的地址-鉴权校验路由",
       "file": "thrid_report_url.md",
       "api_count": 1,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:47",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -177,7 +177,7 @@
       "comment": "文件上传公共路由",
       "file": "upload.md",
       "api_count": 1,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:47",
       "sampled": 0,
       "not_sampled": 1,
       "pending_count": 0,
@@ -195,10 +195,10 @@
       "comment": "组织机构、岗位",
       "file": "organization.md",
       "api_count": 6,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 6,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:47",
+      "sampled": 3,
+      "not_sampled": 3,
+      "pending_count": 114,
       "apis": [
         {
           "title": "根据fid查询组织机构、岗位列表",
@@ -243,7 +243,7 @@
       "comment": "岗位成员",
       "file": "post_members.md",
       "api_count": 5,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:47",
       "sampled": 0,
       "not_sampled": 5,
       "pending_count": 0,
@@ -285,10 +285,10 @@
       "comment": "按钮公共模块",
       "file": "button_cn_en.md",
       "api_count": 1,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 1,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:47",
+      "sampled": 1,
+      "not_sampled": 0,
+      "pending_count": 4,
       "apis": [
         {
           "title": "查询按钮公共模块列表",
@@ -303,10 +303,10 @@
       "comment": "系统菜单",
       "file": "system_menu.md",
       "api_count": 10,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 10,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:47",
+      "sampled": 5,
+      "not_sampled": 5,
+      "pending_count": 276,
       "apis": [
         {
           "title": "根据fid查询系统菜单列表",
@@ -375,10 +375,10 @@
       "comment": "权限分析",
       "file": "auth_analysis.md",
       "api_count": 4,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 4,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:47",
+      "sampled": 3,
+      "not_sampled": 1,
+      "pending_count": 679,
       "apis": [
         {
           "title": "查询用户拥有的岗位列表",
@@ -411,10 +411,10 @@
       "comment": "按钮模块",
       "file": "button.md",
       "api_count": 4,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 4,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:47",
+      "sampled": 1,
+      "not_sampled": 3,
+      "pending_count": 4,
       "apis": [
         {
           "title": "查询",
@@ -447,10 +447,10 @@
       "comment": "省份城市",
       "file": "province_city.md",
       "api_count": 5,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 5,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 2,
+      "not_sampled": 3,
+      "pending_count": 276,
       "apis": [
         {
           "title": "查询",
@@ -489,10 +489,10 @@
       "comment": "流程待办消息-首页展示时需要排除的人员",
       "file": "index_wait_hand_msg_exclude_users.md",
       "api_count": 4,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 4,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 1,
+      "not_sampled": 3,
+      "pending_count": 1,
       "apis": [
         {
           "title": "查询",
@@ -525,10 +525,10 @@
       "comment": "操作审计日志",
       "file": "operate_log.md",
       "api_count": 1,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 1,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 1,
+      "not_sampled": 0,
+      "pending_count": 8,
       "apis": [
         {
           "title": "查询（支持关键词模糊匹配：用户账号、url、form、body 参数）",
@@ -543,10 +543,10 @@
       "comment": "工作流模板设计 - 相关的路由",
       "file": "wf_design.md",
       "api_count": 5,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 5,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 1,
+      "not_sampled": 4,
+      "pending_count": 7,
       "apis": [
         {
           "title": "查询单条工作流模板设计详情",
@@ -585,7 +585,7 @@
       "comment": "工作流审批操作",
       "file": "wf_approve.md",
       "api_count": 12,
-      "generated_at": "2026-12-17 15:08:03",
+      "generated_at": "2026-12-18 10:47:48",
       "sampled": 0,
       "not_sampled": 12,
       "pending_count": 0,
@@ -669,10 +669,10 @@
       "comment": "工作流管理",
       "file": "wf_manage.md",
       "api_count": 3,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 3,
-      "pending_count": 0,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 1,
+      "not_sampled": 2,
+      "pending_count": 12,
       "apis": [
         {
           "title": "查询工作流管理列表",
@@ -696,12 +696,12 @@
     },
     {
       "name": "leave_request",
-      "comment": "请假业务表单",
+      "comment": "请假业务审批表单",
       "file": "leave_request.md",
       "api_count": 4,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 4,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 1,
+      "not_sampled": 3,
       "pending_count": 0,
       "apis": [
         {
@@ -732,12 +732,12 @@
     },
     {
       "name": "purchase_contract",
-      "comment": "采购合同（主表+明细子表） - 需要审批流程",
+      "comment": "采购合同（主表+明细子表） - 业务审批表单",
       "file": "purchase_contract.md",
       "api_count": 5,
-      "generated_at": "2026-12-17 15:08:03",
-      "sampled": 0,
-      "not_sampled": 5,
+      "generated_at": "2026-12-18 10:47:48",
+      "sampled": 2,
+      "not_sampled": 3,
       "pending_count": 0,
       "apis": [
         {
@@ -775,16 +775,876 @@
   ],
   "pending_fields": [
     {
-      "path": "/captcha/",
-      "field": "data.img_url"
+      "path": "/admin/users/list",
+      "field": "data.data.avatar"
     },
     {
-      "path": "/captcha/",
-      "field": "data.refresh"
+      "path": "/admin/users/list",
+      "field": "data.data.fr_auth_organization_post_id"
     },
     {
-      "path": "/captcha/",
-      "field": "data.verify"
+      "path": "/admin/users/list",
+      "field": "data.data.last_login_ip"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.login_times"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.organization_post_name"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.pass"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.wf_pre_proxy_user_id"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.wf_priority"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.wf_proxy_user_id"
+    },
+    {
+      "path": "/admin/users/list",
+      "field": "data.data.wf_proxy_user_name"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.avatar"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.fr_auth_organization_post_id"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.last_login_ip"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.login_times"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.component"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.fid"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.has_sub_node"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.icon"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.is_leaf"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.is_out_page"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.name"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.node_level"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.path"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.title"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.children"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.component"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.fid"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.has_sub_node"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.icon"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.is_leaf"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.is_out_page"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.name"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.node_level"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.path"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.menus.children.title"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.organization_post_name"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.pass"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.wf_pre_proxy_user_id"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.wf_priority"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.wf_proxy_user_id"
+    },
+    {
+      "path": "/admin/users/info",
+      "field": "data.wf_proxy_user_name"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.avatar"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.fr_auth_organization_post_id"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.last_login_ip"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.login_times"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.organization_post_name"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.pass"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.wf_pre_proxy_user_id"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.wf_priority"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.wf_proxy_user_id"
+    },
+    {
+      "path": "/admin/users/personal_info",
+      "field": "data.wf_proxy_user_name"
+    },
+    {
+      "path": "/admin/organization/get_by_fid",
+      "field": "data.children"
+    },
+    {
+      "path": "/admin/organization/get_by_fid",
+      "field": "data.fid"
+    },
+    {
+      "path": "/admin/organization/get_by_fid",
+      "field": "data.is_leaf"
+    },
+    {
+      "path": "/admin/organization/get_by_fid",
+      "field": "data.path_info"
+    },
+    {
+      "path": "/admin/organization/get_by_fid",
+      "field": "data.title"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.children"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.children.children"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.children.fid"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.children.is_leaf"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.children.path_info"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.children.title"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.fid"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.is_leaf"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.path_info"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.children.title"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.fid"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.is_leaf"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.path_info"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.data.title"
+    },
+    {
+      "path": "/admin/organization/get_org_list_by_names",
+      "field": "data.org_ids"
+    },
+    {
+      "path": "/admin/organization/list",
+      "field": "data.data.fid"
+    },
+    {
+      "path": "/admin/organization/list",
+      "field": "data.data.path_info"
+    },
+    {
+      "path": "/admin/organization/list",
+      "field": "data.data.title"
+    },
+    {
+      "path": "/admin/button_cn_en/list",
+      "field": "data.data.allow_method"
+    },
+    {
+      "path": "/admin/button_cn_en/list",
+      "field": "data.data.cn_name"
+    },
+    {
+      "path": "/admin/button_cn_en/list",
+      "field": "data.data.color"
+    },
+    {
+      "path": "/admin/button_cn_en/list",
+      "field": "data.data.en_name"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.children"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.component"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.fid"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.has_sub_node"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.icon"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.is_leaf"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.is_out_page"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.name"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.node_level"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.path"
+    },
+    {
+      "path": "/admin/system_menu/get_by_fid",
+      "field": "data.title"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.button_list"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.component"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.fid"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.icon"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.is_out_page"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.loading"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.name"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.node_level"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.path"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.sort"
+    },
+    {
+      "path": "/admin/system_menu/list",
+      "field": "data.data.title"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.auto_key"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.children"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.expand"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.node_type"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.sort"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.system_menu_button_id"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.system_menu_fid"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.data.title"
+    },
+    {
+      "path": "/admin/system_menu/all_list",
+      "field": "data.counts"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.auth_post_mount_has_menu_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.auto_key"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.auth_post_mount_has_menu_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.auto_key"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.auth_post_mount_has_menu_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.auto_key"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.children"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.expand"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.node_type"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.org_post_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.system_menu_button_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.system_menu_fid"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.children.title"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.expand"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.node_type"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.org_post_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.system_menu_button_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.system_menu_fid"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.children.title"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.expand"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.node_type"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.org_post_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.system_menu_button_id"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.system_menu_fid"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.data.title"
+    },
+    {
+      "path": "/admin/system_menu/assgined_list",
+      "field": "data.counts"
+    },
+    {
+      "path": "/admin/auth_analysis/user_list_with_post",
+      "field": "data.data.post_name"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.children"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.children.children"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.children.expand"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.children.node_type"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.children.org_fid"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.children.title"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.expand"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.node_type"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.org_fid"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.children.title"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.expand"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.node_type"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.org_fid"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.children.title"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.expand"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.node_type"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.org_fid"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.children.title"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.expand"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.node_type"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.org_fid"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.children.title"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.expand"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.node_type"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.org_fid"
+    },
+    {
+      "path": "/admin/auth_analysis/has_auth_list",
+      "field": "data.title"
+    },
+    {
+      "path": "/admin/auth_analysis/user_with_vertical_post_name",
+      "field": "data.data.user_id"
+    },
+    {
+      "path": "/admin/auth_analysis/user_with_vertical_post_name",
+      "field": "data.data.vertical_post"
+    },
+    {
+      "path": "/admin/auth_analysis/user_with_vertical_post_name",
+      "field": "data.data.vertical_post_id"
+    },
+    {
+      "path": "/admin/button/list",
+      "field": "data.data.allow_method"
+    },
+    {
+      "path": "/admin/button/list",
+      "field": "data.data.cn_name"
+    },
+    {
+      "path": "/admin/button/list",
+      "field": "data.data.color"
+    },
+    {
+      "path": "/admin/button/list",
+      "field": "data.data.en_name"
+    },
+    {
+      "path": "/admin/province_city/list",
+      "field": "data.data.fid"
+    },
+    {
+      "path": "/admin/province_city/list",
+      "field": "data.data.name"
+    },
+    {
+      "path": "/admin/province_city/list",
+      "field": "data.data.node_level"
+    },
+    {
+      "path": "/admin/province_city/list",
+      "field": "data.data.sort"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.children"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.fid"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.is_leaf"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.loading"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.node_level"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.selected"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.sort"
+    },
+    {
+      "path": "/admin/province_city/get_sublist",
+      "field": "data.title"
+    },
+    {
+      "path": "/admin/index_wait_hand_msg_exclude_users/list",
+      "field": "data.data.fk_users_id_exclude"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.body_params"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.http_status"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.ip"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.method"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.path"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.query_params"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.user_agent"
+    },
+    {
+      "path": "/admin/operate_log/list",
+      "field": "data.data.user_id"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.fk_add_user_id"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.fk_add_user_name"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.page_code"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.page_name"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.wf_name"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.wf_no"
+    },
+    {
+      "path": "/admin/wf_design/list",
+      "field": "data.data.wf_version"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.approve_method"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.form_id_uuid"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.page_code"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_approve_no"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_cur_node_title"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_handler_flag"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_handler_flag_name"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_name"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_node_type"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_sub_title"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_title"
+    },
+    {
+      "path": "/admin/wf_manage/my_wait_list",
+      "field": "data.data.wf_version"
     }
   ]
 }

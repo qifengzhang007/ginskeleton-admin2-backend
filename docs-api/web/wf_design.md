@@ -23,7 +23,7 @@ GET  /admin/wf_design/get_one
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 
 <a id="get-admin-wf_design-list"></a>
 ### 接口名称：查询工作流模板设计列表
@@ -54,9 +54,33 @@ GET  /admin/wf_design/list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "created_at": "2026-11-02 22:26:38",  // 创建时间
+        "fk_add_user_id": 1,  // （待补充）
+        "fk_add_user_name": "管理员",  // （待补充）
+        "id": 14,  // 主键ID
+        "page_code": "PurchaseContractForm",  // （待补充）
+        "page_name": "PurchaseContractForm",  // （待补充）
+        "remark": "开发",  // 备注
+        "status": 1,  // 状态
+        "updated_at": "2026-11-10 16:30:01",  // 更新时间
+        "wf_name": "采购合同审批流程",  // （待补充）
+        "wf_no": "PurchaseContractForm",  // （待补充）
+        "wf_version": "v1",  // （待补充）
+      }
+    ]  // 业务数据
+    "count": 6,  // 总条数
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:48）
 
 <a id="post-admin-wf_design-create"></a>
 ### 接口名称：新增工作流模板设计

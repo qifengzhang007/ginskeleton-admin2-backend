@@ -2,6 +2,33 @@
   title: 合同标题
   total_money: 合同总金额
   detail_counts: 合同明细条数
+  fk_users_id_draft: 合同起草人id（外键 tb_users.id）
+  fk_users_id_draft_name: 合同起草人姓名
+  type: 合同类型——1=固定资产合同;2=无形资产合同(软件类);3=框架协议合同
+  type_name: 合同类型名称（由 type 映射：固定资产合同/无形资产合同(软件类)/框架协议合同）
+  part_a_company: 甲方公司名称
+  summary: 合同摘要
+  file_path: 合同附件存储路径
+  status_name: 状态名称——1=创建;2=审批中;3=被退回;4=审批完成;999=流程中止
+  children: 合同明细子表数据（tb_purchase_contract_detail 列表）
+  form_id_uuid: 业务表单主键ID（id 的字符串形式，供工作流追踪关联）
+  form_page_code: 表单页面编码（工作流追踪使用，示例：PurchaseContractForm）
+  approve_no: 审批编号（工作流流程编号）
+  approve_cur_node: 当前审批节点
+  wf_is_started: 工作流是否已启动——1=已启动;0=未启动
+  wf_commit_user_id: 工作流提交用户id
+  wf_commit_user_info: 工作流提交用户信息（组织机构/部门/姓名）
+/admin/purchase_contract/children_list:
+  fk_purchase_contract_id: 主表id（tb_purchase_contract.id）
+  name: 合同标的名称
+  spec: 规格
+  num: 数量
+  price: 单价(元)
+  total: 小计价格
+/captcha/:
+  img_url: 验证码图片地址
+  refresh: 刷新验证码图片地址
+  verify: 校验验证码地址示例（末尾占位替换为正确验证码）
 /admin/leave_request/list:
   title: 请假流程标题
   type: 请假类型——1=事假;2=病假;3=调休;4=年假;5=产假

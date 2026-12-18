@@ -25,9 +25,28 @@ GET  /admin/index_wait_hand_msg_exclude_users/list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "created_at": "2026-10-29 22:29:12",  // 创建时间
+        "fk_users_id_exclude": 3,  // （待补充）
+        "id": 1,  // 主键ID
+        "real_name": "博士001",  // 真实姓名
+        "remark": "",  // 备注
+        "updated_at": "2026-10-29 22:52:30",  // 更新时间
+        "user_name": "boshi",  // 用户账号
+      }
+    ]  // 业务数据
+    "count": 1,  // 总条数
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:48）
 
 <a id="post-admin-index_wait_hand_msg_exclude_users-create"></a>
 ### 接口名称：新增 + 开启操作审计日志

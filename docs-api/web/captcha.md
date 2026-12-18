@@ -17,9 +17,9 @@ GET  /captcha/
   "msg": "验证码信息",  // 提示信息
   "data": {
     "id": "3ykAx2Bnw5CzsPWfY6kH",  // 主键ID
-    "img_url": "/captcha/3ykAx2Bnw5CzsPWfY6kH.png",  // （待补充）
-    "refresh": "/captcha/3ykAx2Bnw5CzsPWfY6kH.png?reload=1",  // （待补充）
-    "verify": "/captcha/3ykAx2Bnw5CzsPWfY6kH/这里替换为正确的验证码进行验证",  // （待补充）
+    "img_url": "/captcha/3ykAx2Bnw5CzsPWfY6kH.png",  // 验证码图片地址
+    "refresh": "/captcha/3ykAx2Bnw5CzsPWfY6kH.png?reload=1",  // 刷新验证码图片地址
+    "verify": "/captcha/3ykAx2Bnw5CzsPWfY6kH/这里替换为正确的验证码进行验证",  // 校验验证码地址示例（末尾占位替换为正确验证码）
   }  // 业务数据
 }
 ```

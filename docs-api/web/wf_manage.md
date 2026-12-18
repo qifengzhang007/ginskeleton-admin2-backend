@@ -31,7 +31,7 @@ GET  /admin/wf_manage/list
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 
 <a id="get-admin-wf_manage-my_wait_list"></a>
 ### 接口名称：查询我的待办列表
@@ -56,9 +56,37 @@ GET  /admin/wf_manage/my_wait_list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "approve_method": "1",  // （待补充）
+        "created_at": "2026-12-18 09:52:39",  // 创建时间
+        "form_id_uuid": "92",  // （待补充）
+        "id": 0,  // 主键ID
+        "page_code": "LeaveRequestForm",  // （待补充）
+        "status": 1,  // 状态
+        "updated_at": "2026-12-18 09:52:39",  // 更新时间
+        "wf_approve_no": "wf-LeaveRequestForm-2026-0000106",  // （待补充）
+        "wf_cur_node_title": "复审节点",  // （待补充）
+        "wf_handler_flag": "1",  // （待补充）
+        "wf_handler_flag_name": "",  // （待补充）
+        "wf_name": "请假流程测试V6",  // （待补充）
+        "wf_node_type": "custom-approve",  // （待补充）
+        "wf_sub_title": "上海xxxx股份有限公司 / 信息化中心/ 管理员",  // （待补充）
+        "wf_title": "开发测试2261218-001",  // （待补充）
+        "wf_version": "v6",  // （待补充）
+      }
+    ]  // 业务数据
+    "count": 11,  // 总条数
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:48）
 
 <a id="get-admin-wf_manage-get_business_one_item"></a>
 ### 接口名称：根据业务表单编码 + id 查询被审批的不同业务表的单条数据
@@ -85,5 +113,5 @@ GET  /admin/wf_manage/get_business_one_item
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 

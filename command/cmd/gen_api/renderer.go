@@ -221,6 +221,8 @@ func (g *Generator) generateGroup(groupName string) error {
 			} else {
 				sample = SampleRoute(g.cfg, g.entry, r, params, g.token)
 			}
+		} else if isApprovalEditRoute(r) {
+			sample = &SampleResult{Source: "统一模板（审批业务表单 edit 接口，未真实执行）", Raw: `{"code":200,"data":{"id":84},"msg":"Success"}`}
 		} else {
 			sample = &SampleResult{Source: "统一模板（写操作接口，未真实执行）", Raw: `{"code":200,"data":"","msg":"Success"}`}
 		}

@@ -100,7 +100,7 @@ func main() {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_frontend_apis_by_group",
-		Description: "按路由组生成前端 axios 接口代码（可直接复制为前端 api 文件）。入参 entry：入口可选值- `web`、`api`（默认 web）；group：路由组名称，如 leave_request。返回 import 头 + 每个接口的 export 函数，路径已去掉后端 /admin 前缀。",
+		Description: "按路由组(业务模块)查询前端直接可用的接口代码（可直接复制,供前端封装的 axios 调用）。入参 entry：入口可选值- `web`、`api`（默认 web）；group：路由组(业务模块)名称，如 leave_request。返回 import 头 + 每个接口的 export 函数，路径已去掉后端 /admin 前缀。",
 	}, handleGetFrontendApisByGroup)
 
 	mcp.AddTool(server, &mcp.Tool{

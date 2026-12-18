@@ -21,9 +21,100 @@ GET  /admin/system_menu/get_by_fid
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": [
+    {
+      "children": null,  // （待补充）
+      "component": "",  // （待补充）
+      "fid": 0,  // （待补充）
+      "has_sub_node": 1,  // （待补充）
+      "icon": "Setting",  // （待补充）
+      "id": 2,  // 主键ID
+      "is_leaf": false,  // （待补充）
+      "is_out_page": 0,  // （待补充）
+      "name": "system-setting",  // （待补充）
+      "node_level": 0,  // （待补充）
+      "path": "/system_setting",  // （待补充）
+      "title": "系统配置",  // （待补充）
+    }
+    {
+      "children": null,  // （待补充）
+      "component": "",  // （待补充）
+      "fid": 0,  // （待补充）
+      "has_sub_node": 1,  // （待补充）
+      "icon": "Grid",  // （待补充）
+      "id": 41,  // 主键ID
+      "is_leaf": false,  // （待补充）
+      "is_out_page": 0,  // （待补充）
+      "name": "data-dictionary",  // （待补充）
+      "node_level": 0,  // （待补充）
+      "path": "/data_dictionary",  // （待补充）
+      "title": "基础数据",  // （待补充）
+    }
+    {
+      "children": null,  // （待补充）
+      "component": "views/home/index.vue",  // （待补充）
+      "fid": 0,  // （待补充）
+      "has_sub_node": 0,  // （待补充）
+      "icon": "HomeFilled",  // （待补充）
+      "id": 53,  // 主键ID
+      "is_leaf": true,  // （待补充）
+      "is_out_page": 0,  // （待补充）
+      "name": "dynamic_index",  // （待补充）
+      "node_level": 0,  // （待补充）
+      "path": "",  // （待补充）
+      "title": "动态首页",  // （待补充）
+    }
+    {
+      "children": null,  // （待补充）
+      "component": "",  // （待补充）
+      "fid": 0,  // （待补充）
+      "has_sub_node": 1,  // （待补充）
+      "icon": "Management",  // （待补充）
+      "id": 54,  // 主键ID
+      "is_leaf": false,  // （待补充）
+      "is_out_page": 0,  // （待补充）
+      "name": "report",  // （待补充）
+      "node_level": 0,  // （待补充）
+      "path": "",  // （待补充）
+      "title": "统计报表",  // （待补充）
+    }
+    {
+      "children": null,  // （待补充）
+      "component": "",  // （待补充）
+      "fid": 0,  // （待补充）
+      "has_sub_node": 1,  // （待补充）
+      "icon": "Management",  // （待补充）
+      "id": 57,  // 主键ID
+      "is_leaf": false,  // （待补充）
+      "is_out_page": 0,  // （待补充）
+      "name": "workflow",  // （待补充）
+      "node_level": 0,  // （待补充）
+      "path": "",  // （待补充）
+      "title": "工作流管理",  // （待补充）
+    }
+    {
+      "children": null,  // （待补充）
+      "component": "",  // （待补充）
+      "fid": 0,  // （待补充）
+      "has_sub_node": 1,  // （待补充）
+      "icon": "Management",  // （待补充）
+      "id": 61,  // 主键ID
+      "is_leaf": false,  // （待补充）
+      "is_out_page": 0,  // （待补充）
+      "name": "business_rela_wf",  // （待补充）
+      "node_level": 0,  // （待补充）
+      "path": "",  // （待补充）
+      "title": "业务审批",  // （待补充）
+    }
+  ]  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:47）
 
 <a id="get-admin-system_menu-list"></a>
 ### 接口名称：查询系统菜单列表
@@ -52,9 +143,36 @@ GET  /admin/system_menu/list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "button_list": [
+        ]  // （待补充）
+        "component": "",  // （待补充）
+        "fid": 0,  // （待补充）
+        "icon": "Setting",  // （待补充）
+        "id": 2,  // 主键ID
+        "is_out_page": 0,  // （待补充）
+        "loading": false,  // （待补充）
+        "name": "system-setting",  // （待补充）
+        "node_level": 1,  // （待补充）
+        "path": "/system_setting",  // （待补充）
+        "remark": "父级菜单的sort值必须 > 子级菜单值",  // 备注
+        "sort": 9950,  // （待补充）
+        "status": 1,  // 状态
+        "title": "系统配置",  // （待补充）
+      }
+    ]  // 业务数据
+    "count": 6,  // 总条数
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:47）
 
 <a id="post-admin-system_menu-create"></a>
 ### 接口名称：新增系统菜单
@@ -254,9 +372,15 @@ GET  /admin/system_menu/mount_auth_button
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": null,  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:47）
 
 <a id="post-admin-system_menu-assgin_to_org"></a>
 ### 接口名称：为部门、岗位分配菜单、按钮权限
@@ -373,9 +497,33 @@ GET  /admin/system_menu/all_list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "auto_key": 12,  // （待补充）
+        "children": [
+        ]  // （待补充）
+        "expand": 1,  // （待补充）
+        "node_type": "menu",  // （待补充）
+        "sort": 0,  // （待补充）
+        "system_menu_button_id": 53,  // （待补充）
+        "system_menu_fid": 0,  // （待补充）
+        "title": "动态首页",  // （待补充）
+      }
+      {
+        // 数组数据仅保留 1 条示例
+      }
+    ]  // 业务数据
+    "counts": 113,  // （待补充）
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:47）
 
 <a id="get-admin-system_menu-assgined_list"></a>
 ### 接口名称：已分配给部门、岗位的菜单、按钮
@@ -398,7 +546,272 @@ GET  /admin/system_menu/assgined_list
 
 出参：
 
-（未获取出参）
+```json
+{
+  "code": 200,  // 业务状态码
+  "msg": "Success",  // 提示信息
+  "data": {
+    "data": [
+      {
+        "auth_post_mount_has_menu_id": 343,  // （待补充）
+        "auto_key": 1,  // （待补充）
+        "children": [
+          {
+            "auth_post_mount_has_menu_id": 344,  // （待补充）
+            "auto_key": 2,  // （待补充）
+            "children": [
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 9,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 885,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "子修改",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 10,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 884,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "子查询",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 11,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 867,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "用户token+动态菜单信息",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 12,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 868,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "用户>页面>按钮",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 13,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 872,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "组织机构",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 14,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 871,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "公共按钮列表",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 15,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 987,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "工作流-获取当前步骤信息",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 16,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 988,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "工作流-操作动作(提交、退回)",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 344,  // （待补充）
+                "auto_key": 17,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1024,  // （待补充）
+                "system_menu_fid": 39,  // （待补充）
+                "title": "搜索组织机构",  // （待补充）
+              }
+            ]  // （待补充）
+            "expand": 0,  // （待补充）
+            "node_type": "menu",  // （待补充）
+            "org_post_id": 1,  // （待补充）
+            "system_menu_button_id": 39,  // （待补充）
+            "system_menu_fid": 2,  // （待补充）
+            "title": "公共权限",  // （待补充）
+          }
+          {
+            "auth_post_mount_has_menu_id": 406,  // （待补充）
+            "auto_key": 8,  // （待补充）
+            "children": [
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 23,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1032,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "请假单保存",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 24,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1033,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "工作流-获取当前步骤信息",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 25,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1034,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "工作流-操作动作(提交、退回)",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 26,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1035,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "保存流程",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 27,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1036,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "撤回流程",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 28,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1037,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "流程加签(前置)",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 29,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1038,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "首页待办流程",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 30,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1039,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "抄送/知会已读",  // （待补充）
+              }
+              {
+                "auth_post_mount_has_menu_id": 406,  // （待补充）
+                "auto_key": 31,  // （待补充）
+                "children": [
+                ]  // （待补充）
+                "expand": 0,  // （待补充）
+                "node_type": "button",  // （待补充）
+                "org_post_id": 1,  // （待补充）
+                "system_menu_button_id": 1160,  // （待补充）
+                "system_menu_fid": 64,  // （待补充）
+                "title": "抄送/知会",  // （待补充）
+              }
+            ]  // （待补充）
+            "expand": 0,  // （待补充）
+            "node_type": "menu",  // （待补充）
+            "org_post_id": 1,  // （待补充）
+            "system_menu_button_id": 64,  // （待补充）
+            "system_menu_fid": 2,  // （待补充）
+            "title": "工作流审批-关联业务保存接口",  // （待补充）
+          }
+        ]  // （待补充）
+        "expand": 1,  // （待补充）
+        "node_type": "menu",  // （待补充）
+        "org_post_id": 1,  // （待补充）
+        "system_menu_button_id": 2,  // （待补充）
+        "system_menu_fid": 0,  // （待补充）
+        "title": "系统配置",  // （待补充）
+      }
+      {
+        // 数组数据仅保留 1 条示例
+      }
+    ]  // 业务数据
+    "counts": 31,  // （待补充）
+  }  // 业务数据
+}
+```
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：真实采样（2026-12-18 10:47:47）
 

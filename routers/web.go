@@ -312,7 +312,7 @@ func InitWebRouter() *gin.Engine {
 				wfManage.GET("get_business_one_item", validatorFactory.Create(consts.ValidatorPrefix+"WfGetBusinessOneItem"))
 
 			}
-			// 请假业务表单
+			// 请假业务审批表单
 			leaveRequest := backend.Group("leave_request")
 			{
 				// 查询
@@ -325,7 +325,7 @@ func InitWebRouter() *gin.Engine {
 				leaveRequest.POST("destroy", validatorFactory.Create(consts.ValidatorPrefix+"LeaveRequestDestroy"))
 			}
 
-			// 采购合同（主表+明细子表） - 需要审批流程
+			// 采购合同（主表+明细子表） - 业务审批表单
 			purchaseContract := backend.Group("purchase_contract")
 			{
 				// 查询采购合同列表

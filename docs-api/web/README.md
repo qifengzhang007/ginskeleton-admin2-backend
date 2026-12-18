@@ -5,7 +5,7 @@
 项目简介：gin-skeleton-admin2 企业项目(CMS管理系统、企业门户网站等)开发骨架的后端api接口部分
 
 MCP 名称：gs2-admin-mcp-api  
-数据生成时间：2026-12-17 15:08:03
+数据生成时间：2026-12-18 10:47:48
 
 ## 0、项目介绍
 
@@ -235,7 +235,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 查询我的待办列表 | GET | /admin/wf_manage/my_wait_list |  | [查看](wf_manage.md#get-admin-wf_manage-my_wait_list) |
 | 根据业务表单编码 + id 查询被审批的不同业务表的单条数据 | GET | /admin/wf_manage/get_business_one_item |  | [查看](wf_manage.md#get-admin-wf_manage-get_business_one_item) |
 
-## 19、leave_request 请假业务表单
+## 19、leave_request 请假业务审批表单
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -244,7 +244,7 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 | 更新 | POST | /admin/leave_request/edit |  | [查看](leave_request.md#post-admin-leave_request-edit) |
 | 删除 | POST | /admin/leave_request/destroy |  | [查看](leave_request.md#post-admin-leave_request-destroy) |
 
-## 20、purchase_contract 采购合同（主表+明细子表） - 需要审批流程
+## 20、purchase_contract 采购合同（主表+明细子表） - 业务审批表单
 
 | 接口 | 方法 | 路径 | 说明 | 详情 |
 | --- | --- | --- | --- | --- |
@@ -258,6 +258,221 @@ POST /admin/users/refreshtoken，过期后 86400 秒内可用旧 token 换新 to
 
 | 接口 | 字段 |
 | --- | --- |
-| /captcha/ | data.img_url |
-| /captcha/ | data.refresh |
-| /captcha/ | data.verify |
+| /admin/users/list | data.data.avatar |
+| /admin/users/list | data.data.fr_auth_organization_post_id |
+| /admin/users/list | data.data.last_login_ip |
+| /admin/users/list | data.data.login_times |
+| /admin/users/list | data.data.organization_post_name |
+| /admin/users/list | data.data.pass |
+| /admin/users/list | data.data.wf_pre_proxy_user_id |
+| /admin/users/list | data.data.wf_priority |
+| /admin/users/list | data.data.wf_proxy_user_id |
+| /admin/users/list | data.data.wf_proxy_user_name |
+| /admin/users/info | data.avatar |
+| /admin/users/info | data.fr_auth_organization_post_id |
+| /admin/users/info | data.last_login_ip |
+| /admin/users/info | data.login_times |
+| /admin/users/info | data.menus |
+| /admin/users/info | data.menus.children |
+| /admin/users/info | data.menus.component |
+| /admin/users/info | data.menus.fid |
+| /admin/users/info | data.menus.has_sub_node |
+| /admin/users/info | data.menus.icon |
+| /admin/users/info | data.menus.is_leaf |
+| /admin/users/info | data.menus.is_out_page |
+| /admin/users/info | data.menus.name |
+| /admin/users/info | data.menus.node_level |
+| /admin/users/info | data.menus.path |
+| /admin/users/info | data.menus.title |
+| /admin/users/info | data.menus.children.children |
+| /admin/users/info | data.menus.children.component |
+| /admin/users/info | data.menus.children.fid |
+| /admin/users/info | data.menus.children.has_sub_node |
+| /admin/users/info | data.menus.children.icon |
+| /admin/users/info | data.menus.children.is_leaf |
+| /admin/users/info | data.menus.children.is_out_page |
+| /admin/users/info | data.menus.children.name |
+| /admin/users/info | data.menus.children.node_level |
+| /admin/users/info | data.menus.children.path |
+| /admin/users/info | data.menus.children.title |
+| /admin/users/info | data.organization_post_name |
+| /admin/users/info | data.pass |
+| /admin/users/info | data.wf_pre_proxy_user_id |
+| /admin/users/info | data.wf_priority |
+| /admin/users/info | data.wf_proxy_user_id |
+| /admin/users/info | data.wf_proxy_user_name |
+| /admin/users/personal_info | data.avatar |
+| /admin/users/personal_info | data.fr_auth_organization_post_id |
+| /admin/users/personal_info | data.last_login_ip |
+| /admin/users/personal_info | data.login_times |
+| /admin/users/personal_info | data.organization_post_name |
+| /admin/users/personal_info | data.pass |
+| /admin/users/personal_info | data.wf_pre_proxy_user_id |
+| /admin/users/personal_info | data.wf_priority |
+| /admin/users/personal_info | data.wf_proxy_user_id |
+| /admin/users/personal_info | data.wf_proxy_user_name |
+| /admin/organization/get_by_fid | data.children |
+| /admin/organization/get_by_fid | data.fid |
+| /admin/organization/get_by_fid | data.is_leaf |
+| /admin/organization/get_by_fid | data.path_info |
+| /admin/organization/get_by_fid | data.title |
+| /admin/organization/get_org_list_by_names | data.data.children |
+| /admin/organization/get_org_list_by_names | data.data.children.children |
+| /admin/organization/get_org_list_by_names | data.data.children.children.children |
+| /admin/organization/get_org_list_by_names | data.data.children.children.fid |
+| /admin/organization/get_org_list_by_names | data.data.children.children.is_leaf |
+| /admin/organization/get_org_list_by_names | data.data.children.children.path_info |
+| /admin/organization/get_org_list_by_names | data.data.children.children.title |
+| /admin/organization/get_org_list_by_names | data.data.children.fid |
+| /admin/organization/get_org_list_by_names | data.data.children.is_leaf |
+| /admin/organization/get_org_list_by_names | data.data.children.path_info |
+| /admin/organization/get_org_list_by_names | data.data.children.title |
+| /admin/organization/get_org_list_by_names | data.data.fid |
+| /admin/organization/get_org_list_by_names | data.data.is_leaf |
+| /admin/organization/get_org_list_by_names | data.data.path_info |
+| /admin/organization/get_org_list_by_names | data.data.title |
+| /admin/organization/get_org_list_by_names | data.org_ids |
+| /admin/organization/list | data.data.fid |
+| /admin/organization/list | data.data.path_info |
+| /admin/organization/list | data.data.title |
+| /admin/button_cn_en/list | data.data.allow_method |
+| /admin/button_cn_en/list | data.data.cn_name |
+| /admin/button_cn_en/list | data.data.color |
+| /admin/button_cn_en/list | data.data.en_name |
+| /admin/system_menu/get_by_fid | data.children |
+| /admin/system_menu/get_by_fid | data.component |
+| /admin/system_menu/get_by_fid | data.fid |
+| /admin/system_menu/get_by_fid | data.has_sub_node |
+| /admin/system_menu/get_by_fid | data.icon |
+| /admin/system_menu/get_by_fid | data.is_leaf |
+| /admin/system_menu/get_by_fid | data.is_out_page |
+| /admin/system_menu/get_by_fid | data.name |
+| /admin/system_menu/get_by_fid | data.node_level |
+| /admin/system_menu/get_by_fid | data.path |
+| /admin/system_menu/get_by_fid | data.title |
+| /admin/system_menu/list | data.data.button_list |
+| /admin/system_menu/list | data.data.component |
+| /admin/system_menu/list | data.data.fid |
+| /admin/system_menu/list | data.data.icon |
+| /admin/system_menu/list | data.data.is_out_page |
+| /admin/system_menu/list | data.data.loading |
+| /admin/system_menu/list | data.data.name |
+| /admin/system_menu/list | data.data.node_level |
+| /admin/system_menu/list | data.data.path |
+| /admin/system_menu/list | data.data.sort |
+| /admin/system_menu/list | data.data.title |
+| /admin/system_menu/all_list | data.data.auto_key |
+| /admin/system_menu/all_list | data.data.children |
+| /admin/system_menu/all_list | data.data.expand |
+| /admin/system_menu/all_list | data.data.node_type |
+| /admin/system_menu/all_list | data.data.sort |
+| /admin/system_menu/all_list | data.data.system_menu_button_id |
+| /admin/system_menu/all_list | data.data.system_menu_fid |
+| /admin/system_menu/all_list | data.data.title |
+| /admin/system_menu/all_list | data.counts |
+| /admin/system_menu/assgined_list | data.data.auth_post_mount_has_menu_id |
+| /admin/system_menu/assgined_list | data.data.auto_key |
+| /admin/system_menu/assgined_list | data.data.children |
+| /admin/system_menu/assgined_list | data.data.children.auth_post_mount_has_menu_id |
+| /admin/system_menu/assgined_list | data.data.children.auto_key |
+| /admin/system_menu/assgined_list | data.data.children.children |
+| /admin/system_menu/assgined_list | data.data.children.children.auth_post_mount_has_menu_id |
+| /admin/system_menu/assgined_list | data.data.children.children.auto_key |
+| /admin/system_menu/assgined_list | data.data.children.children.children |
+| /admin/system_menu/assgined_list | data.data.children.children.expand |
+| /admin/system_menu/assgined_list | data.data.children.children.node_type |
+| /admin/system_menu/assgined_list | data.data.children.children.org_post_id |
+| /admin/system_menu/assgined_list | data.data.children.children.system_menu_button_id |
+| /admin/system_menu/assgined_list | data.data.children.children.system_menu_fid |
+| /admin/system_menu/assgined_list | data.data.children.children.title |
+| /admin/system_menu/assgined_list | data.data.children.expand |
+| /admin/system_menu/assgined_list | data.data.children.node_type |
+| /admin/system_menu/assgined_list | data.data.children.org_post_id |
+| /admin/system_menu/assgined_list | data.data.children.system_menu_button_id |
+| /admin/system_menu/assgined_list | data.data.children.system_menu_fid |
+| /admin/system_menu/assgined_list | data.data.children.title |
+| /admin/system_menu/assgined_list | data.data.expand |
+| /admin/system_menu/assgined_list | data.data.node_type |
+| /admin/system_menu/assgined_list | data.data.org_post_id |
+| /admin/system_menu/assgined_list | data.data.system_menu_button_id |
+| /admin/system_menu/assgined_list | data.data.system_menu_fid |
+| /admin/system_menu/assgined_list | data.data.title |
+| /admin/system_menu/assgined_list | data.counts |
+| /admin/auth_analysis/user_list_with_post | data.data.post_name |
+| /admin/auth_analysis/has_auth_list | data.children |
+| /admin/auth_analysis/has_auth_list | data.children.children |
+| /admin/auth_analysis/has_auth_list | data.children.children.children |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.children |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.children.children |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.children.expand |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.children.node_type |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.children.org_fid |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.children.title |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.expand |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.node_type |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.org_fid |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.children.title |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.expand |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.node_type |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.org_fid |
+| /admin/auth_analysis/has_auth_list | data.children.children.children.title |
+| /admin/auth_analysis/has_auth_list | data.children.children.expand |
+| /admin/auth_analysis/has_auth_list | data.children.children.node_type |
+| /admin/auth_analysis/has_auth_list | data.children.children.org_fid |
+| /admin/auth_analysis/has_auth_list | data.children.children.title |
+| /admin/auth_analysis/has_auth_list | data.children.expand |
+| /admin/auth_analysis/has_auth_list | data.children.node_type |
+| /admin/auth_analysis/has_auth_list | data.children.org_fid |
+| /admin/auth_analysis/has_auth_list | data.children.title |
+| /admin/auth_analysis/has_auth_list | data.expand |
+| /admin/auth_analysis/has_auth_list | data.node_type |
+| /admin/auth_analysis/has_auth_list | data.org_fid |
+| /admin/auth_analysis/has_auth_list | data.title |
+| /admin/auth_analysis/user_with_vertical_post_name | data.data.user_id |
+| /admin/auth_analysis/user_with_vertical_post_name | data.data.vertical_post |
+| /admin/auth_analysis/user_with_vertical_post_name | data.data.vertical_post_id |
+| /admin/button/list | data.data.allow_method |
+| /admin/button/list | data.data.cn_name |
+| /admin/button/list | data.data.color |
+| /admin/button/list | data.data.en_name |
+| /admin/province_city/list | data.data.fid |
+| /admin/province_city/list | data.data.name |
+| /admin/province_city/list | data.data.node_level |
+| /admin/province_city/list | data.data.sort |
+| /admin/province_city/get_sublist | data.children |
+| /admin/province_city/get_sublist | data.fid |
+| /admin/province_city/get_sublist | data.is_leaf |
+| /admin/province_city/get_sublist | data.loading |
+| /admin/province_city/get_sublist | data.node_level |
+| /admin/province_city/get_sublist | data.selected |
+| /admin/province_city/get_sublist | data.sort |
+| /admin/province_city/get_sublist | data.title |
+| /admin/index_wait_hand_msg_exclude_users/list | data.data.fk_users_id_exclude |
+| /admin/operate_log/list | data.data.body_params |
+| /admin/operate_log/list | data.data.http_status |
+| /admin/operate_log/list | data.data.ip |
+| /admin/operate_log/list | data.data.method |
+| /admin/operate_log/list | data.data.path |
+| /admin/operate_log/list | data.data.query_params |
+| /admin/operate_log/list | data.data.user_agent |
+| /admin/operate_log/list | data.data.user_id |
+| /admin/wf_design/list | data.data.fk_add_user_id |
+| /admin/wf_design/list | data.data.fk_add_user_name |
+| /admin/wf_design/list | data.data.page_code |
+| /admin/wf_design/list | data.data.page_name |
+| /admin/wf_design/list | data.data.wf_name |
+| /admin/wf_design/list | data.data.wf_no |
+| /admin/wf_design/list | data.data.wf_version |
+| /admin/wf_manage/my_wait_list | data.data.approve_method |
+| /admin/wf_manage/my_wait_list | data.data.form_id_uuid |
+| /admin/wf_manage/my_wait_list | data.data.page_code |
+| /admin/wf_manage/my_wait_list | data.data.wf_approve_no |
+| /admin/wf_manage/my_wait_list | data.data.wf_cur_node_title |
+| /admin/wf_manage/my_wait_list | data.data.wf_handler_flag |
+| /admin/wf_manage/my_wait_list | data.data.wf_handler_flag_name |
+| /admin/wf_manage/my_wait_list | data.data.wf_name |
+| /admin/wf_manage/my_wait_list | data.data.wf_node_type |
+| /admin/wf_manage/my_wait_list | data.data.wf_sub_title |
+| /admin/wf_manage/my_wait_list | data.data.wf_title |
+| /admin/wf_manage/my_wait_list | data.data.wf_version |

@@ -29,7 +29,7 @@ GET  /admin/post_members/list
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 
 <a id="post-admin-post_members-create"></a>
 ### 接口名称：新增岗位成员
@@ -199,5 +199,5 @@ GET  /admin/post_members/extra_org_list
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 

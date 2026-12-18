@@ -44,9 +44,23 @@ func EnsureSampleToken(cfg *DocsApiConfig) (string, error) {
 	return token, nil
 }
 
+// isApprovalEditRoute 判断是否为审批/审核业务表单的 edit 接口
+func isApprovalEditRoute(route RouteInfo) bool {
+	if route.Method == "GET" {
+		return false
+	}
+	if !strings.HasSuffix(strings.TrimSuffix(route.Path, "/"), "/edit") {
+		return false
+	}
+	return strings.Contains(route.GroupComment, "审批") || strings.Contains(route.GroupComment, "审核")
+}
+
 // SampleRoute 对单个接口采样（仅 GET 真实请求；grpc 入口不采样）
 func SampleRoute(cfg *DocsApiConfig, entry string, route RouteInfo, params *ApiParams, token string) *SampleResult {
 	if route.Method != "GET" {
+		if isApprovalEditRoute(route) {
+			return &SampleResult{Source: "统一模板（审批业务表单 edit 接口，未真实执行）", Raw: `{"code":200,"data":{"id":84},"msg":"Success"}`}
+		}
 		return &SampleResult{Source: "统一模板（写操作接口，未真实执行）", Raw: `{"code":200,"data":"","msg":"Success"}`}
 	}
 	if entry == "grpc" {

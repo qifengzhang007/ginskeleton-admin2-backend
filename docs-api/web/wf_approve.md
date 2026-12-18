@@ -25,7 +25,7 @@ GET  /admin/wf_approve/get_cur_step_info
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 
 <a id="post-admin-wf_approve-handler_action"></a>
 ### 接口名称：处理工作流操作动作(正常的提交、退回到上一步等)
@@ -505,7 +505,7 @@ GET  /admin/wf_approve/intervention_steps
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 
 <a id="get-admin-wf_approve-intervention_step_join_users"></a>
 ### 接口名称：流程干预 - 根据前端选中步骤的id查询该步骤的审批人信息
@@ -530,7 +530,7 @@ GET  /admin/wf_approve/intervention_step_join_users
 
 （未获取出参）
 
-出参来源：未采样（web 服务未启动或请求失败）
+出参来源：未采样（HTTP 400，参数校验或业务失败）
 
 <a id="post-admin-wf_approve-intervention_confirm"></a>
 ### 接口名称：流程干预 - 干预确认(参数使用json方式一次性提交)

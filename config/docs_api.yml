@@ -8,8 +8,8 @@ Sample:
   IsOpen: 1                         # 是否对 GET 接口真实采样
   UserName: "admin"
   Password: "ginskeleton"
-  Token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX25hbWUiOiJhZG1pbiIsInBob25lIjoiMTU4eHh4eHg5MjkiLCJleHAiOjE3OTc1MjAwMjIsIm5iZiI6MTc5NzQ5MTIxMn0.J_Ii5iRVED8K2C_QblqSKbIzuS-lAGOP17J9n3lFdm4"  # 采样 token（命令自动签发与维护，无需人工填写）
-  TokenCreatedAt: "2026-12-17 15:07:02"  # token 最近生成时间点（命令自动维护）
+  Token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX25hbWUiOiJhZG1pbiIsInBob25lIjoiMTU4eHh4eHg5MjkiLCJleHAiOjE3OTc1OTAwNDQsIm5iZiI6MTc5NzU2MTIzNH0.X-CT1bGXX4_lz6huOoHiR3NsUnzFT3S5GHc55UCpccQ"  # 采样 token（命令自动签发与维护，无需人工填写）
+  TokenCreatedAt: "2026-12-18 10:34:04"  # token 最近生成时间点（命令自动维护）
 Params:                             # 按接口路径覆盖采样入参
   /admin/purchase_contract/children_list:
     fk_purchase_contract_id: 1
